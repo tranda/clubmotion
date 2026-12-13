@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
             'nextTrainings' => App\Http\Controllers\TrainingController::nextByType(),
             'nextSession' => App\Http\Controllers\TrainingScheduleController::homeCard(auth()->user()),
             'latestNews' => App\Http\Controllers\NewsController::homeCard(),
+            'openPolls' => App\Http\Controllers\PollController::homeCard(auth()->user()),
         ]);
     })->name('home');
 
@@ -109,6 +110,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/news', [App\Http\Controllers\NewsController::class, 'index'])->name('news.index');
     Route::get('/news/files/{file}', [App\Http\Controllers\NewsController::class, 'filesShow'])->whereNumber('file')->name('news.files.show');
     Route::get('/news/{post}', [App\Http\Controllers\NewsController::class, 'show'])->whereNumber('post')->name('news.show');
+
+    // Polls: active members vote, admins ask.
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/polls/create', [App\Http\Controllers\PollController::class, 'create'])->name('polls.create');
+        Route::post('/polls', [App\Http\Controllers\PollController::class, 'store'])->name('polls.store');
+        Route::get('/polls/{poll}/edit', [App\Http\Controllers\PollController::class, 'edit'])->whereNumber('poll')->name('polls.edit');
+        Route::put('/polls/{poll}', [App\Http\Controllers\PollController::class, 'update'])->whereNumber('poll')->name('polls.update');
+        Route::post('/polls/{poll}/close', [App\Http\Controllers\PollController::class, 'close'])->whereNumber('poll')->name('polls.close');
+        Route::post('/polls/{poll}/reopen', [App\Http\Controllers\PollController::class, 'reopen'])->whereNumber('poll')->name('polls.reopen');
+        Route::delete('/polls/{poll}', [App\Http\Controllers\PollController::class, 'destroy'])->whereNumber('poll')->name('polls.destroy');
+    });
+    Route::get('/polls', [App\Http\Controllers\PollController::class, 'index'])->name('polls.index');
+    Route::get('/polls/{poll}', [App\Http\Controllers\PollController::class, 'show'])->whereNumber('poll')->name('polls.show');
+    Route::post('/polls/{poll}/vote', [App\Http\Controllers\PollController::class, 'vote'])->whereNumber('poll')->name('polls.vote');
 
     // Club documents: everyone downloads, admins upload.
     Route::get('/documents', [App\Http\Controllers\DocumentController::class, 'index'])->name('documents.index');

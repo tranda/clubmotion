@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class PollOption extends Model
+{
+    public $timestamps = false;
+
+    protected $fillable = ['poll_id', 'label', 'sort_order', 'votes_count'];
+
+    protected $casts = ['votes_count' => 'integer'];
+}

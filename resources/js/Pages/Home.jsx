@@ -3,8 +3,9 @@ import Layout from '../Components/Layout';
 import NextTrainingsCard from '../Components/Trainings/NextTrainingsCard';
 import NextSessionCard from '../Components/Trainings/NextSessionCard';
 import { newsDate } from '../Components/News/format';
+import { pollTime } from '../Components/Polls/format';
 
-export default function Home({ nextTrainings = [], nextSession = null, latestNews = [] }) {
+export default function Home({ nextTrainings = [], nextSession = null, latestNews = [], openPolls = [] }) {
     const { auth, appVersion, clubName } = usePage().props;
     const userRole = auth.user?.role?.name || 'user';
     const canManage = userRole === 'admin' || userRole === 'superuser';
@@ -31,6 +32,24 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                 </div>
 
                 <div className="flex-1">
+                    {/* Open polls the member hasn't answered yet */}
+                    {openPolls.length > 0 && (
+                        <section className="mb-8">
+                            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Your vote is needed</h2>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                {openPolls.map((p) => (
+                                    <Link key={p.id} href={`/polls/${p.id}`} className="flex items-center justify-between gap-3 bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow border-l-4 border-amber-500">
+                                        <div className="min-w-0">
+                                            <h3 className="font-semibold text-gray-900 leading-snug">{p.question}</h3>
+                                            {p.closes_at && <p className="mt-0.5 text-xs text-gray-500">Open until {pollTime(p.closes_at)}</p>}
+                                        </div>
+                                        <span className="shrink-0 px-3 py-1.5 text-sm font-medium text-white bg-amber-500 rounded-lg">Vote</span>
+                                    </Link>
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
                     {/* Club news of the last 30 days */}
                     {latestNews.length > 0 && (
                         <section className="mb-8">
@@ -130,6 +149,24 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                 <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Payments</h2>
                                 <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Track membership payments</p>
                             </Link>
+
+                            {/* My Payments Card - staff who are also members (own fees, QR code) */}
+                            {auth.user?.hasMember && (
+                                <Link
+                                    href="/my-payments"
+                                    className="flex flex-col bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow"
+                                >
+                                    <div className="mb-2">
+                                        <div className="inline-flex p-2 bg-yellow-100 rounded-full">
+                                            <svg className="w-6 h-6 text-yellow-600" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">My Payments</h2>
+                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Your fees and the QR code to pay</p>
+                                </Link>
+                            )}
 
                             {/* Achievements Card */}
                             <Link

@@ -2,6 +2,17 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.1.14] - 2026-12-13
+
+### Added
+- **Polls.** Admins ask a question with 2–20 answers and choose per poll: **public** (everyone sees who chose what; members can change their vote while it is open) or **anonymous** (only the counts are kept, nobody, admins included, sees who chose what; a vote can't be changed), and one or several answers. Voting can close at a set time or when the admin closes it; admins can reopen, edit (answers are locked once someone voted) and delete polls. Active members vote; they see the results after voting or when the poll closes. Open polls a member hasn't answered show on Home ("Your vote is needed"). Optional push notification when a poll opens.
+- Polls in the menus: More → Polls for staff, user menu and side menu for members.
+
+### Changed
+- **Admins and trainers who are also members** get **My Payments** (their own fees and the QR code to pay this month) on Home, in the user menu and in the side menu.
+
+**Needs a database update:** Settings → App settings → Database updates.
+
 ## [1.1.13] - 2026-12-13
 
 ### Added
