@@ -6,10 +6,14 @@ use App\Models\SchedulePeriod;
 use App\Models\ScheduleSlot;
 use App\Models\SessionType;
 use App\Models\Training;
+use App\Models\TrainingCancellation;
 use App\Models\TrainingSignup;
 use App\Models\User;
+use App\Services\OneSignalPush;
+use App\Support\Utf8Text;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -25,33 +29,78 @@ class TrainingScheduleController extends Controller
     // ─── Next training + sign-ups (all members) ──────────────────────────────
 
     // The next scheduled training: today's one until it ends, then the following one.
+    // A cancelled training is still the next one (members see it is cancelled).
     public static function nextOccurrence(?Carbon $now = null): ?array
     {
-        if (!self::ready()) return null;
+        return self::occurrences($now, 14, 1)[0] ?? null;
+    }
+
+    // Scheduled trainings from now on, in order, for the next $days days (at most $limit),
+    // each with 'cancelled' => ['reason' => …] or null.
+    public static function occurrences(?Carbon $now = null, int $days = 14, int $limit = 100): array
+    {
+        if (!self::ready()) return [];
 
         $now = $now ?: Carbon::now(self::TZ);
         $periods = SchedulePeriod::inPriorityOrder(SchedulePeriod::with('slots.sessionType')->get());
-        if ($periods->isEmpty()) return null;
+        if ($periods->isEmpty()) return [];
 
-        for ($i = 0; $i <= 14; $i++) {
+        $out = [];
+        for ($i = 0; $i <= $days && count($out) < $limit; $i++) {
             $day = $now->copy()->startOfDay()->addDays($i);
             $period = $periods->first(fn ($p) => $p->covers($day->format('m-d')));
             if (!$period) continue;
 
-            foreach ($period->slots->where('weekday', $day->dayOfWeekIso) as $slot) {
+            foreach ($period->slots->where('weekday', $day->dayOfWeekIso)->sortBy('start_time') as $slot) {
                 $ends = $day->copy()->setTimeFromTimeString($slot->end_time ?: $slot->start_time);
                 if ($ends->lte($now)) continue;
-                return self::formatOccurrence($slot, $day);
+                $out[] = self::formatOccurrence($slot, $day);
+                if (count($out) >= $limit) break;
             }
         }
-        return null;
+
+        return self::withCancellations($out);
+    }
+
+    private static function withCancellations(array $occurrences): array
+    {
+        if (!$occurrences || !self::cancellationsReady()) {
+            return array_map(fn ($o) => $o + ['cancelled' => null], $occurrences);
+        }
+        $rows = TrainingCancellation::whereIn('date', array_unique(array_column($occurrences, 'date')))->get()
+            ->keyBy(fn ($c) => $c->date . '|' . $c->session_type_id . '|' . substr($c->start_time, 0, 5));
+
+        return array_map(function ($o) use ($rows) {
+            $c = $rows[$o['date'] . '|' . $o['session_type']['id'] . '|' . $o['start']] ?? null;
+            return $o + ['cancelled' => $c ? ['reason' => $c->reason] : null];
+        }, $occurrences);
+    }
+
+    public static function cancellationsReady(): bool
+    {
+        static $ready = null;
+        return $ready ??= Schema::hasTable('training_cancellations');
+    }
+
+    private static function isStaff(?User $user): bool
+    {
+        return in_array((int) $user?->role_id, [1, 2], true);
     }
 
     // Home page card: the next training, who is coming, and whether the user signed up.
     public static function homeCard(User $user): ?array
     {
-        $next = self::nextOccurrence();
+        $list = self::occurrences(null, 14, 20);
+        $next = $list[0] ?? null;
         if (!$next) return null;
+
+        // When the next training is cancelled, also say when the one after it is.
+        $following = null;
+        if ($next['cancelled']) {
+            foreach (array_slice($list, 1) as $o) {
+                if (!$o['cancelled']) { $following = $o; break; }
+            }
+        }
 
         $signups = TrainingSignup::with('member:id,name')
             ->where('date', $next['date'])
@@ -65,7 +114,9 @@ class TrainingScheduleController extends Controller
         return $next + [
             'coming' => $signups->map(fn ($s) => ['id' => $s->member_id, 'name' => $s->member->name ?? '?'])->values(),
             'mine' => $member ? $signups->contains('member_id', $member->id) : false,
-            'can_sign_up' => $member && $member->is_active,
+            'can_sign_up' => $member && $member->is_active && !$next['cancelled'],
+            'can_cancel' => self::isStaff($user) && self::cancellationsReady(),
+            'following' => $following,
         ];
     }
 
@@ -112,8 +163,91 @@ class TrainingScheduleController extends Controller
         if (!$next || $next['date'] !== $data['date'] || $next['session_type']['id'] !== (int) $data['session_type_id'] || $next['start'] !== $data['start']) {
             throw ValidationException::withMessages(['signup' => 'The next training has changed. Please refresh the page.']);
         }
+        if ($next['cancelled'] && $request->isMethod('post')) {
+            throw ValidationException::withMessages(['signup' => 'This training is cancelled.']);
+        }
 
         return [$member, $next];
+    }
+
+    // ─── Cancelling one training (admins and trainers) ───────────────────────
+
+    public function cancelOccurrence(Request $request)
+    {
+        abort_unless(self::cancellationsReady(), 404);
+        $data = $request->validate([
+            'date' => 'required|date_format:Y-m-d',
+            'session_type_id' => 'required|integer',
+            'start' => 'required|date_format:H:i',
+            'reason' => 'nullable|string|max:200',
+            'notify_all' => 'nullable|boolean',
+        ]);
+        $occurrence = $this->findOccurrence($data);
+        $reason = Utf8Text::plain($data['reason'] ?? null) ?: null;
+
+        TrainingCancellation::updateOrCreate(
+            ['date' => $data['date'], 'session_type_id' => (int) $data['session_type_id'], 'start_time' => self::dbTime($data['start'])],
+            ['reason' => $reason, 'cancelled_by' => $request->user()->id]
+        );
+
+        $this->notifyCancelled($occurrence, $reason, (bool) ($data['notify_all'] ?? false));
+
+        return back()->with('success', 'The training is cancelled.');
+    }
+
+    public function restoreOccurrence(Request $request)
+    {
+        abort_unless(self::cancellationsReady(), 404);
+        $data = $request->validate([
+            'date' => 'required|date_format:Y-m-d',
+            'session_type_id' => 'required|integer',
+            'start' => 'required|date_format:H:i',
+        ]);
+
+        TrainingCancellation::where('date', $data['date'])
+            ->where('session_type_id', (int) $data['session_type_id'])
+            ->where('start_time', self::dbTime($data['start']))
+            ->delete();
+
+        return back()->with('success', 'The training is back on.');
+    }
+
+    // A training of the schedule in the next 8 weeks that hasn't ended yet.
+    private function findOccurrence(array $data): array
+    {
+        foreach (self::occurrences(null, 56) as $o) {
+            if ($o['date'] === $data['date'] && $o['session_type']['id'] === (int) $data['session_type_id'] && $o['start'] === $data['start']) {
+                return $o;
+            }
+        }
+        throw ValidationException::withMessages(['cancel' => 'This training is not in the schedule any more. Please refresh the page.']);
+    }
+
+    // Push to the members who signed up, or to everyone who allowed notifications.
+    private function notifyCancelled(array $o, ?string $reason, bool $everyone): void
+    {
+        if (!OneSignalPush::isConfigured()) return;
+
+        $when = Carbon::parse($o['date'], self::TZ)->format('D j M') . ', ' . $o['start'];
+        $message = $when . ($reason ? ' – ' . $reason : '');
+        $url = url('/next-training');
+
+        try {
+            $push = new OneSignalPush;
+            if ($everyone) {
+                $push->toEveryone('Training cancelled', $message, $url);
+                return;
+            }
+            $userIds = TrainingSignup::where('date', $o['date'])
+                ->where('session_type_id', $o['session_type']['id'])
+                ->where('start_time', self::dbTime($o['start']))
+                ->join('members', 'members.id', '=', 'training_signups.member_id')
+                ->whereNotNull('members.user_id')
+                ->pluck('members.user_id')->all();
+            if ($userIds) $push->toExternalIds($userIds, 'Training cancelled', $message, $url);
+        } catch (\Throwable $e) {
+            Log::warning('Training cancellation push failed', ['message' => $e->getMessage()]);
+        }
     }
 
     // ─── Settings → Training schedule ────────────────────────────────────────
@@ -145,6 +279,8 @@ class TrainingScheduleController extends Controller
             ])->values(),
             'sessionTypes' => SessionType::orderBy('id')->get(['id', 'name', 'color']),
             'next' => self::nextOccurrence(),
+            'upcoming' => self::occurrences(null, 28),
+            'canCancel' => self::isStaff(auth()->user()) && self::cancellationsReady(),
             'uncovered' => $this->uncoveredDays(),
         ]);
     }

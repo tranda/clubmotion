@@ -57,6 +57,11 @@ Route::middleware('auth')->group(function () {
     // "I'm coming" for the next scheduled training (the signed-in member)
     Route::post('/next-training/signup', [App\Http\Controllers\TrainingScheduleController::class, 'signup'])->name('next-training.signup');
     Route::delete('/next-training/signup', [App\Http\Controllers\TrainingScheduleController::class, 'cancel'])->name('next-training.cancel');
+    // Cancel one training of the schedule (bad weather…) or put it back: admins and trainers.
+    Route::middleware('role:admin,superuser')->group(function () {
+        Route::post('/schedule/cancellations', [App\Http\Controllers\TrainingScheduleController::class, 'cancelOccurrence'])->name('schedule.cancel');
+        Route::delete('/schedule/cancellations', [App\Http\Controllers\TrainingScheduleController::class, 'restoreOccurrence'])->name('schedule.restore');
+    });
 
     // Digital member card - the logged-in member's own card
     Route::get('/my-card', [App\Http\Controllers\MemberCardController::class, 'mine'])->name('card.mine');

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import { TYPE_LABELS } from '../../Components/Trainings/shared';
+import { CancelTraining } from '../../Components/Trainings/occurrence';
 
 const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -149,7 +150,7 @@ function SlotForm({ period, slot, sessionTypes, onClose }) {
 }
 
 // Settings → Training schedule: parts of the year with their weekly trainings.
-export default function TrainingSchedule({ ready, periods = [], sessionTypes = [], next, uncovered = [] }) {
+export default function TrainingSchedule({ ready, periods = [], sessionTypes = [], next, uncovered = [], upcoming = [], canCancel = false }) {
     const { auth } = usePage().props;
     const isAdmin = auth.user?.role?.name === 'admin';
     const [editingPeriod, setEditingPeriod] = useState(null); // period, 'new' or null
@@ -206,6 +207,8 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
                         <span className="text-gray-500">none in the next two weeks</span>
                     )}
                 </div>
+
+                {upcoming.length > 0 && <Upcoming list={upcoming} canCancel={canCancel} />}
 
                 {periods.length > 0 && uncovered.length > 0 && (
                     <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-3 text-sm text-yellow-800">
@@ -271,5 +274,44 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
             {editingPeriod && <PeriodForm period={editingPeriod === 'new' ? null : editingPeriod} onClose={() => setEditingPeriod(null)} />}
             {editingSlot && <SlotForm period={editingSlot.period} slot={editingSlot.slot} sessionTypes={sessionTypes} onClose={() => setEditingSlot(null)} />}
         </Layout>
+    );
+}
+
+// The trainings of the next four weeks; admins and trainers cancel one ahead of time or put it back.
+function Upcoming({ list, canCancel }) {
+    const [showAll, setShowAll] = useState(false);
+    const shown = showAll ? list : list.slice(0, 8);
+    return (
+        <div className="bg-white rounded-lg shadow">
+            <div className="px-4 py-3 border-b border-gray-200">
+                <h2 className="font-semibold text-gray-900">Upcoming trainings</h2>
+                <p className="text-xs text-gray-500">The next four weeks.{canCancel ? ' Cancel one (bad weather, competition…) or put it back; the weekly schedule stays as it is.' : ''}</p>
+            </div>
+            <ul className="divide-y divide-gray-100">
+                {shown.map((o) => (
+                    <li key={`${o.date}-${o.session_type.id}-${o.start}`} className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 ${o.cancelled ? 'bg-red-50' : ''}`}>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                            <span className={`w-28 font-medium ${o.cancelled ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
+                                {new Date(`${o.date}T00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
+                            </span>
+                            <span className={`tabular-nums ${o.cancelled ? 'text-gray-500 line-through' : 'text-gray-700'}`}>{o.start}{o.end ? `–${o.end}` : ''}</span>
+                            <span className="inline-flex items-center gap-1.5 text-gray-700">
+                                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: o.session_type.color }} />
+                                {o.label || o.session_type.name}
+                            </span>
+                            {o.cancelled && (
+                                <span className="text-red-700 font-medium">Cancelled{o.cancelled.reason ? ` – ${o.cancelled.reason}` : ''}</span>
+                            )}
+                        </div>
+                        {canCancel && <CancelTraining occurrence={o} compact />}
+                    </li>
+                ))}
+            </ul>
+            {list.length > shown.length && (
+                <button type="button" onClick={() => setShowAll(true)} className="w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 border-t border-gray-100">
+                    Show all {list.length}
+                </button>
+            )}
+        </div>
     );
 }

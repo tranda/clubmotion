@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { TYPE_LABELS, isToday, todayIso } from './shared';
-import ShareWhatsApp, { appUrl } from '../ShareWhatsApp';
-
-const TYPE_SR = { water: 'voda', gym: 'teretana' };
+import ShareWhatsApp from '../ShareWhatsApp';
+import { CancelTraining, signupMessage } from './occurrence';
 
 const SHOWN_NAMES = 12;
 
@@ -22,13 +21,23 @@ export default function NextSessionCard({ session }) {
     const names = showAll ? session.coming : session.coming.slice(0, SHOWN_NAMES);
     const hidden = session.coming.length - names.length;
     const disabled = busy || !!impersonating;
+    const cancelled = session.cancelled;
 
     return (
-        <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm" style={{ borderLeft: `4px solid ${session.session_type.color}` }}>
+        <div
+            className={`rounded-lg border p-4 shadow-sm ${cancelled ? 'border-red-200 bg-red-50' : 'border-gray-200 bg-white'}`}
+            style={{ borderLeft: `4px solid ${cancelled ? '#DC2626' : session.session_type.color}` }}
+        >
+            {cancelled && (
+                <div className="mb-2">
+                    <span className="inline-block rounded bg-red-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Cancelled</span>
+                    {cancelled.reason && <span className="ml-2 text-sm font-medium text-red-800">{cancelled.reason}</span>}
+                </div>
+            )}
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                     <div className="text-sm font-medium text-gray-500">{dayLabel(session.date)}</div>
-                    <div className="text-lg font-semibold text-gray-900">
+                    <div className={`text-lg font-semibold ${cancelled ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
                         {session.start}{session.end ? `–${session.end}` : ''}
                         <span className="ml-2 text-base font-normal text-gray-600">
                             {session.label || session.session_type.name}
@@ -67,9 +76,16 @@ export default function NextSessionCard({ session }) {
 
             {errors.signup && <p className="mt-2 text-sm text-red-600">{errors.signup}</p>}
 
-            {canManage && (
-                <div className="mt-3">
-                    <ShareWhatsApp text={shareText(session)} label="Ask on WhatsApp who's coming" />
+            {cancelled && session.following && (
+                <p className="mt-2 text-sm text-gray-700">
+                    Next training after that: <span className="font-medium">{dayLabel(session.following.date)}, {session.following.start}</span>
+                </p>
+            )}
+
+            {(canManage || session.can_cancel) && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {!cancelled && canManage && <ShareWhatsApp text={signupMessage(session)} label="Ask on WhatsApp who's coming" />}
+                    {session.can_cancel && <CancelTraining occurrence={session} />}
                 </div>
             )}
 
@@ -92,17 +108,6 @@ export default function NextSessionCard({ session }) {
             </div>
         </div>
     );
-}
-
-// WhatsApp message (Serbian, for the club group) with the link that opens the sign-up.
-function shareText(session) {
-    const date = new Date(`${session.date}T00:00`);
-    let day = date.toLocaleDateString('sr-Latn-RS', { weekday: 'long', day: 'numeric', month: 'long' });
-    if (isToday(session.date)) day = `danas (${day})`;
-    else if (dayLabel(session.date).startsWith('Tomorrow')) day = `sutra (${day})`;
-    const what = session.label || TYPE_SR[session.training_type] || '';
-    return `🛶 Sledeći trening: ${day} u ${session.start}${what ? ` – ${what}` : ''}\n`
-        + `Javite da dolazite: ${appUrl('/next-training')}`;
 }
 
 function dayLabel(iso) {

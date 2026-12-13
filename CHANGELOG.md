@@ -2,6 +2,15 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.3] - 2026-12-14
+
+### Added
+- **Cancel a training** (bad weather, competition…), on the day or ahead of time. Admins and trainers cancel from the next-training card on Home or from **Settings → Training schedule → Upcoming trainings** (next four weeks), with an optional reason; **Undo cancel** puts it back. The weekly schedule is not changed and nothing has to be deleted afterwards.
+- Members see the next training in red as **Cancelled** with the reason and when the training after it is; "I'm coming" is off for it.
+- A push notification goes to those who signed up, or to all members if chosen; **Tell the WhatsApp group** writes "❌ Otkazan trening: …" for the club group.
+
+**Needs a database update:** Settings → App settings → Database updates.
+
 ## [1.2.2] - 2026-12-14
 
 ### Added

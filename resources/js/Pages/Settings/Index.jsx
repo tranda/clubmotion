@@ -7,7 +7,7 @@ const SECTIONS = [
     { href: '/settings/events', title: 'Events platform', text: 'Connection to events.motion.rs and syncing member data (EDBF ID, birth date, gender).' },
     { href: '/settings/categories', title: 'Member categories', text: 'IDBF categories and age ranges used to assign members automatically.' },
     { href: '/settings/payment-slip', title: 'Payment slip (QR)', text: "Club account and texts of the QR code members scan to pay this month's fee." },
-    { href: '/settings/training-schedule', title: 'Training schedule', text: 'Weekly training times for each part of the year (e.g. winter and summer).' },
+    { href: '/settings/training-schedule', title: 'Training schedule', text: 'Weekly training times for each part of the year, and cancelling a training (bad weather…).' },
 ];
 
 // Shown to admins only.
