@@ -77,7 +77,10 @@ function PeriodForm({ period, onClose }) {
                 <MonthDayInput label="From" value={data.start_md} onChange={(v) => setData('start_md', v)} error={errors.start_md} />
                 <MonthDayInput label="To (inclusive)" value={data.end_md} onChange={(v) => setData('end_md', v)} error={errors.end_md} />
             </div>
-            <p className="text-xs text-gray-500">Repeats every year. A period may run over New Year (e.g. 1 Oct → 31 Mar).</p>
+            <p className="text-xs text-gray-500">
+                Repeats every year and may run over New Year (e.g. 1 Oct → 31 Mar). Periods may overlap: on shared days the shorter one applies,
+                so a break (a period with no trainings) can be put inside a longer one.
+            </p>
         </Modal>
     );
 }
@@ -181,7 +184,9 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
                 <div className="flex items-center justify-between gap-3">
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">Training schedule</h1>
-                        <p className="text-sm text-gray-600">Weekly trainings for each part of the year. Members sign up for the next one on the Home page.</p>
+                        <p className="text-sm text-gray-600">
+                            Weekly trainings for each part of the year. Where periods overlap, the shorter one applies. Members sign up for the next training on the Home page.
+                        </p>
                     </div>
                     {isAdmin && (
                         <button type="button" onClick={() => setEditingPeriod('new')} className="shrink-0 px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700">
@@ -220,6 +225,9 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
                             <div>
                                 <span className="font-semibold text-gray-900">{p.name}</span>
                                 <span className="ml-2 text-sm text-gray-500">{formatMonthDay(p.start_md)} → {formatMonthDay(p.end_md)}</span>
+                                {p.overrides?.length > 0 && (
+                                    <div className="text-xs text-amber-700">Applies instead of {p.overrides.join(', ')} on the days they share.</div>
+                                )}
                             </div>
                             {isAdmin && (
                                 <div className="flex items-center gap-3 text-sm">
@@ -230,7 +238,9 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
                             )}
                         </div>
                         <div className="divide-y divide-gray-100">
-                            {p.slots.length === 0 && <div className="px-4 py-3 text-sm text-gray-500">No trainings in this period.</div>}
+                            {p.slots.length === 0 && (
+                                <div className="px-4 py-3 text-sm text-gray-500">No trainings in this period{p.overrides?.length > 0 ? ' — a break.' : '.'}</div>
+                            )}
                             {p.slots.map((s) => (
                                 <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">

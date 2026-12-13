@@ -30,7 +30,7 @@ class TrainingScheduleController extends Controller
         if (!self::ready()) return null;
 
         $now = $now ?: Carbon::now(self::TZ);
-        $periods = SchedulePeriod::with('slots.sessionType')->orderBy('start_md')->get();
+        $periods = SchedulePeriod::inPriorityOrder(SchedulePeriod::with('slots.sessionType')->get());
         if ($periods->isEmpty()) return null;
 
         for ($i = 0; $i <= 14; $i++) {
@@ -126,11 +126,12 @@ class TrainingScheduleController extends Controller
 
         return Inertia::render('Settings/TrainingSchedule', [
             'ready' => true,
-            'periods' => SchedulePeriod::with('slots.sessionType')->orderBy('start_md')->get()->map(fn ($p) => [
+            'periods' => ($all = SchedulePeriod::with('slots.sessionType')->orderBy('start_md')->get())->map(fn ($p) => [
                 'id' => $p->id,
                 'name' => $p->name,
                 'start_md' => $p->start_md,
                 'end_md' => $p->end_md,
+                'overrides' => $this->overriddenBy($p, $all),
                 'slots' => $p->slots->map(fn ($s) => [
                     'id' => $s->id,
                     'weekday' => $s->weekday,
@@ -201,14 +202,6 @@ class TrainingScheduleController extends Controller
             }
         }
 
-        $candidate = new SchedulePeriod($data);
-        $days = $candidate->monthDays();
-        foreach (SchedulePeriod::when($current, fn ($q) => $q->where('id', '!=', $current->id))->get() as $other) {
-            if (array_intersect($days, $other->monthDays())) {
-                throw ValidationException::withMessages(['start_md' => "Overlaps with \"{$other->name}\"."]);
-            }
-        }
-
         return $data;
     }
 
@@ -237,6 +230,18 @@ class TrainingScheduleController extends Controller
         $data['start_time'] = self::dbTime($data['start_time']);
         $data['end_time'] = $data['end_time'] ? self::dbTime($data['end_time']) : null;
         return $data;
+    }
+
+    // Names of the periods this one takes precedence over on the days they share.
+    private function overriddenBy(SchedulePeriod $period, $all): array
+    {
+        $ordered = SchedulePeriod::inPriorityOrder($all);
+        $rank = $ordered->search(fn ($p) => $p->id === $period->id);
+        $days = $period->monthDays();
+
+        return $ordered->slice($rank + 1)
+            ->filter(fn ($other) => array_intersect($days, $other->monthDays()))
+            ->pluck('name')->values()->all();
     }
 
     // Days of the year no period covers, as readable ranges ("01-04 → 01-10").

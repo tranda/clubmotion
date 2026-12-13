@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.1.8] - 2026-12-13
+
+### Changed
+- **Training schedule:** periods may overlap. On days covered by more than one period the shorter one applies (between equally long ones, the one added last), so a holiday break or a training camp can be put inside Winter or Summer. A period without trainings works as a break. Each period shows which longer periods it applies instead of.
+
 ## [1.1.7] - 2026-12-13
 
 ### Changed

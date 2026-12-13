@@ -24,7 +24,19 @@ class SchedulePeriod extends Model
         return $md >= $this->start_md || $md <= $this->end_md; // wraps the year end
     }
 
-    // Every MM-DD of a leap year the period covers (used to check overlaps).
+    // Of the periods covering a day, the shortest applies (e.g. a holiday break inside Winter);
+    // between periods of the same length, the one added last.
+    public static function inPriorityOrder($periods)
+    {
+        return $periods->sortBy([fn ($a, $b) => $a->dayCount() <=> $b->dayCount(), fn ($a, $b) => $b->id <=> $a->id])->values();
+    }
+
+    public function dayCount(): int
+    {
+        return count($this->monthDays());
+    }
+
+    // Every MM-DD of a leap year the period covers.
     public function monthDays(): array
     {
         $days = [];
