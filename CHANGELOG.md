@@ -2,6 +2,14 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.1.13] - 2026-12-13
+
+### Added
+- **Club documents.** Members open and download the club's forms and statute under **Documents** (user menu, side menu, Home tile). Admins add documents (PDF, Word, Excel, text or picture), change their title, description or file, put them in order and delete them.
+- Starts with the documents from motion.rs: Molba za prijem u klub Motion, Pristupnica, Izjava člana kluba Motion, Zahtev za registraciju i licenciranje sportista and Statut kluba (bundled in database/documents and added by the database update).
+
+**Needs a database update:** Settings → App settings → Database updates.
+
 ## [1.1.12] - 2026-12-13
 
 ### Added

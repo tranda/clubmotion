@@ -110,6 +110,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/news/files/{file}', [App\Http\Controllers\NewsController::class, 'filesShow'])->whereNumber('file')->name('news.files.show');
     Route::get('/news/{post}', [App\Http\Controllers\NewsController::class, 'show'])->whereNumber('post')->name('news.show');
 
+    // Club documents: everyone downloads, admins upload.
+    Route::get('/documents', [App\Http\Controllers\DocumentController::class, 'index'])->name('documents.index');
+    Route::get('/documents/{document}/file', [App\Http\Controllers\DocumentController::class, 'file'])->whereNumber('document')->name('documents.file');
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/documents', [App\Http\Controllers\DocumentController::class, 'store'])->name('documents.store');
+        Route::post('/documents/{document}', [App\Http\Controllers\DocumentController::class, 'update'])->whereNumber('document')->name('documents.update');
+        Route::delete('/documents/{document}', [App\Http\Controllers\DocumentController::class, 'destroy'])->whereNumber('document')->name('documents.destroy');
+        Route::post('/documents/{document}/move', [App\Http\Controllers\DocumentController::class, 'move'])->whereNumber('document')->name('documents.move');
+    });
+
     // Update a member's photo - admins/superusers OR the member themselves (self-service).
     Route::post('/members/{member}/image', [MemberController::class, 'updateImage'])->name('members.image.update');
 

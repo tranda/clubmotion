@@ -301,6 +301,22 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                 <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Club news</p>
                             </Link>
 
+                            {/* Documents Card - Regular users */}
+                            <Link
+                                href="/documents"
+                                className="flex flex-col bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow"
+                            >
+                                <div className="mb-2">
+                                    <div className="inline-flex p-2 bg-orange-100 rounded-full">
+                                        <svg className="w-6 h-6 text-orange-600" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Documents</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Forms and the statute</p>
+                            </Link>
+
                             {/* Members directory Card - Regular users */}
                             <Link
                                 href="/directory"
