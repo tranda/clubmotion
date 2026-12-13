@@ -265,6 +265,22 @@ export default function Home({ nextTrainings = [], nextSession = null }) {
                                 <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">View your payment obligations</p>
                             </Link>
 
+                            {/* Members directory Card - Regular users */}
+                            <Link
+                                href="/directory"
+                                className="flex flex-col bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow"
+                            >
+                                <div className="mb-2">
+                                    <div className="inline-flex p-2 bg-teal-100 rounded-full">
+                                        <svg className="w-6 h-6 text-teal-600" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Members directory</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Contacts of club members</p>
+                            </Link>
+
                             {/* Achievements Card - Regular users */}
                             <Link
                                 href="/achievements"

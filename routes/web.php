@@ -92,6 +92,10 @@ Route::middleware('auth')->group(function () {
         Route::delete('/members/{member}/image/{image}', [MemberController::class, 'deleteImage'])->name('members.image.delete');
     });
 
+    // The member's own phone and Members-directory consent (self-service), and the directory itself.
+    Route::put('/my-profile/contact', [App\Http\Controllers\MemberDirectoryController::class, 'updateOwnContact'])->name('profile.contact');
+    Route::get('/directory', [App\Http\Controllers\MemberDirectoryController::class, 'index'])->name('directory');
+
     // Update a member's photo - admins/superusers OR the member themselves (self-service).
     Route::post('/members/{member}/image', [MemberController::class, 'updateImage'])->name('members.image.update');
 

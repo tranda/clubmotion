@@ -24,6 +24,8 @@ class Member extends Model
             'registration_date' => 'date:Y-m-d',
             'deactivation_date' => 'date:Y-m-d',
             'is_active' => 'boolean',         // Example of casting other types
+            'directory_consent' => 'boolean',
+            'directory_consent_at' => 'datetime',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
     ];

@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Layout from '../../Components/Layout';
 import { resizeImageIfNeeded } from '../../utils/resizeImage';
@@ -12,6 +12,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
     const [photoUploading, setPhotoUploading] = useState(false);
     const [photoError, setPhotoError] = useState(null);
     const [showHistory, setShowHistory] = useState(false);
+    const [showContact, setShowContact] = useState(false);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [showResetPassword, setShowResetPassword] = useState(false);
     const [newPassword, setNewPassword] = useState('');
@@ -272,12 +273,36 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
                                 <dt className="text-sm font-medium text-gray-500">Phone</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 flex flex-wrap items-center gap-3">
                                     <a href={`tel:${member.phone}`} className="text-blue-600 hover:text-blue-800">
                                         {member.phone || 'N/A'}
                                     </a>
+                                    {isSelf && (
+                                        <button type="button" onClick={() => setShowContact(true)} className="text-sm text-gray-500 underline hover:text-gray-700">
+                                            Change
+                                        </button>
+                                    )}
                                 </dd>
                             </div>
+
+                            {(isSelf || canManage) && member.directory_consent !== undefined && (
+                                <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                                    <dt className="text-sm font-medium text-gray-500">Members directory</dt>
+                                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 flex flex-wrap items-center gap-3">
+                                        {member.directory_consent ? (
+                                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">Shown to members</span>
+                                        ) : (
+                                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700">Not shown</span>
+                                        )}
+                                        {isSelf && (
+                                            <button type="button" onClick={() => setShowContact(true)} className="text-sm text-gray-500 underline hover:text-gray-700">
+                                                Change
+                                            </button>
+                                        )}
+                                        <Link href="/directory" className="text-sm text-blue-600 hover:text-blue-800">Open directory →</Link>
+                                    </dd>
+                                </div>
+                            )}
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
                                 <dt className="text-sm font-medium text-gray-500">Email</dt>
@@ -581,6 +606,60 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                     </div>
                 )}
             </div>
+            {showContact && <ContactForm member={member} onClose={() => setShowContact(false)} />}
         </Layout>
+    );
+}
+
+// The member's own phone and directory consent (the only details members change themselves).
+function ContactForm({ member, onClose }) {
+    const { data, setData, put, processing, errors } = useForm({
+        phone: member.phone || '',
+        directory_consent: !!member.directory_consent,
+    });
+
+    const submit = (e) => {
+        e.preventDefault();
+        put('/my-profile/contact', { preserveScroll: true, onSuccess: () => onClose() });
+    };
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+            <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="bg-white rounded-lg w-full max-w-md p-6 space-y-4">
+                <h2 className="text-xl font-bold text-gray-900">My contact details</h2>
+                <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <input
+                        type="tel"
+                        value={data.phone}
+                        onChange={(e) => setData('phone', e.target.value)}
+                        placeholder="+381 6x xxx xxxx"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
+                </div>
+                <label className="flex items-start gap-3 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
+                    <input
+                        type="checkbox"
+                        checked={data.directory_consent}
+                        onChange={(e) => setData('directory_consent', e.target.checked)}
+                        className="mt-0.5 w-5 h-5 rounded text-blue-600"
+                    />
+                    <span>
+                        Show my photo, phone and email to other club members in the <strong>Members directory</strong>.
+                        You can turn this off at any time.
+                    </span>
+                </label>
+                <p className="text-xs text-gray-500">Other details (name, email, date of birth, address…) are changed by the club. Contact a trainer or admin.</p>
+                <div className="flex gap-3 pt-2">
+                    <button type="submit" disabled={processing} className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-400">
+                        Save
+                    </button>
+                    <button type="button" onClick={onClose} className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
     );
 }

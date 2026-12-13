@@ -2,6 +2,12 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.1.10] - 2026-12-13
+
+### Added
+- **Members directory** (`/directory`): active members who agreed to it, with photo, phone and email (tap to call or write) and a search box. Linked from the side menu, the profile menu and the Home page for members, and from **More** for staff.
+- **My contact details:** on their own profile, members change their **phone** and their **consent to appear in the Members directory** (photo already worked). All other details stay with the club. The profile shows whether the member is in the directory (also to staff). Needs a database update (Settings → App settings).
+
 ## [1.1.9] - 2026-12-13
 
 ### Changed
