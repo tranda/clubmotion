@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import PaymentSlipCard from '../../Components/Payments/PaymentSlipCard';
 import { StatusBadge, METHOD_LABELS, formatDate, formatMoney, extrasLabel, stayLabel, paidLabel } from '../../Components/CompetitionFees/format';
 
-export default function MyPayments({ member, year, payments, availableYears, competitionFees = [] }) {
+export default function MyPayments({ member, year, payments, availableYears, competitionFees = [], slip = null }) {
     const monthNames = {
         1: 'January', 2: 'February', 3: 'March', 4: 'April',
         5: 'May', 6: 'June', 7: 'July', 8: 'August',
@@ -90,6 +91,8 @@ export default function MyPayments({ member, year, payments, availableYears, com
                 </div>
 
                 {tab === 'membership' && (<>
+                <PaymentSlipCard slip={slip} />
+
                 {/* Member Info */}
                 <div className="bg-white rounded-lg shadow p-4 sm:p-6 mb-6">
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">

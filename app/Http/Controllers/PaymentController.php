@@ -216,6 +216,7 @@ class PaymentController extends Controller
 
         return Inertia::render('Payments/MyPayments', [
             'member' => $user->member,
+            'slip' => \App\Services\PaymentSlipQr::forCurrentMonth($user->member),
             'competitionFees' => $competitionFees,
             'year' => (int)$year,
             'payments' => $payments,

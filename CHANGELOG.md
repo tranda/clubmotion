@@ -2,6 +2,12 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.1.11] - 2026-12-13
+
+### Added
+- **QR code for this month's membership fee** on My Payments (NBS IPS "nalog za uplatu"): members scan it with their bank's app, and the payment order is filled in — the month's expected fee, the club's account, payment code 289, purpose "Članarina MM/YYYY" and the membership number as the reference (model 00). The details are also shown for typing them in by hand. A paid or exempt month shows a note instead; a month without an expected fee shows no code.
+- **Settings → Payment slip (QR):** recipient account (checked with its control number), name and address, payment code, purpose and reference. Superusers can view it, admins change it. Starts with the club's details from motion.rs; no database update needed.
+
 ## [1.1.10] - 2026-12-13
 
 ### Added

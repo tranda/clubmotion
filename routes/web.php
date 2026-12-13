@@ -377,6 +377,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/events/sync', [App\Http\Controllers\EventsSyncController::class, 'preview'])->name('events.sync');
         Route::post('/events/sync/pull', [App\Http\Controllers\EventsSyncController::class, 'pull'])->name('events.sync.pull');
         Route::post('/events/sync/push', [App\Http\Controllers\EventsSyncController::class, 'push'])->name('events.sync.push');
+        // Payment slip (QR code for membership fees): superusers can view, admins change it.
+        Route::get('/payment-slip', [App\Http\Controllers\PaymentSlipController::class, 'settings'])->name('payment-slip');
+        Route::post('/payment-slip', [App\Http\Controllers\PaymentSlipController::class, 'updateSettings'])->middleware('role:admin')->name('payment-slip.update');
         // Training schedule: superusers can view, admins change it.
         Route::get('/training-schedule', [App\Http\Controllers\TrainingScheduleController::class, 'index'])->name('training-schedule');
         Route::middleware('role:admin')->controller(App\Http\Controllers\TrainingScheduleController::class)->prefix('training-schedule')->name('training-schedule.')->group(function () {
