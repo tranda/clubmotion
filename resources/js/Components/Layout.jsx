@@ -2,10 +2,52 @@ import { useState, useEffect } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import ViewAsMemberModal from './ViewAsMemberModal';
 
+// Icons of the top menu (Heroicons outline paths).
+const ICONS = {
+    card: 'M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2',
+    home: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
+    members: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+    profile: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+    attendance: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+    trainings: 'M13 10V3L4 14h7v7l9-11h-7z',
+    payments: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
+    achievements: 'M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z',
+};
+
+// Staff pages under "More" in the top menu (all of them stay in the side menu).
+const MORE_LINKS = [
+    { href: '/ledger', label: 'Ledger', icon: 'M9 17v-2a4 4 0 014-4h6m-6 0V7a4 4 0 00-4-4H5a2 2 0 00-2 2v14a2 2 0 002 2h4m6-12l4 4-4 4' },
+    { href: '/custom-payments', label: 'Custom payments', icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z' },
+    { href: '/notes', label: 'Notes', icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z' },
+    { href: '/tools', label: 'Tools', icon: 'M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085' },
+    { href: '/join-requests', label: 'Join Requests', icon: 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z' },
+];
+
+const TOP_LINK_CLASS = 'flex items-center px-3 py-2 text-gray-800 font-medium whitespace-nowrap hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors';
+
+function Icon({ d, className = 'w-5 h-5' }) {
+    return (
+        <svg className={`${className} shrink-0`} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
+            <path d={d} />
+        </svg>
+    );
+}
+
+// Top-menu link. Staff have more items, so their icons show only on wide screens.
+function TopLink({ href, icon, compact, children }) {
+    return (
+        <Link href={href} className={TOP_LINK_CLASS}>
+            <Icon d={icon} className={`${compact ? 'hidden xl:block' : ''} w-5 h-5 mr-2`} />
+            {children}
+        </Link>
+    );
+}
+
 export default function Layout({ children }) {
     const { auth, clubName, flash, pendingJoinRequests = 0, onesignalAppId, impersonating } = usePage().props;
     const [menuOpen, setMenuOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
     const [showViewAs, setShowViewAs] = useState(false);
 
     const toggleMenu = () => {
@@ -73,166 +115,70 @@ export default function Layout({ children }) {
                 <div className="mx-auto px-4">
                     <div className="flex items-center justify-between h-16">
                         {/* Logo */}
-                        <Link href="/" className="text-xl font-bold text-gray-800">
+                        <Link href="/" className="shrink-0 text-xl font-bold text-gray-800">
                             {clubName || 'ClubMotion'}
                         </Link>
 
-                        {/* Desktop Navigation - Hidden on Mobile */}
-                        <nav className="hidden md:flex space-x-1">
-                            {hasCard && (
-                                <Link
-                                    href="/my-card"
-                                    className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                                >
-                                    <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
-                                    </svg>
-                                    Show Card
-                                </Link>
-                            )}
-
-                            <Link
-                                href="/"
-                                className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                            >
-                                <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                                </svg>
-                                Home
-                            </Link>
-
-                            {canManage ? (
-                                <Link
-                                    href="/members"
-                                    className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                                >
-                                    <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                    </svg>
-                                    Members
-                                </Link>
-                            ) : (
-                                <Link
-                                    href="/my-profile"
-                                    className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                                >
-                                    <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                    </svg>
-                                    My Profile
-                                </Link>
-                            )}
-
-                            <Link
-                                href="/attendance"
-                                className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                            >
-                                <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                                </svg>
-                                Attendance
-                            </Link>
-
-                            <Link
-                                href="/trainings"
-                                className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                            >
-                                <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path d="M13 10V3L4 14h7v7l9-11h-7z" />
-                                </svg>
-                                Trainings
-                            </Link>
-
-                            <Link
-                                href={canManage ? '/payments' : '/my-payments'}
-                                className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                            >
-                                <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                                </svg>
-                                {canManage ? 'Payments' : 'My Payments'}
-                            </Link>
-
-                            <Link
-                                href="/achievements"
-                                className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                            >
-                                <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                                </svg>
-                                Achievements
-                            </Link>
+                        {/* Desktop Navigation (staff from large screens, members from medium); smaller screens use the side menu */}
+                        <nav className={`${canManage ? 'hidden lg:flex' : 'hidden md:flex'} flex-1 min-w-0 items-center gap-0.5 ml-4`}>
+                            {hasCard && !canManage && <TopLink compact={canManage} href="/my-card" icon={ICONS.card}>Show Card</TopLink>}
+                            <TopLink compact={canManage} href="/" icon={ICONS.home}>Home</TopLink>
+                            {canManage
+                                ? <TopLink compact={canManage} href="/members" icon={ICONS.members}>Members</TopLink>
+                                : <TopLink compact={canManage} href="/my-profile" icon={ICONS.profile}>My Profile</TopLink>}
+                            <TopLink compact={canManage} href="/attendance" icon={ICONS.attendance}>Attendance</TopLink>
+                            <TopLink compact={canManage} href="/trainings" icon={ICONS.trainings}>Trainings</TopLink>
+                            <TopLink compact={canManage} href={canManage ? '/payments' : '/my-payments'} icon={ICONS.payments}>{canManage ? 'Payments' : 'My Payments'}</TopLink>
+                            <TopLink compact={canManage} href="/achievements" icon={ICONS.achievements}>Achievements</TopLink>
 
                             {canManage && (
-                                <Link
-                                    href="/ledger"
-                                    className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                                >
-                                    <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path d="M9 17v-2a4 4 0 014-4h6m-6 0V7a4 4 0 00-4-4H5a2 2 0 00-2 2v14a2 2 0 002 2h4m6-12l4 4-4 4" />
-                                    </svg>
-                                    Ledger
-                                </Link>
-                            )}
-
-                            {canManage && (
-                                <Link
-                                    href="/custom-payments"
-                                    className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                                >
-                                    <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                                    </svg>
-                                    Custom payments
-                                </Link>
-                            )}
-
-                            {canManage && (
-                                <Link
-                                    href="/notes"
-                                    className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                                >
-                                    <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                    Notes
-                                </Link>
-                            )}
-
-                            {canManage && (
-                                <Link
-                                    href="/tools"
-                                    className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                                >
-                                    <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085" />
-                                    </svg>
-                                    Tools
-                                </Link>
-                            )}
-
-                            {canManage && (
-                                <Link
-                                    href="/join-requests"
-                                    className="flex items-center px-4 py-2 text-gray-800 font-medium hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
-                                >
-                                    <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                                    </svg>
-                                    Join Requests
-                                    {pendingJoinRequests > 0 && (
-                                        <span className="ml-2 inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold rounded-full bg-red-600 text-white">
-                                            {pendingJoinRequests}
-                                        </span>
+                                <div className="relative">
+                                    <button
+                                        type="button"
+                                        onClick={() => setMoreOpen(!moreOpen)}
+                                        className={`${TOP_LINK_CLASS} ${moreOpen ? 'bg-blue-50 text-blue-600' : ''}`}
+                                    >
+                                        More
+                                        {pendingJoinRequests > 0 && (
+                                            <span className="ml-1.5 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-bold rounded-full bg-red-600 text-white">
+                                                {pendingJoinRequests}
+                                            </span>
+                                        )}
+                                        <svg className="w-4 h-4 ml-1 text-gray-500" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path d="M19 9l-7 7-7-7" />
+                                        </svg>
+                                    </button>
+                                    {moreOpen && (
+                                        <>
+                                            <div className="fixed inset-0 z-10" onClick={() => setMoreOpen(false)}></div>
+                                            <div className="absolute left-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-20">
+                                                {MORE_LINKS.map((l) => (
+                                                    <Link
+                                                        key={l.href}
+                                                        href={l.href}
+                                                        onClick={() => setMoreOpen(false)}
+                                                        className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                                                    >
+                                                        <Icon d={l.icon} className="w-5 h-5" />
+                                                        {l.label}
+                                                        {l.href === '/join-requests' && pendingJoinRequests > 0 && (
+                                                            <span className="ml-auto inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold rounded-full bg-red-600 text-white">
+                                                                {pendingJoinRequests}
+                                                            </span>
+                                                        )}
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        </>
                                     )}
-                                </Link>
+                                </div>
                             )}
                         </nav>
 
                         {/* Right Side: User Menu + Hamburger */}
-                        <div className="flex items-center gap-2">
+                        <div className="flex shrink-0 items-center gap-2">
                             {/* User Menu - Desktop */}
-                            <div className="hidden md:relative md:block">
+                            <div className={canManage ? 'hidden lg:relative lg:block' : 'hidden md:relative md:block'}>
                                 <button
                                     onClick={() => setUserMenuOpen(!userMenuOpen)}
                                     className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -240,7 +186,7 @@ export default function Layout({ children }) {
                                     <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
                                         {auth.user?.name?.charAt(0).toUpperCase()}
                                     </div>
-                                    <span className="text-sm font-medium text-gray-700">{auth.user?.name}</span>
+                                    <span className={`${canManage ? 'hidden xl:inline' : ''} text-sm font-medium text-gray-700 max-w-[10rem] truncate`}>{auth.user?.name}</span>
                                     <svg className="w-4 h-4 text-gray-500" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                         <path d="M19 9l-7 7-7-7" />
                                     </svg>
@@ -256,6 +202,16 @@ export default function Layout({ children }) {
                                                 <p className="text-xs text-gray-500">{auth.user?.email}</p>
                                                 <p className="text-xs text-blue-600 font-medium mt-1 capitalize">{auth.user?.role?.name}</p>
                                             </div>
+                                            {hasCard && canManage && (
+                                                <Link
+                                                    href="/my-card"
+                                                    onClick={() => setUserMenuOpen(false)}
+                                                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
+                                                >
+                                                    <Icon d={ICONS.card} className="w-4 h-4" />
+                                                    Show Card
+                                                </Link>
+                                            )}
                                             {isAdmin && !impersonating && (
                                                 <button
                                                     type="button"
@@ -297,7 +253,7 @@ export default function Layout({ children }) {
                             {/* Hamburger Button - Visible ONLY on Mobile */}
                             <button
                                 onClick={toggleMenu}
-                                className="md:hidden p-2 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className={`${canManage ? 'lg:hidden' : 'md:hidden'} p-2 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500`}
                                 aria-label="Toggle menu"
                             >
                                 <svg
@@ -323,7 +279,7 @@ export default function Layout({ children }) {
 
             {/* Mobile Sidebar Menu */}
             <aside
-                className={`md:hidden fixed top-0 left-0 bottom-0 w-64 overflow-y-auto overscroll-contain bg-white shadow-lg transform transition-transform duration-300 ease-in-out z-40 ${
+                className={`${canManage ? 'lg:hidden' : 'md:hidden'} fixed top-0 left-0 bottom-0 w-64 overflow-y-auto overscroll-contain bg-white shadow-lg transform transition-transform duration-300 ease-in-out z-40 ${
                     menuOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
@@ -539,7 +495,7 @@ export default function Layout({ children }) {
             {/* Overlay - Mobile Only */}
             {menuOpen && (
                 <div
-                    className="md:hidden fixed inset-0 bg-black bg-opacity-50 z-30"
+                    className={`${canManage ? 'lg:hidden' : 'md:hidden'} fixed inset-0 bg-black bg-opacity-50 z-30`}
                     onClick={closeMenu}
                 />
             )}

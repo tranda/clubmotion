@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.1.9] - 2026-12-13
+
+### Changed
+- **Top menu for admins and superusers** fits on one line again, so the profile menu (Settings, Logout) is always visible: Ledger, Custom payments, Notes, Tools and Join Requests moved under **More** (with the join-request count), "Show Card" moved to the profile menu, and icons and the user's name show only on wide screens. Below 1024 px staff get the side menu. The members' menu is unchanged.
+
 ## [1.1.8] - 2026-12-13
 
 ### Changed
