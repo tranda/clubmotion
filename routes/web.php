@@ -49,6 +49,7 @@ Route::middleware('auth')->group(function () {
         return Inertia::render('Home', [
             'nextTrainings' => App\Http\Controllers\TrainingController::nextByType(),
             'nextSession' => App\Http\Controllers\TrainingScheduleController::homeCard(auth()->user()),
+            'latestNews' => App\Http\Controllers\NewsController::homeCard(),
         ]);
     })->name('home');
 
@@ -95,6 +96,19 @@ Route::middleware('auth')->group(function () {
     // The member's own phone and Members-directory consent (self-service), and the directory itself.
     Route::put('/my-profile/contact', [App\Http\Controllers\MemberDirectoryController::class, 'updateOwnContact'])->name('profile.contact');
     Route::get('/directory', [App\Http\Controllers\MemberDirectoryController::class, 'index'])->name('directory');
+
+    // Club news: everyone reads, admins write.
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/news/create', [App\Http\Controllers\NewsController::class, 'create'])->name('news.create');
+        Route::post('/news', [App\Http\Controllers\NewsController::class, 'store'])->name('news.store');
+        Route::post('/news/files', [App\Http\Controllers\NewsController::class, 'filesStore'])->name('news.files.store');
+        Route::get('/news/{post}/edit', [App\Http\Controllers\NewsController::class, 'edit'])->whereNumber('post')->name('news.edit');
+        Route::put('/news/{post}', [App\Http\Controllers\NewsController::class, 'update'])->whereNumber('post')->name('news.update');
+        Route::delete('/news/{post}', [App\Http\Controllers\NewsController::class, 'destroy'])->whereNumber('post')->name('news.destroy');
+    });
+    Route::get('/news', [App\Http\Controllers\NewsController::class, 'index'])->name('news.index');
+    Route::get('/news/files/{file}', [App\Http\Controllers\NewsController::class, 'filesShow'])->whereNumber('file')->name('news.files.show');
+    Route::get('/news/{post}', [App\Http\Controllers\NewsController::class, 'show'])->whereNumber('post')->name('news.show');
 
     // Update a member's photo - admins/superusers OR the member themselves (self-service).
     Route::post('/members/{member}/image', [MemberController::class, 'updateImage'])->name('members.image.update');

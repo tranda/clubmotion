@@ -39,6 +39,18 @@ class OneSignalPush
         ], $title, $message, $url);
     }
 
+    /**
+     * Send to every signed-in user who allowed notifications (all carry the staff tag, "0" or "1").
+     */
+    public function toEveryone(string $title, string $message, ?string $url = null): bool
+    {
+        return $this->send([
+            'filters' => [
+                ['field' => 'tag', 'key' => 'staff', 'relation' => 'exists'],
+            ],
+        ], $title, $message, $url);
+    }
+
     // Prefix so external_id is never a bare number (OneSignal rejects those).
     // Must match the frontend OneSignal.login() prefix in Layout.jsx.
     public const EXTERNAL_ID_PREFIX = 'motion-user-';

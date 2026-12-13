@@ -33,13 +33,13 @@ function Divider() {
 
 // Rich-text field for notes. Pasted or dropped images are uploaded to the server
 // right away and shown from there (never stored inside the text).
-export default function RichTextEditor({ content, onReady, onChange, onError, maxImageBytes, placeholder }) {
+export default function RichTextEditor({ content, onReady, onChange, onError, maxImageBytes, placeholder, uploadUrl }) {
     const [uploading, setUploading] = useState(0);
     const [linkDraft, setLinkDraft] = useState(null); // null = link form closed
     const imageInput = useRef(null);
     // Keep the latest callbacks for the extensions, which are created only once.
     const handlers = useRef({});
-    handlers.current = { onReady, onChange, onError, maxImageBytes };
+    handlers.current = { onReady, onChange, onError, maxImageBytes, uploadUrl };
 
     const uploadImages = async (editor, files, pos) => {
         for (const file of files) {
@@ -54,7 +54,7 @@ export default function RichTextEditor({ content, onReady, onChange, onError, ma
             }
             setUploading((n) => n + 1);
             try {
-                const saved = await uploadNoteFile(file, 'image');
+                const saved = await uploadNoteFile(file, 'image', handlers.current.uploadUrl);
                 const node = { type: 'image', attrs: { src: saved.url, alt: saved.name } };
                 const chain = editor.chain().focus();
                 (pos != null ? chain.insertContentAt(pos, node) : chain.insertContent(node)).run();

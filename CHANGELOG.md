@@ -2,6 +2,14 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.1.12] - 2026-12-13
+
+### Added
+- **Club news.** Admins write news with the same editor as Notes (headings, lists, links, pasted or dropped pictures), save it as a draft or publish it. Members read it under **News** (user menu, side menu, Home tile) and see the news of the last 30 days at the top of Home. Drafts are seen only by admins; a published post can be unpublished, edited or deleted.
+- When publishing, admins can send a push notification to everyone who allowed notifications (when OneSignal is set up).
+
+**Needs a database update:** Settings → App settings → Database updates.
+
 ## [1.1.11] - 2026-12-13
 
 ### Added

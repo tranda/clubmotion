@@ -1,6 +1,6 @@
 // Uploads one file for a note (pasted image or attachment) to the server.
 // Resolves to { id, kind, name, mime, size, url }.
-export default async function uploadNoteFile(file, kind) {
+export default async function uploadNoteFile(file, kind, url = '/notes/files') {
     const body = new FormData();
     body.append('file', file);
     body.append('kind', kind);
@@ -9,7 +9,7 @@ export default async function uploadNoteFile(file, kind) {
     // looks at it when no X-CSRF-TOKEN header is sent, so send one or the other.
     const token = document.querySelector('meta[name="csrf-token"]')?.content;
     const xsrf = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))?.slice(11);
-    const response = await fetch('/notes/files', {
+    const response = await fetch(url, {
         method: 'POST',
         body,
         credentials: 'same-origin',

@@ -2,8 +2,9 @@ import { Link, usePage } from '@inertiajs/react';
 import Layout from '../Components/Layout';
 import NextTrainingsCard from '../Components/Trainings/NextTrainingsCard';
 import NextSessionCard from '../Components/Trainings/NextSessionCard';
+import { newsDate } from '../Components/News/format';
 
-export default function Home({ nextTrainings = [], nextSession = null }) {
+export default function Home({ nextTrainings = [], nextSession = null, latestNews = [] }) {
     const { auth, appVersion, clubName } = usePage().props;
     const userRole = auth.user?.role?.name || 'user';
     const canManage = userRole === 'admin' || userRole === 'superuser';
@@ -30,6 +31,25 @@ export default function Home({ nextTrainings = [], nextSession = null }) {
                 </div>
 
                 <div className="flex-1">
+                    {/* Club news of the last 30 days */}
+                    {latestNews.length > 0 && (
+                        <section className="mb-8">
+                            <div className="mb-2 flex items-baseline justify-between">
+                                <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">News</h2>
+                                <Link href="/news" className="text-xs text-blue-600 hover:underline">All news →</Link>
+                            </div>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                {latestNews.map((n) => (
+                                    <Link key={n.id} href={`/news/${n.id}`} className="block bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow border-l-4 border-blue-500">
+                                        <div className="text-xs text-gray-500">{newsDate(n.published_at)}</div>
+                                        <h3 className="mt-0.5 font-semibold text-gray-900 leading-snug">{n.title}</h3>
+                                        {n.excerpt && <p className="mt-1 text-sm text-gray-600 line-clamp-2">{n.excerpt}</p>}
+                                    </Link>
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
                     {/* Next trainings: a light reminder row, set apart from the menu cards */}
                     <section className="mb-8">
                         <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Next training</h2>
@@ -263,6 +283,22 @@ export default function Home({ nextTrainings = [], nextSession = null }) {
                                 </div>
                                 <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">My Payments</h2>
                                 <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">View your payment obligations</p>
+                            </Link>
+
+                            {/* News Card - Regular users */}
+                            <Link
+                                href="/news"
+                                className="flex flex-col bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow"
+                            >
+                                <div className="mb-2">
+                                    <div className="inline-flex p-2 bg-blue-100 rounded-full">
+                                        <svg className="w-6 h-6 text-blue-600" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">News</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Club news</p>
                             </Link>
 
                             {/* Members directory Card - Regular users */}
