@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Utf8Text;
 use App\Models\Document;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -78,8 +79,8 @@ class DocumentController extends Controller
         $data = $request->validate($this->rules(true));
 
         $document = new Document([
-            'title' => trim($data['title']),
-            'description' => isset($data['description']) ? trim($data['description']) : null,
+            'title' => Utf8Text::plain($data['title']) ?: 'Document',
+            'description' => Utf8Text::plain($data['description'] ?? null) ?: null,
             'sort_order' => (int) Document::max('sort_order') + 1,
             'uploaded_by' => auth()->id(),
         ]);
@@ -93,8 +94,8 @@ class DocumentController extends Controller
     {
         $data = $request->validate($this->rules(false));
 
-        $document->title = trim($data['title']);
-        $document->description = isset($data['description']) ? trim($data['description']) : null;
+        $document->title = Utf8Text::plain($data['title']) ?: 'Document';
+        $document->description = Utf8Text::plain($data['description'] ?? null) ?: null;
         if ($request->hasFile('file')) {
             $old = $document->path;
             $this->putFile($document, $request);

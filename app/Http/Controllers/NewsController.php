@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Utf8Text;
 use App\Models\NewsFile;
 use App\Models\NewsPost;
 use App\Services\OneSignalPush;
@@ -210,9 +211,9 @@ class NewsController extends Controller
         }
 
         return [
-            'title' => trim($data['title']),
-            'body' => $body,
-            'body_text' => isset($data['body_text']) ? trim($data['body_text']) : null,
+            'title' => Utf8Text::plain($data['title']) ?: 'News',
+            'body' => Utf8Text::json($body),
+            'body_text' => isset($data['body_text']) ? Utf8Text::plain($data['body_text']) : null,
             'published' => (bool) $data['published'],
             'notify' => (bool) ($data['notify'] ?? false),
         ];

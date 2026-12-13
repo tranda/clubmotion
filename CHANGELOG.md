@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.1] - 2026-12-14
+
+### Fixed
+- **Saving news or notes with an emoji failed** ("Incorrect string value … for column 'body'"). The database connection uses MySQL utf8, which can't hold emoji. The text of news and notes is now saved with escaped characters, so emoji are kept. Titles, poll questions and answers, document titles and descriptions drop emoji instead of failing to save.
+
 ## [1.2.0] - 2026-12-13
 
 Minor release that rounds up the club features added in 1.1.6–1.1.14: training schedule with "I'm coming", members directory and self-service contact details, QR code for the membership fee, news, documents and polls.

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Utf8Text;
 use App\Models\AdminNote;
 use App\Models\AdminNoteFile;
 use App\Models\Member;
@@ -242,9 +243,9 @@ class AdminNoteController extends Controller
         }
 
         return [
-            'title' => trim($data['title']),
-            'body' => $body,
-            'body_text' => isset($data['body_text']) ? trim($data['body_text']) : null,
+            'title' => Utf8Text::plain($data['title']) ?: 'Untitled note',
+            'body' => Utf8Text::json($body),
+            'body_text' => isset($data['body_text']) ? Utf8Text::plain($data['body_text']) : null,
             'member_id' => $data['member_id'] ?? null,
             'attachment_ids' => array_map('intval', $data['attachment_ids'] ?? []),
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Utf8Text;
 use App\Models\Member;
 use App\Models\Poll;
 use App\Models\PollOption;
@@ -314,13 +315,13 @@ class PollController extends Controller
         }
 
         $out = [
-            'question' => trim($data['question']),
-            'description' => isset($data['description']) && trim($data['description']) !== '' ? trim($data['description']) : null,
+            'question' => Utf8Text::plain($data['question']) ?: 'Poll',
+            'description' => Utf8Text::plain($data['description'] ?? null) ?: null,
             'closes_at' => $closes,
         ];
 
         if ($withOptions) {
-            $options = array_values(array_filter(array_map(fn ($o) => trim((string) $o), $data['options']), fn ($o) => $o !== ''));
+            $options = array_values(array_filter(array_map(fn ($o) => (string) Utf8Text::plain((string) $o), $data['options']), fn ($o) => $o !== ''));
             if (count($options) < 2) {
                 throw ValidationException::withMessages(['options' => 'Give at least two answers.']);
             }
