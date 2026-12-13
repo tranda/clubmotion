@@ -41,11 +41,11 @@ function Icon({ d, className = 'w-5 h-5' }) {
     );
 }
 
-// Top-menu link. Staff have more items, so their icons show only on wide screens.
-function TopLink({ href, icon, compact, children }) {
+// Top-menu link. Icons show only on wide screens, so all items fit from 1024 px.
+function TopLink({ href, icon, children }) {
     return (
         <Link href={href} className={TOP_LINK_CLASS}>
-            <Icon d={icon} className={`${compact ? 'hidden xl:block' : ''} w-5 h-5 mr-2`} />
+            <Icon d={icon} className="hidden xl:block w-5 h-5 mr-2" />
             {children}
         </Link>
     );
@@ -127,17 +127,16 @@ export default function Layout({ children }) {
                             {clubName || 'ClubMotion'}
                         </Link>
 
-                        {/* Desktop Navigation (staff from large screens, members from medium); smaller screens use the side menu */}
-                        <nav className={`${canManage ? 'hidden lg:flex' : 'hidden md:flex'} flex-1 min-w-0 items-center gap-0.5 ml-4`}>
-                            {hasCard && !canManage && <TopLink compact={canManage} href="/my-card" icon={ICONS.card}>Show Card</TopLink>}
-                            <TopLink compact={canManage} href="/" icon={ICONS.home}>Home</TopLink>
+                        {/* Desktop Navigation from large screens; smaller screens use the side menu */}
+                        <nav className="hidden lg:flex flex-1 min-w-0 items-center gap-0.5 ml-4">
+                            <TopLink href="/" icon={ICONS.home}>Home</TopLink>
                             {canManage
-                                ? <TopLink compact={canManage} href="/members" icon={ICONS.members}>Members</TopLink>
-                                : <TopLink compact={canManage} href="/my-profile" icon={ICONS.profile}>My Profile</TopLink>}
-                            <TopLink compact={canManage} href="/attendance" icon={ICONS.attendance}>Attendance</TopLink>
-                            <TopLink compact={canManage} href="/trainings" icon={ICONS.trainings}>Trainings</TopLink>
-                            <TopLink compact={canManage} href={canManage ? '/payments' : '/my-payments'} icon={ICONS.payments}>{canManage ? 'Payments' : 'My Payments'}</TopLink>
-                            <TopLink compact={canManage} href="/achievements" icon={ICONS.achievements}>Achievements</TopLink>
+                                ? <TopLink href="/members" icon={ICONS.members}>Members</TopLink>
+                                : <TopLink href="/my-profile" icon={ICONS.profile}>My Profile</TopLink>}
+                            <TopLink href="/attendance" icon={ICONS.attendance}>Attendance</TopLink>
+                            <TopLink href="/trainings" icon={ICONS.trainings}>Trainings</TopLink>
+                            <TopLink href={canManage ? '/payments' : '/my-payments'} icon={ICONS.payments}>{canManage ? 'Payments' : 'My Payments'}</TopLink>
+                            <TopLink href="/achievements" icon={ICONS.achievements}>Achievements</TopLink>
 
                             {canManage && (
                                 <div className="relative">
@@ -186,7 +185,7 @@ export default function Layout({ children }) {
                         {/* Right Side: User Menu + Hamburger */}
                         <div className="flex shrink-0 items-center gap-2">
                             {/* User Menu - Desktop */}
-                            <div className={canManage ? 'hidden lg:relative lg:block' : 'hidden md:relative md:block'}>
+                            <div className="hidden lg:relative lg:block">
                                 <button
                                     onClick={() => setUserMenuOpen(!userMenuOpen)}
                                     className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors"
@@ -194,7 +193,7 @@ export default function Layout({ children }) {
                                     <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
                                         {auth.user?.name?.charAt(0).toUpperCase()}
                                     </div>
-                                    <span className={`${canManage ? 'hidden xl:inline' : ''} text-sm font-medium text-gray-700 max-w-[10rem] truncate`}>{auth.user?.name}</span>
+                                    <span className="hidden xl:inline text-sm font-medium text-gray-700 max-w-[10rem] truncate">{auth.user?.name}</span>
                                     <svg className="w-4 h-4 text-gray-500" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                         <path d="M19 9l-7 7-7-7" />
                                     </svg>
@@ -210,7 +209,7 @@ export default function Layout({ children }) {
                                                 <p className="text-xs text-gray-500">{auth.user?.email}</p>
                                                 <p className="text-xs text-blue-600 font-medium mt-1 capitalize">{auth.user?.role?.name}</p>
                                             </div>
-                                            {hasCard && canManage && (
+                                            {hasCard && (
                                                 <Link
                                                     href="/my-card"
                                                     onClick={() => setUserMenuOpen(false)}
@@ -311,7 +310,7 @@ export default function Layout({ children }) {
                             {/* Hamburger Button - Visible ONLY on Mobile */}
                             <button
                                 onClick={toggleMenu}
-                                className={`${canManage ? 'lg:hidden' : 'md:hidden'} p-2 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                                className={`lg:hidden p-2 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500`}
                                 aria-label="Toggle menu"
                             >
                                 <svg
@@ -337,7 +336,7 @@ export default function Layout({ children }) {
 
             {/* Mobile Sidebar Menu */}
             <aside
-                className={`${canManage ? 'lg:hidden' : 'md:hidden'} fixed top-0 left-0 bottom-0 w-64 overflow-y-auto overscroll-contain bg-white shadow-lg transform transition-transform duration-300 ease-in-out z-40 ${
+                className={`lg:hidden fixed top-0 left-0 bottom-0 w-64 overflow-y-auto overscroll-contain bg-white shadow-lg transform transition-transform duration-300 ease-in-out z-40 ${
                     menuOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
@@ -600,7 +599,7 @@ export default function Layout({ children }) {
             {/* Overlay - Mobile Only */}
             {menuOpen && (
                 <div
-                    className={`${canManage ? 'lg:hidden' : 'md:hidden'} fixed inset-0 bg-black bg-opacity-50 z-30`}
+                    className={`lg:hidden fixed inset-0 bg-black bg-opacity-50 z-30`}
                     onClick={closeMenu}
                 />
             )}

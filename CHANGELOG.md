@@ -2,6 +2,13 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.0] - 2026-12-13
+
+Minor release that rounds up the club features added in 1.1.6–1.1.14: training schedule with "I'm coming", members directory and self-service contact details, QR code for the membership fee, news, documents and polls.
+
+### Fixed
+- **Members' top menu** no longer runs into the profile menu on medium screens. It now works like the staff menu: shown from 1024 px (side menu below that), icons and the name from 1280 px. **Show Card** moved to the profile menu for everyone; it stays as the big button on Home.
+
 ## [1.1.14] - 2026-12-13
 
 ### Added
