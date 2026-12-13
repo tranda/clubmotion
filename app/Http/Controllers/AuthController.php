@@ -45,7 +45,10 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect('/');
+            // Back to the page the user opened before signing in (e.g. a link shared on WhatsApp).
+            // A full page load keeps a #fragment such as /#next-training.
+            $intended = $request->session()->pull('url.intended');
+            return $intended ? Inertia::location($intended) : redirect('/');
         }
 
         // Check if user exists

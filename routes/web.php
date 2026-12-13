@@ -96,6 +96,13 @@ Route::middleware('auth')->group(function () {
 
     // The member's own phone and Members-directory consent (self-service), and the directory itself.
     Route::put('/my-profile/contact', [App\Http\Controllers\MemberDirectoryController::class, 'updateOwnContact'])->name('profile.contact');
+    // Link to share: opens Home at the "I'm coming" card of the next training.
+    Route::get('/next-training', function () {
+        return App\Http\Controllers\TrainingScheduleController::nextOccurrence()
+            ? redirect('/#next-training')
+            : redirect('/')->with('error', 'No training is scheduled in the next two weeks.');
+    })->name('next-training');
+
     Route::get('/directory', [App\Http\Controllers\MemberDirectoryController::class, 'index'])->name('directory');
 
     // Club news: everyone reads, admins write.

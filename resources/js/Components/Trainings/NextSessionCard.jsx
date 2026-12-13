@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { TYPE_LABELS, isToday, todayIso } from './shared';
+import ShareWhatsApp, { appUrl } from '../ShareWhatsApp';
+
+const TYPE_SR = { water: 'voda', gym: 'teretana' };
 
 const SHOWN_NAMES = 12;
 
 // Home page: the next scheduled training with an "I'm coming" button and who is coming.
 export default function NextSessionCard({ session }) {
-    const { errors = {}, impersonating } = usePage().props;
+    const { errors = {}, impersonating, auth } = usePage().props;
+    const canManage = ['admin', 'superuser'].includes(auth?.user?.role?.name);
     const [busy, setBusy] = useState(false);
     const [showAll, setShowAll] = useState(false);
 
@@ -63,6 +67,12 @@ export default function NextSessionCard({ session }) {
 
             {errors.signup && <p className="mt-2 text-sm text-red-600">{errors.signup}</p>}
 
+            {canManage && (
+                <div className="mt-3">
+                    <ShareWhatsApp text={shareText(session)} label="Ask on WhatsApp who's coming" />
+                </div>
+            )}
+
             <div className="mt-3 border-t border-gray-100 pt-3">
                 <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
                     {session.coming.length === 0 ? 'Nobody signed up yet' : `${session.coming.length} coming`}
@@ -82,6 +92,17 @@ export default function NextSessionCard({ session }) {
             </div>
         </div>
     );
+}
+
+// WhatsApp message (Serbian, for the club group) with the link that opens the sign-up.
+function shareText(session) {
+    const date = new Date(`${session.date}T00:00`);
+    let day = date.toLocaleDateString('sr-Latn-RS', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (isToday(session.date)) day = `danas (${day})`;
+    else if (dayLabel(session.date).startsWith('Tomorrow')) day = `sutra (${day})`;
+    const what = session.label || TYPE_SR[session.training_type] || '';
+    return `🛶 Sledeći trening: ${day} u ${session.start}${what ? ` – ${what}` : ''}\n`
+        + `Javite da dolazite: ${appUrl('/next-training')}`;
 }
 
 function dayLabel(iso) {

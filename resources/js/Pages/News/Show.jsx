@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import RichTextView from '../../Components/News/RichTextView';
 import { newsDate } from '../../Components/News/format';
+import ShareWhatsApp, { appUrl } from '../../Components/ShareWhatsApp';
 
 export default function NewsShow({ post, canEdit = false }) {
     return (
@@ -10,7 +11,10 @@ export default function NewsShow({ post, canEdit = false }) {
                 <div className="flex items-center justify-between gap-3 mb-4">
                     <Link href="/news" className="text-sm text-blue-600 hover:underline">← All news</Link>
                     {canEdit && (
-                        <Link href={`/news/${post.id}/edit`} className="px-3 py-1.5 text-sm bg-gray-100 rounded-lg hover:bg-gray-200">Edit</Link>
+                        <div className="flex flex-wrap gap-2">
+                            {post.published_at && <ShareWhatsApp text={`📰 ${post.title}\n${appUrl(`/news/${post.id}`)}`} />}
+                            <Link href={`/news/${post.id}/edit`} className="px-3 py-1.5 text-sm bg-gray-100 rounded-lg hover:bg-gray-200">Edit</Link>
+                        </div>
                     )}
                 </div>
                 <article className="bg-white rounded-lg shadow p-4 sm:p-6">

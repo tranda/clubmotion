@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import Layout from '../Components/Layout';
 import NextTrainingsCard from '../Components/Trainings/NextTrainingsCard';
@@ -10,6 +11,16 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
     const userRole = auth.user?.role?.name || 'user';
     const canManage = userRole === 'admin' || userRole === 'superuser';
     const isAdmin = userRole === 'admin';
+
+    // /next-training (shared link) opens Home at the "I'm coming" card and highlights it.
+    const [highlight, setHighlight] = useState(false);
+    useEffect(() => {
+        if (window.location.hash !== '#next-training') return;
+        document.getElementById('next-training')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setHighlight(true);
+        const t = setTimeout(() => setHighlight(false), 2500);
+        return () => clearTimeout(t);
+    }, []);
 
     return (
         <Layout>
@@ -70,10 +81,10 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                     )}
 
                     {/* Next trainings: a light reminder row, set apart from the menu cards */}
-                    <section className="mb-8">
+                    <section id="next-training" className="mb-8 scroll-mt-20">
                         <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Next training</h2>
                         {nextSession && (
-                            <div className="mb-3">
+                            <div className={`mb-3 rounded-lg transition-shadow duration-700 ${highlight ? 'ring-4 ring-blue-300' : ''}`}>
                                 <NextSessionCard session={nextSession} />
                             </div>
                         )}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Layout from '../../Components/Layout';
 import ConfirmModal from '../../Components/ConfirmModal';
 import { pollStatus } from '../../Components/Polls/format';
+import ShareWhatsApp, { appUrl } from '../../Components/ShareWhatsApp';
 
 function Results({ poll, myChoices }) {
     const max = Math.max(0, ...poll.options.map((o) => o.votes || 0));
@@ -71,6 +72,7 @@ export default function PollShow({ poll, voted, myChoices = [], showResults, can
                     <Link href="/polls" className="text-sm text-blue-600 hover:underline">← All polls</Link>
                     {canEdit && (
                         <div className="flex flex-wrap gap-2">
+                            {poll.open && <ShareWhatsApp text={`🗳️ Anketa: ${poll.question}\nGlasajte u aplikaciji: ${appUrl(`/polls/${poll.id}`)}`} />}
                             <Link href={`/polls/${poll.id}/edit`} className="px-3 py-1.5 text-sm bg-gray-100 rounded-lg hover:bg-gray-200">Edit</Link>
                             {poll.open
                                 ? <button type="button" onClick={() => adminAction('close')} className="px-3 py-1.5 text-sm bg-gray-100 rounded-lg hover:bg-gray-200">Close voting</button>

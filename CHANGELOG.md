@@ -2,6 +2,15 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.2] - 2026-12-14
+
+### Added
+- **Link to the training sign-up:** `/next-training` opens Home at the next training's "I'm coming" card and highlights it.
+- **Share on WhatsApp** (admins and trainers): on the next-training card, on a published news post and on an open poll. It opens WhatsApp with a ready message in Serbian and the link; you pick the group and send. Works with any WhatsApp account.
+
+### Fixed
+- **After signing in, you land on the page you opened** (e.g. a poll or news link from WhatsApp) instead of Home.
+
 ## [1.2.1] - 2026-12-14
 
 ### Fixed
