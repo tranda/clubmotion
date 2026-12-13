@@ -2,6 +2,14 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.1.7] - 2026-12-13
+
+### Changed
+- **Several sessions of the same type on one day** (e.g. a morning and an evening water training). An attendance session has an optional **start time**, shown in the grid, calendar and day view; it is needed only when a day has more than one session of a type. Two sessions of one type at the same time (or both without a time) are refused with a message instead of an error.
+- **Training schedule:** a day may have several trainings of the same type, as long as they start at different times.
+- **"I'm coming"** is for the training at its start time; in Attendance a sign-up goes to the session with the same start time, or to the only session of that type that day.
+- Needs a database update (Settings → App settings).
+
 ## [1.1.6] - 2026-12-13
 
 ### Added

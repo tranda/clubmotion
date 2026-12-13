@@ -10,7 +10,7 @@ export default function NextSessionCard({ session }) {
     const [busy, setBusy] = useState(false);
     const [showAll, setShowAll] = useState(false);
 
-    const payload = { date: session.date, session_type_id: session.session_type.id };
+    const payload = { date: session.date, session_type_id: session.session_type.id, start: session.start };
     const options = { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) };
     const signUp = () => router.post('/next-training/signup', payload, options);
     const cancel = () => router.delete('/next-training/signup', { ...options, data: payload });

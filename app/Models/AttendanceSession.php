@@ -11,6 +11,7 @@ class AttendanceSession extends Model
 
     protected $fillable = [
         'date',
+        'start_time',
         'session_type_id',
         'notes',
     ];

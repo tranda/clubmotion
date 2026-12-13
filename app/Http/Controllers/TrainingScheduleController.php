@@ -56,6 +56,7 @@ class TrainingScheduleController extends Controller
         $signups = TrainingSignup::with('member:id,name')
             ->where('date', $next['date'])
             ->where('session_type_id', $next['session_type']['id'])
+            ->where('start_time', self::dbTime($next['start']))
             ->orderBy('created_at')
             ->get();
 
@@ -73,7 +74,7 @@ class TrainingScheduleController extends Controller
         [$member, $next] = $this->signupTarget($request);
 
         TrainingSignup::firstOrCreate(
-            ['member_id' => $member->id, 'date' => $next['date'], 'session_type_id' => $next['session_type']['id']],
+            ['member_id' => $member->id, 'date' => $next['date'], 'session_type_id' => $next['session_type']['id'], 'start_time' => self::dbTime($next['start'])],
             ['schedule_slot_id' => $next['slot_id']]
         );
 
@@ -87,6 +88,7 @@ class TrainingScheduleController extends Controller
         TrainingSignup::where('member_id', $member->id)
             ->where('date', $next['date'])
             ->where('session_type_id', $next['session_type']['id'])
+            ->where('start_time', self::dbTime($next['start']))
             ->delete();
 
         return back();
@@ -98,6 +100,7 @@ class TrainingScheduleController extends Controller
         $data = $request->validate([
             'date' => 'required|date_format:Y-m-d',
             'session_type_id' => 'required|integer',
+            'start' => 'required|date_format:H:i',
         ]);
 
         $member = $request->user()->member;
@@ -106,7 +109,7 @@ class TrainingScheduleController extends Controller
         }
 
         $next = self::nextOccurrence();
-        if (!$next || $next['date'] !== $data['date'] || $next['session_type']['id'] !== (int) $data['session_type_id']) {
+        if (!$next || $next['date'] !== $data['date'] || $next['session_type']['id'] !== (int) $data['session_type_id'] || $next['start'] !== $data['start']) {
             throw ValidationException::withMessages(['signup' => 'The next training has changed. Please refresh the page.']);
         }
 
@@ -220,16 +223,19 @@ class TrainingScheduleController extends Controller
             'label' => 'nullable|string|max:100',
         ]);
 
-        // Attendance keeps one session per day and type, so a day can't have two trainings of one type.
+        // Several trainings of one type on a day are fine, but not two starting at the same time.
         $clash = $period->slots()
             ->where('weekday', $data['weekday'])
             ->where('session_type_id', $data['session_type_id'])
+            ->where('start_time', self::dbTime($data['start_time']))
             ->when($current, fn ($q) => $q->where('id', '!=', $current->id))
             ->exists();
         if ($clash) {
-            throw ValidationException::withMessages(['session_type_id' => 'This day already has a training of this type in this period.']);
+            throw ValidationException::withMessages(['start_time' => 'This day already has a training of this type starting at this time.']);
         }
 
+        $data['start_time'] = self::dbTime($data['start_time']);
+        $data['end_time'] = $data['end_time'] ? self::dbTime($data['end_time']) : null;
         return $data;
     }
 
@@ -283,9 +289,15 @@ class TrainingScheduleController extends Controller
         ];
     }
 
-    // False until the schedule database update has run on this server.
+    // "10:00" or "10:00:00" → "10:00:00", as times are stored.
+    public static function dbTime(string $time): string
+    {
+        return date('H:i:s', strtotime($time));
+    }
+
+    // False until both schedule database updates have run on this server.
     public static function ready(): bool
     {
-        return Schema::hasTable('training_signups');
+        return Schema::hasTable('training_signups') && Schema::hasColumn('training_signups', 'start_time');
     }
 }

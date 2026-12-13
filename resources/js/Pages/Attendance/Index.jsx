@@ -5,7 +5,7 @@ import ConfirmModal from '../../Components/ConfirmModal';
 import axios from 'axios';
 
 export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions, sessionTotals: initialTotals, sessionTypes, year, month, sessionTypeFilter, filter, stats, userMonthlyData, yearlyData }) {
-    const { auth } = usePage().props;
+    const { auth, errors = {} } = usePage().props;
     const canManage = auth.user?.role?.name === 'admin' || auth.user?.role?.name === 'superuser';
 
     const [selectedYear, setSelectedYear] = useState(year);
@@ -26,9 +26,13 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
     const [editingSession, setEditingSession] = useState(null);
     const [newSession, setNewSession] = useState({
         date: '',
+        start_time: '',
         session_type_id: 1,
         notes: '',
     });
+
+    // "18:00:00" → "18:00"
+    const hhmm = (t) => (t ? t.slice(0, 5) : '');
 
     // Update local state when props change (e.g., filter changes)
     useEffect(() => {
@@ -160,7 +164,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
             preserveScroll: true,
             onSuccess: (page) => {
                 setShowNewSessionModal(false);
-                setNewSession({ date: '', session_type_id: 1, notes: '' });
+                setNewSession({ date: '', start_time: '', session_type_id: 1, notes: '' });
 
                 // Find the newly created session and open the day modal
                 const newSessionDate = newSession.date;
@@ -592,6 +596,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                     ) : (
                                                         <div>
                                                             {new Date(session.date).getDate()}
+                                                            {session.start_time && <span className="block text-[10px] normal-case opacity-90">{hhmm(session.start_time)}</span>}
                                                             <br />
                                                             <span className="text-xs opacity-90">
                                                                 ({sessionTotals[session.id] || 0})
@@ -611,7 +616,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                     {canManage && !isEditingThisSession && (
                                                         <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 flex gap-1">
                                                             <button
-                                                                onClick={() => setEditingSession({ id: session.id, session_type_id: session.session_type_id, notes: session.notes || '' })}
+                                                                onClick={() => setEditingSession({ id: session.id, session_type_id: session.session_type_id, start_time: hhmm(session.start_time), notes: session.notes || '' })}
                                                                 className="bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-blue-600 transition-opacity"
                                                                 title="Edit session type"
                                                             >
@@ -729,7 +734,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                 key={session.id}
                                                                 className="w-2 h-2 rounded-full"
                                                                 style={{ backgroundColor: getSessionTypeColor(session.session_type_id) }}
-                                                                title={sessionTypes.find(t => t.id === session.session_type_id)?.name}
+                                                                title={`${sessionTypes.find(t => t.id === session.session_type_id)?.name || ''}${session.start_time ? ' ' + hhmm(session.start_time) : ''}`}
                                                             />
                                                         ))}
                                                     </div>
@@ -1112,6 +1117,18 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                     </div>
 
                                     <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Start time (optional)</label>
+                                        <input
+                                            type="time"
+                                            value={newSession.start_time}
+                                            onChange={(e) => setNewSession({ ...newSession, start_time: e.target.value })}
+                                            className="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                                        />
+                                        <p className="mt-1 text-xs text-gray-500">Needed when a day has more than one session of the same type.</p>
+                                        {errors.start_time && <p className="mt-1 text-sm text-red-600">{errors.start_time}</p>}
+                                    </div>
+
+                                    <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Session Type</label>
                                         <select
                                             value={newSession.session_type_id}
@@ -1216,7 +1233,19 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                             ))}
                                                         </select>
                                                     ) : (
-                                                        <h3 className="text-lg font-semibold text-gray-900">{sessionType?.name}</h3>
+                                                        <h3 className="text-lg font-semibold text-gray-900">
+                                                            {sessionType?.name}
+                                                            {session.start_time && <span className="ml-2 font-normal text-gray-600">{hhmm(session.start_time)}</span>}
+                                                        </h3>
+                                                    )}
+                                                    {isEditing && (
+                                                        <input
+                                                            type="time"
+                                                            value={editingSession.start_time || ''}
+                                                            onChange={(e) => setEditingSession({ ...editingSession, start_time: e.target.value })}
+                                                            className="text-sm border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                                                            title="Start time (optional)"
+                                                        />
                                                     )}
                                                     <span className="text-sm text-gray-600">
                                                         {attendedCount}/{selectedDate.totalMembers} attended
@@ -1242,7 +1271,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                         ) : (
                                                             <>
                                                                 <button
-                                                                    onClick={() => setEditingSession({ id: session.id, session_type_id: session.session_type_id, notes: session.notes || '' })}
+                                                                    onClick={() => setEditingSession({ id: session.id, session_type_id: session.session_type_id, start_time: hhmm(session.start_time), notes: session.notes || '' })}
                                                                     className="text-blue-600 hover:text-blue-700 text-sm"
                                                                 >
                                                                     Edit
@@ -1259,6 +1288,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                 )}
                                             </div>
 
+                                            {isEditing && errors.start_time && <p className="mb-2 text-sm text-red-600">{errors.start_time}</p>}
                                             {isEditing ? (
                                                 <textarea
                                                     value={editingSession.notes}

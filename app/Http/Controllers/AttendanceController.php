@@ -53,7 +53,7 @@ class AttendanceController extends Controller
             $sessionsQuery->where('session_type_id', $sessionTypeFilter);
         }
 
-        $sessions = $sessionsQuery->orderBy('date')->get();
+        $sessions = $sessionsQuery->orderBy('date')->orderBy('start_time')->orderBy('id')->get();
 
         // Get all attendance records for the month
         $sessionIds = $sessions->pluck('id');
@@ -143,17 +143,22 @@ class AttendanceController extends Controller
     {
         if ($sessions->isEmpty() || !\App\Http\Controllers\TrainingScheduleController::ready()) return [];
 
-        $bySessionKey = [];
+        // Sessions of one day and type; a sign-up goes to the one starting at its time, or to
+        // the only session of that day and type when there is just one (e.g. created without a time).
+        $byDayType = [];
         foreach ($sessions as $session) {
-            $bySessionKey[$session->date->format('Y-m-d') . '|' . $session->session_type_id] = $session->id;
+            $byDayType[$session->date->format('Y-m-d') . '|' . $session->session_type_id][] = $session;
         }
+        $hm = fn ($t) => $t ? substr(TrainingScheduleController::dbTime($t), 0, 5) : null;
 
         $result = [];
         \App\Models\TrainingSignup::whereIn('date', $sessions->map(fn ($s) => $s->date->format('Y-m-d'))->unique()->values())
-            ->get(['member_id', 'date', 'session_type_id'])
-            ->each(function ($signup) use ($bySessionKey, &$result) {
-                $key = $signup->date->format('Y-m-d') . '|' . $signup->session_type_id;
-                if (isset($bySessionKey[$key])) $result[$bySessionKey[$key]][$signup->member_id] = true;
+            ->get(['member_id', 'date', 'session_type_id', 'start_time'])
+            ->each(function ($signup) use ($byDayType, $hm, &$result) {
+                $candidates = $byDayType[$signup->date->format('Y-m-d') . '|' . $signup->session_type_id] ?? [];
+                $match = collect($candidates)->first(fn ($s) => $s->start_time && $hm($s->start_time) === $hm($signup->start_time));
+                if (!$match && count($candidates) === 1) $match = $candidates[0];
+                if ($match) $result[$match->id][$signup->member_id] = true;
             });
         return $result;
     }
@@ -357,11 +362,16 @@ class AttendanceController extends Controller
         $request->validate([
             'date' => 'required|date',
             'session_type_id' => 'required|exists:session_types,id',
+            'start_time' => 'nullable|date_format:H:i',
             'notes' => 'nullable|string',
         ]);
 
+        $startTime = $request->start_time ? TrainingScheduleController::dbTime($request->start_time) : null;
+        $this->guardDuplicateSession($request->date, (int) $request->session_type_id, $startTime);
+
         $session = AttendanceSession::create([
             'date' => $request->date,
+            'start_time' => $startTime,
             'session_type_id' => $request->session_type_id,
             'notes' => $request->notes,
         ]);
@@ -403,16 +413,40 @@ class AttendanceController extends Controller
     {
         $request->validate([
             'session_type_id' => 'required|exists:session_types,id',
+            'start_time' => 'nullable|date_format:H:i',
             'notes' => 'nullable|string',
         ]);
 
         $session = AttendanceSession::findOrFail($id);
+        $startTime = $request->start_time ? TrainingScheduleController::dbTime($request->start_time) : null;
+        $this->guardDuplicateSession($session->date->format('Y-m-d'), (int) $request->session_type_id, $startTime, $session->id);
+
         $session->update([
+            'start_time' => $startTime,
             'session_type_id' => $request->session_type_id,
             'notes' => $request->notes,
         ]);
 
         return redirect()->back()->with('success', 'Session updated successfully.');
+    }
+
+    // Several sessions of one type on a day are allowed, but not two at the same start time
+    // (or two without a time, which couldn't be told apart).
+    private function guardDuplicateSession(string $date, int $typeId, ?string $startTime, ?int $exceptId = null): void
+    {
+        $exists = AttendanceSession::whereDate('date', $date)
+            ->where('session_type_id', $typeId)
+            ->when($startTime, fn ($q) => $q->where('start_time', $startTime), fn ($q) => $q->whereNull('start_time'))
+            ->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId))
+            ->exists();
+
+        if ($exists) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'start_time' => $startTime
+                    ? 'There is already a session of this type at this time on that day.'
+                    : 'There is already a session of this type on that day. Give this one a start time.',
+            ]);
+        }
     }
 
     /**
