@@ -48,8 +48,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/', function () {
         return Inertia::render('Home', [
             'nextTrainings' => App\Http\Controllers\TrainingController::nextByType(),
+            'nextSession' => App\Http\Controllers\TrainingScheduleController::homeCard(auth()->user()),
         ]);
     })->name('home');
+
+    // "I'm coming" for the next scheduled training (the signed-in member)
+    Route::post('/next-training/signup', [App\Http\Controllers\TrainingScheduleController::class, 'signup'])->name('next-training.signup');
+    Route::delete('/next-training/signup', [App\Http\Controllers\TrainingScheduleController::class, 'cancel'])->name('next-training.cancel');
 
     // Digital member card - the logged-in member's own card
     Route::get('/my-card', [App\Http\Controllers\MemberCardController::class, 'mine'])->name('card.mine');
@@ -368,6 +373,16 @@ Route::middleware('auth')->group(function () {
         Route::get('/events/sync', [App\Http\Controllers\EventsSyncController::class, 'preview'])->name('events.sync');
         Route::post('/events/sync/pull', [App\Http\Controllers\EventsSyncController::class, 'pull'])->name('events.sync.pull');
         Route::post('/events/sync/push', [App\Http\Controllers\EventsSyncController::class, 'push'])->name('events.sync.push');
+        // Training schedule: superusers can view, admins change it.
+        Route::get('/training-schedule', [App\Http\Controllers\TrainingScheduleController::class, 'index'])->name('training-schedule');
+        Route::middleware('role:admin')->controller(App\Http\Controllers\TrainingScheduleController::class)->prefix('training-schedule')->name('training-schedule.')->group(function () {
+            Route::post('/periods', 'storePeriod')->name('periods.store');
+            Route::put('/periods/{period}', 'updatePeriod')->name('periods.update');
+            Route::delete('/periods/{period}', 'destroyPeriod')->name('periods.destroy');
+            Route::post('/periods/{period}/slots', 'storeSlot')->name('slots.store');
+            Route::put('/slots/{slot}', 'updateSlot')->name('slots.update');
+            Route::delete('/slots/{slot}', 'destroySlot')->name('slots.destroy');
+        });
         // App settings (database updates / migrations) - admins only.
         Route::get('/app', [App\Http\Controllers\DatabaseUpdatesController::class, 'index'])->middleware('role:admin')->name('app');
         Route::post('/app/database', [App\Http\Controllers\DatabaseUpdatesController::class, 'run'])->middleware('role:admin')->name('app.database');

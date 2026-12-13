@@ -63,6 +63,9 @@ class AttendanceController extends Controller
                 return $item->member_id . '-' . $item->session_id;
             });
 
+        // "I'm coming" sign-ups for these sessions, offered to trainers as a suggestion.
+        $signedUp = $this->signupsFor($sessions);
+
         // Build attendance grid data
         $attendanceGrid = [];
         foreach ($members as $member) {
@@ -84,6 +87,7 @@ class AttendanceController extends Controller
                 $memberData['sessions'][] = [
                     'session_id' => $session->id,
                     'present' => $isPresent,
+                    'signed_up' => isset($signedUp[$session->id][$member->id]),
                 ];
 
                 if ($isPresent) {
@@ -132,6 +136,26 @@ class AttendanceController extends Controller
             'userMonthlyData' => $userMonthlyData,
             'yearlyData' => $yearlyData,
         ]);
+    }
+
+    // [session id => [member id => true]] for members who signed up for that day and session type.
+    private function signupsFor($sessions): array
+    {
+        if ($sessions->isEmpty() || !\App\Http\Controllers\TrainingScheduleController::ready()) return [];
+
+        $bySessionKey = [];
+        foreach ($sessions as $session) {
+            $bySessionKey[$session->date->format('Y-m-d') . '|' . $session->session_type_id] = $session->id;
+        }
+
+        $result = [];
+        \App\Models\TrainingSignup::whereIn('date', $sessions->map(fn ($s) => $s->date->format('Y-m-d'))->unique()->values())
+            ->get(['member_id', 'date', 'session_type_id'])
+            ->each(function ($signup) use ($bySessionKey, &$result) {
+                $key = $signup->date->format('Y-m-d') . '|' . $signup->session_type_id;
+                if (isset($bySessionKey[$key])) $result[$bySessionKey[$key]][$signup->member_id] = true;
+            });
+        return $result;
     }
 
     /**

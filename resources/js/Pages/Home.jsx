@@ -1,8 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
 import Layout from '../Components/Layout';
 import NextTrainingsCard from '../Components/Trainings/NextTrainingsCard';
+import NextSessionCard from '../Components/Trainings/NextSessionCard';
 
-export default function Home({ nextTrainings = [] }) {
+export default function Home({ nextTrainings = [], nextSession = null }) {
     const { auth, appVersion, clubName } = usePage().props;
     const userRole = auth.user?.role?.name || 'user';
     const canManage = userRole === 'admin' || userRole === 'superuser';
@@ -32,6 +33,11 @@ export default function Home({ nextTrainings = [] }) {
                     {/* Next trainings: a light reminder row, set apart from the menu cards */}
                     <section className="mb-8">
                         <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Next training</h2>
+                        {nextSession && (
+                            <div className="mb-3">
+                                <NextSessionCard session={nextSession} />
+                            </div>
+                        )}
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                             <NextTrainingsCard trainings={nextTrainings} />
                         </div>

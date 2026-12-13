@@ -129,6 +129,30 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
         });
     };
 
+    // Members who said "I'm coming" but aren't marked present yet (a suggestion for trainers).
+    const pendingSignups = (sessionId) => attendanceGrid.filter(m =>
+        m.sessions.some(s => s.session_id === sessionId && s.signed_up && !s.present)
+    );
+
+    const applySignups = (sessionId) => {
+        if (!canManage) return;
+        const ids = pendingSignups(sessionId).map(m => m.id);
+        if (ids.length === 0) return;
+
+        setAttendanceGrid(prevGrid => prevGrid.map(member => {
+            if (!ids.includes(member.id)) return member;
+            const updatedSessions = member.sessions.map(s => s.session_id === sessionId ? { ...s, present: true } : s);
+            return { ...member, sessions: updatedSessions, total: updatedSessions.filter(s => s.present).length };
+        }));
+        setSessionTotals(prev => ({ ...prev, [sessionId]: (prev[sessionId] || 0) + ids.length }));
+
+        axios.post('/attendance/mark', {
+            records: ids.map(id => ({ member_id: id, session_id: sessionId, present: true })),
+        }).catch(() => {
+            router.reload({ only: ['attendanceGrid', 'sessionTotals'] });
+        });
+    };
+
     const handleCreateSession = (e) => {
         e.preventDefault();
 
@@ -572,6 +596,16 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                             <span className="text-xs opacity-90">
                                                                 ({sessionTotals[session.id] || 0})
                                                             </span>
+                                                            {canManage && pendingSignups(session.id).length > 0 && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => applySignups(session.id)}
+                                                                    className="mt-1 block mx-auto rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-semibold normal-case text-amber-950 hover:bg-amber-300"
+                                                                    title="Mark members who said “I'm coming” as present"
+                                                                >
+                                                                    +{pendingSignups(session.id).length} coming
+                                                                </button>
+                                                            )}
                                                         </div>
                                                     )}
                                                     {canManage && !isEditingThisSession && (
@@ -616,7 +650,10 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                         checked={session.present}
                                                         onChange={() => handleAttendanceToggle(member.id, session.session_id, session.present)}
                                                         disabled={!canManage}
-                                                        className={`w-5 h-5 rounded ${canManage ? 'cursor-pointer' : 'cursor-not-allowed'} text-blue-600 focus:ring-blue-500`}
+                                                        title={canManage && session.signed_up ? 'Said “I\'m coming”' : undefined}
+                                                        className={`w-5 h-5 rounded ${canManage ? 'cursor-pointer' : 'cursor-not-allowed'} text-blue-600 focus:ring-blue-500 ${
+                                                            canManage && session.signed_up && !session.present ? 'ring-2 ring-amber-400 ring-offset-1 bg-amber-50' : ''
+                                                        }`}
                                                     />
                                                 </td>
                                             ))}
@@ -1236,12 +1273,26 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                 )
                                             )}
 
+                                            {canManage && pendingSignups(session.id).length > 0 && (
+                                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                                                    <span>{pendingSignups(session.id).length} said “I'm coming” and are not marked yet.</span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => applySignups(session.id)}
+                                                        className="rounded-md bg-amber-500 px-3 py-1 font-semibold text-white hover:bg-amber-600"
+                                                    >
+                                                        Mark them present
+                                                    </button>
+                                                </div>
+                                            )}
+
                                             {/* Member List */}
                                             <div className="bg-gray-50 rounded-lg p-4">
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                                                     {attendanceGrid.map(member => {
                                                         const memberSession = member.sessions.find(s => s.session_id === session.id);
                                                         const isPresent = memberSession?.present || false;
+                                                        const signedUp = canManage && (memberSession?.signed_up || false);
 
                                                         return (
                                                             <label
@@ -1262,6 +1313,11 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                         {member.membership_number}
                                                                     </span>
                                                                     <span className="text-sm text-gray-700">{member.name}</span>
+                                                                    {signedUp && (
+                                                                        <span className={`text-xs px-2 py-0.5 rounded ${isPresent ? 'bg-green-200 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
+                                                                            coming
+                                                                        </span>
+                                                                    )}
                                                                     {member.exempt_display && (
                                                                         <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded">
                                                                             {member.exempt_display}

@@ -2,6 +2,13 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.1.6] - 2026-12-13
+
+### Added
+- **Training schedule** (Settings → Training schedule): parts of the year (e.g. Winter 1 Oct → 31 Mar, Summer 1 Apr → 30 Sep) with their weekly trainings — day, time, attendance session type, and the Trainings content (water/gym) it links to. Admins edit it; superusers can view it. Periods may not overlap, and a day can't have two trainings of the same type. Needs a database update (Settings → App settings).
+- **"I'm coming"** on the Home page: the next scheduled training (today's until it ends) with a button to sign up or cancel and the names of everyone coming. Only for the next training; only active members can sign up.
+- **Attendance:** members who said "I'm coming" are offered as a suggestion — an amber ring on their checkbox, a "+N coming" button on the session column and a "Mark them present" button in the day view.
+
 ## [1.1.5] - 2026-11-18
 
 ### Changed
