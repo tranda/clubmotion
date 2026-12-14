@@ -3,14 +3,19 @@ import Layout from '../../Components/Layout';
 import useRefreshOnReturn from '../../Components/useRefreshOnReturn';
 
 // Trainers and admins: who said "I'm coming" and who withdrew, per training.
-export default function SignupHistory({ ready, trainings = [] }) {
+export default function SignupHistory({ ready, trainings = [], single = false }) {
     useRefreshOnReturn(['trainings']);
     return (
         <Layout>
             <div className="max-w-3xl mx-auto py-6 space-y-4">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Sign-up history</h1>
-                    <p className="text-sm text-gray-600">Who signed up for a training and who withdrew, newest first (last 60 days and ahead).</p>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900">Sign-up history</h1>
+                        <p className="text-sm text-gray-600">
+                            {single ? 'Who signed up for this training and who withdrew.' : 'Who signed up for a training and who withdrew, newest first (last 60 days and ahead).'}
+                        </p>
+                    </div>
+                    {single && <Link href="/schedule/history" className="text-sm text-blue-600 hover:text-blue-800">All trainings →</Link>}
                 </div>
 
                 {!ready && (
@@ -20,7 +25,7 @@ export default function SignupHistory({ ready, trainings = [] }) {
                 )}
 
                 {ready && trainings.length === 0 && (
-                    <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">No sign-ups yet.</div>
+                    <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">{single ? 'Nobody has signed up or withdrawn for this training yet.' : 'No sign-ups yet.'}</div>
                 )}
 
                 {trainings.map((t) => (

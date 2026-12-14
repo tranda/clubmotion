@@ -117,7 +117,9 @@ class TrainingScheduleController extends Controller
             'mine' => $member ? $signups->contains('member_id', $member->id) : false,
             'can_sign_up' => $member && $member->is_active && !$next['cancelled'],
             'can_cancel' => self::isStaff($user) && self::cancellationsReady(),
-            'history_url' => self::isStaff($user) && self::historyReady() ? '/schedule/history' : null,
+            'history_url' => self::isStaff($user) && self::historyReady()
+                ? '/schedule/history?' . http_build_query(['date' => $next['date'], 'session_type_id' => $next['session_type']['id'], 'start' => $next['start']])
+                : null,
             'following' => $following,
         ];
     }
@@ -185,15 +187,26 @@ class TrainingScheduleController extends Controller
     }
 
     // Trainers and admins: who signed up and withdrew, per training (last 60 days and ahead).
-    public function history()
+    public function history(Request $request)
     {
         if (!self::historyReady()) {
-            return Inertia::render('Trainings/SignupHistory', ['ready' => false, 'trainings' => []]);
+            return Inertia::render('Trainings/SignupHistory', ['ready' => false, 'trainings' => [], 'single' => false]);
         }
 
+        // One training (from the next-training card) or all of the last 60 days and ahead.
+        $one = $request->filled(['date', 'session_type_id', 'start'])
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->query('date'))
+            && preg_match('/^\d{2}:\d{2}$/', $request->query('start'));
         $from = Carbon::now(self::TZ)->subDays(60)->toDateString();
-        $events = TrainingSignupEvent::with('member:id,name')->where('date', '>=', $from)
-            ->orderByDesc('date')->orderByDesc('start_time')->orderBy('id')->get();
+        $query = TrainingSignupEvent::with('member:id,name');
+        if ($one) {
+            $query->where('date', $request->query('date'))
+                ->where('session_type_id', (int) $request->query('session_type_id'))
+                ->where('start_time', self::dbTime($request->query('start')));
+        } else {
+            $query->where('date', '>=', $from);
+        }
+        $events = $query->orderByDesc('date')->orderByDesc('start_time')->orderBy('id')->get();
         $types = SessionType::whereIn('id', $events->pluck('session_type_id')->unique())->get()->keyBy('id');
         $cancelled = self::cancellationsReady()
             ? TrainingCancellation::where('date', '>=', $from)->get()->keyBy(fn ($c) => $c->date . '|' . $c->session_type_id . '|' . substr($c->start_time, 0, 5))
@@ -222,7 +235,7 @@ class TrainingScheduleController extends Controller
                 ];
             })->values();
 
-        return Inertia::render('Trainings/SignupHistory', ['ready' => true, 'trainings' => $trainings]);
+        return Inertia::render('Trainings/SignupHistory', ['ready' => true, 'trainings' => $trainings, 'single' => $one]);
     }
 
     // The signed-in member and the next training, checked against what the page showed.

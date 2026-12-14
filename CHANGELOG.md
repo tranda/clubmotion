@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.8] - 2026-12-14
+
+### Changed
+- **Sign-up history** on the next-training card now shows only that training's sign-ups and withdrawals. **All trainings →** on that page (and the link in Settings → Training schedule) still shows every training of the last 60 days and ahead.
+
 ## [1.2.7] - 2026-12-14
 
 ### Changed
