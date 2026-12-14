@@ -2,6 +2,14 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.5] - 2026-12-14
+
+### Added
+- Trainers and admins get a push notification when a member signs up for the next training ("Ana is coming") or withdraws ("Ana can't come"), with how many are coming. The one who signs up is not notified about themselves.
+- **Sign-up history**: who signed up and who withdrew, and when, per training (last 60 days and ahead). Opened with the **Sign-up history** button on the next-training card on Home, or from Settings → Training schedule → Upcoming trainings. Trainers and admins only.
+
+**Needs a database update:** Settings → App settings → Database updates. The history starts from that moment.
+
 ## [1.2.4] - 2026-12-14
 
 ### Added

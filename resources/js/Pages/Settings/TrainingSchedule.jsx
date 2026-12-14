@@ -284,7 +284,10 @@ function Upcoming({ list, canCancel }) {
     return (
         <div className="bg-white rounded-lg shadow">
             <div className="px-4 py-3 border-b border-gray-200">
-                <h2 className="font-semibold text-gray-900">Upcoming trainings</h2>
+                <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-semibold text-gray-900">Upcoming trainings</h2>
+                    <Link href="/schedule/history" className="text-sm text-blue-600 hover:text-blue-800">Sign-up history →</Link>
+                </div>
                 <p className="text-xs text-gray-500">The next four weeks.{canCancel ? ' Cancel one (bad weather, competition…) or put it back; the weekly schedule stays as it is.' : ''}</p>
             </div>
             <ul className="divide-y divide-gray-100">

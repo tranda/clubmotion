@@ -8,6 +8,7 @@ use App\Models\SessionType;
 use App\Models\Training;
 use App\Models\TrainingCancellation;
 use App\Models\TrainingSignup;
+use App\Models\TrainingSignupEvent;
 use App\Models\User;
 use App\Services\OneSignalPush;
 use App\Support\Utf8Text;
@@ -116,6 +117,7 @@ class TrainingScheduleController extends Controller
             'mine' => $member ? $signups->contains('member_id', $member->id) : false,
             'can_sign_up' => $member && $member->is_active && !$next['cancelled'],
             'can_cancel' => self::isStaff($user) && self::cancellationsReady(),
+            'history_url' => self::isStaff($user) && self::historyReady() ? '/schedule/history' : null,
             'following' => $following,
         ];
     }
@@ -124,10 +126,13 @@ class TrainingScheduleController extends Controller
     {
         [$member, $next] = $this->signupTarget($request);
 
-        TrainingSignup::firstOrCreate(
+        $signup = TrainingSignup::firstOrCreate(
             ['member_id' => $member->id, 'date' => $next['date'], 'session_type_id' => $next['session_type']['id'], 'start_time' => self::dbTime($next['start'])],
             ['schedule_slot_id' => $next['slot_id']]
         );
+        if ($signup->wasRecentlyCreated) {
+            $this->recordSignupChange($member, $next, 'in', $request->user());
+        }
 
         return back();
     }
@@ -136,13 +141,88 @@ class TrainingScheduleController extends Controller
     {
         [$member, $next] = $this->signupTarget($request);
 
-        TrainingSignup::where('member_id', $member->id)
+        $removed = TrainingSignup::where('member_id', $member->id)
             ->where('date', $next['date'])
             ->where('session_type_id', $next['session_type']['id'])
             ->where('start_time', self::dbTime($next['start']))
             ->delete();
+        if ($removed) {
+            $this->recordSignupChange($member, $next, 'out', $request->user());
+        }
 
         return back();
+    }
+
+    public static function historyReady(): bool
+    {
+        static $ready = null;
+        return $ready ??= Schema::hasTable('training_signup_events');
+    }
+
+    // Keep the sign-up history and tell trainers and admins (not the one who did it).
+    private function recordSignupChange($member, array $o, string $action, User $user): void
+    {
+        if (self::historyReady()) {
+            TrainingSignupEvent::create([
+                'date' => $o['date'], 'session_type_id' => $o['session_type']['id'], 'start_time' => self::dbTime($o['start']),
+                'member_id' => $member->id, 'action' => $action, 'user_id' => $user->id,
+            ]);
+        }
+
+        if (!OneSignalPush::isConfigured()) return;
+        $staff = User::whereIn('role_id', [1, 2])->where('id', '!=', $user->id)->pluck('id')->all();
+        if (!$staff) return;
+
+        $coming = TrainingSignup::where('date', $o['date'])->where('session_type_id', $o['session_type']['id'])
+            ->where('start_time', self::dbTime($o['start']))->count();
+        $title = $member->name . ($action === 'in' ? ' is coming' : " can't come");
+        $message = self::pushWhen($o) . ' · ' . $coming . ' coming';
+        try {
+            (new OneSignalPush)->toExternalIds($staff, $title, $message, url('/schedule/history'));
+        } catch (\Throwable $e) {
+            Log::warning('Training sign-up push failed', ['message' => $e->getMessage()]);
+        }
+    }
+
+    // Trainers and admins: who signed up and withdrew, per training (last 60 days and ahead).
+    public function history()
+    {
+        if (!self::historyReady()) {
+            return Inertia::render('Trainings/SignupHistory', ['ready' => false, 'trainings' => []]);
+        }
+
+        $from = Carbon::now(self::TZ)->subDays(60)->toDateString();
+        $events = TrainingSignupEvent::with('member:id,name')->where('date', '>=', $from)
+            ->orderByDesc('date')->orderByDesc('start_time')->orderBy('id')->get();
+        $types = SessionType::whereIn('id', $events->pluck('session_type_id')->unique())->get()->keyBy('id');
+        $cancelled = self::cancellationsReady()
+            ? TrainingCancellation::where('date', '>=', $from)->get()->keyBy(fn ($c) => $c->date . '|' . $c->session_type_id . '|' . substr($c->start_time, 0, 5))
+            : collect();
+        $counts = TrainingSignup::where('date', '>=', $from)
+            ->selectRaw('date, session_type_id, start_time, count(*) as n')->groupBy('date', 'session_type_id', 'start_time')->get()
+            ->keyBy(fn ($r) => Carbon::parse($r->date)->toDateString() . '|' . $r->session_type_id . '|' . substr($r->start_time, 0, 5));
+
+        $trainings = $events->groupBy(fn ($e) => Carbon::parse($e->date)->toDateString() . '|' . $e->session_type_id . '|' . substr($e->start_time, 0, 5))
+            ->map(function ($list, $key) use ($types, $cancelled, $counts) {
+                [$date, $typeId, $start] = explode('|', $key);
+                $type = $types->get((int) $typeId);
+                return [
+                    'key' => $key,
+                    'date' => $date,
+                    'start' => $start,
+                    'session_type' => $type ? ['name' => $type->name, 'color' => $type->color] : null,
+                    'cancelled' => $cancelled->has($key),
+                    'coming' => (int) ($counts->get($key)->n ?? 0),
+                    'events' => $list->map(fn ($e) => [
+                        'id' => $e->id,
+                        'name' => $e->member->name ?? '?',
+                        'action' => $e->action,
+                        'at' => $e->created_at->copy()->setTimezone(self::TZ)->format('D j M, H:i'),
+                    ])->values(),
+                ];
+            })->values();
+
+        return Inertia::render('Trainings/SignupHistory', ['ready' => true, 'trainings' => $trainings]);
     }
 
     // The signed-in member and the next training, checked against what the page showed.

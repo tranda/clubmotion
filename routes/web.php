@@ -61,6 +61,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,superuser')->group(function () {
         Route::post('/schedule/cancellations', [App\Http\Controllers\TrainingScheduleController::class, 'cancelOccurrence'])->name('schedule.cancel');
         Route::delete('/schedule/cancellations', [App\Http\Controllers\TrainingScheduleController::class, 'restoreOccurrence'])->name('schedule.restore');
+        Route::get('/schedule/history', [App\Http\Controllers\TrainingScheduleController::class, 'history'])->name('schedule.history');
     });
 
     // Digital member card - the logged-in member's own card

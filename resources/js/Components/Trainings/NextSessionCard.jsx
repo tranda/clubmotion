@@ -90,8 +90,13 @@ export default function NextSessionCard({ session }) {
             )}
 
             <div className="mt-3 border-t border-gray-100 pt-3">
-                <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    {session.coming.length === 0 ? 'Nobody signed up yet' : `${session.coming.length} coming`}
+                <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        {session.coming.length === 0 ? 'Nobody signed up yet' : `${session.coming.length} coming`}
+                    </span>
+                    {session.history_url && (
+                        <Link href={session.history_url} className="rounded-lg bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">Sign-up history</Link>
+                    )}
                 </div>
                 {session.coming.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
