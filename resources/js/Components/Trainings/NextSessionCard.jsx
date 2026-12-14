@@ -34,7 +34,7 @@ export default function NextSessionCard({ session }) {
                     {cancelled.reason && <span className="ml-2 text-sm font-medium text-red-800">{cancelled.reason}</span>}
                 </div>
             )}
-            <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
                 <div className="min-w-0">
                     <div className="text-sm font-medium text-gray-500">{dayLabel(session.date)}</div>
                     <div className={`text-lg font-semibold ${cancelled ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
@@ -50,29 +50,29 @@ export default function NextSessionCard({ session }) {
                         </Link>
                     )}
                 </div>
-
-                {session.can_sign_up && (
-                    session.mine ? (
-                        <div className="flex items-center gap-3">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1.5 text-sm font-semibold text-green-800">
-                                ✓ You're coming
-                            </span>
-                            <button type="button" onClick={cancel} disabled={disabled} className="text-sm text-gray-500 hover:text-gray-700 disabled:opacity-50">
-                                Cancel
-                            </button>
-                        </div>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={signUp}
-                            disabled={disabled}
-                            className="rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-blue-700 disabled:bg-gray-400"
-                        >
-                            I'm coming
-                        </button>
-                    )
-                )}
             </div>
+
+            {session.can_sign_up && (
+                session.mine ? (
+                    <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                        <div className="w-full sm:w-auto sm:min-w-[16rem] rounded-xl bg-green-100 px-6 py-3.5 text-center text-lg font-bold text-green-800">
+                            ✓ You're coming
+                        </div>
+                        <button type="button" onClick={cancel} disabled={disabled} className="self-center text-sm text-gray-500 underline hover:text-gray-700 disabled:opacity-50">
+                            Cancel
+                        </button>
+                    </div>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={signUp}
+                        disabled={disabled}
+                        className="mt-4 w-full sm:w-auto sm:min-w-[16rem] rounded-xl bg-blue-600 px-8 py-4 text-lg font-bold text-white shadow-md hover:bg-blue-700 active:bg-blue-800 disabled:bg-gray-400"
+                    >
+                        I'm coming
+                    </button>
+                )
+            )}
 
             {errors.signup && <p className="mt-2 text-sm text-red-600">{errors.signup}</p>}
 

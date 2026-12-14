@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.7] - 2026-12-14
+
+### Changed
+- The **I'm coming** button on the next-training card is now large and full width on phones (and "✓ You're coming" just as big once signed up), so signing up is the obvious thing to do.
+
 ## [1.2.6] - 2026-12-14
 
 ### Fixed
