@@ -2,6 +2,13 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.11] - 2026-12-14
+
+### Fixed
+- The "Turn on notifications" banner no longer shows to members who already get notifications on another device. On iPhone a WhatsApp link opens in the browser, not in the app on the Home Screen, so the browser tab asked them again. The app now tells the server (once a day) that push is on, and the banner stays hidden for them for 30 days.
+
+**Needs a database update:** Settings → App settings → Database updates. Each member's app reports itself the next time it is opened.
+
 ## [1.2.10] - 2026-12-14
 
 ### Added

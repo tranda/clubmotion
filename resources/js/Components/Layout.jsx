@@ -99,6 +99,18 @@ export default function Layout({ children }) {
                     // rejects those). Must match the backend targeting prefix.
                     await OneSignal.login(`motion-user-${auth.user.id}`);
                     await OneSignal.User.addTags({ role: userRole, staff: canManage ? '1' : '0' });
+                    // Tell the server this user gets push (once a day), so a browser tab opened
+                    // from a link doesn't ask them to turn notifications on again.
+                    const today = new Date().toDateString();
+                    if (localStorage.getItem('pushSeenDay') !== `${auth.user.id}:${today}`) {
+                        const token = document.querySelector('meta[name="csrf-token"]')?.content;
+                        const res = await fetch('/push/seen', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { 'X-CSRF-TOKEN': token || '', 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+                        });
+                        if (res.ok) localStorage.setItem('pushSeenDay', `${auth.user.id}:${today}`);
+                    }
                 } catch (e) {
                     // Non-fatal: push is a progressive enhancement.
                     console.warn('OneSignal identify failed', e);

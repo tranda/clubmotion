@@ -54,6 +54,15 @@ Route::middleware('auth')->group(function () {
         ]);
     })->name('home');
 
+    // The app reports that this user has an active push subscription (at most once a day).
+    Route::post('/push/seen', function (Illuminate\Http\Request $request) {
+        if (Illuminate\Support\Facades\Schema::hasColumn('users', 'push_seen_at')
+            && !$request->session()->has(App\Http\Controllers\ImpersonationController::SESSION_KEY)) {
+            $request->user()->forceFill(['push_seen_at' => now()])->saveQuietly();
+        }
+        return response()->noContent();
+    })->name('push.seen');
+
     // "I'm coming" for the next scheduled training (the signed-in member)
     Route::post('/next-training/signup', [App\Http\Controllers\TrainingScheduleController::class, 'signup'])->name('next-training.signup');
     Route::delete('/next-training/signup', [App\Http\Controllers\TrainingScheduleController::class, 'cancel'])->name('next-training.cancel');

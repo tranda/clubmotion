@@ -56,6 +56,8 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     // Linked member profile (any role) - used for the Show Card menu item.
                     'hasMember' => $user->member()->exists(),
+                    // Push is on for this user on some device in the last 30 days (see /push/seen).
+                    'hasPush' => $user->push_seen_at !== null && \Carbon\Carbon::parse($user->push_seen_at)->gt(now()->subDays(30)),
                     'role' => $user->role ? [
                         'id' => $user->role->id,
                         'name' => $user->role->name,

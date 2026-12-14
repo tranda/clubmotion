@@ -20,6 +20,9 @@ export default function PushPrompt() {
     useEffect(() => {
         if (!onesignalAppId || !auth?.user || impersonating) return;
         if (Number(localStorage.getItem(SNOOZE_KEY) || 0) > Date.now()) return;
+        // Already gets push on another device (e.g. the app on the Home Screen, while this is a
+        // browser tab opened from a WhatsApp link). Inside the installed app, trust what it says.
+        if (auth.user.hasPush && !isStandalone()) return;
 
         // iPhone: push works only in the app added to the Home Screen, not in a Safari tab.
         if (isIOS() && !isStandalone()) {
@@ -51,7 +54,7 @@ export default function PushPrompt() {
             window.OneSignalDeferred.push(setup);
         }
         return () => off();
-    }, [onesignalAppId, auth?.user?.id, impersonating]);
+    }, [onesignalAppId, auth?.user?.id, auth?.user?.hasPush, impersonating]);
 
     if (!state) return null;
 
