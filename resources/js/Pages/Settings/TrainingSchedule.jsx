@@ -14,6 +14,27 @@ export function formatMonthDay(md) {
     return `${d} ${MONTHS[m - 1]}`;
 }
 
+const isoWeekday = (d) => ((d.getDay() + 6) % 7) + 1; // Monday 1 … Sunday 7
+
+// The days of a short period (up to a week, e.g. a holiday) the next time it comes round,
+// so its training gets the right weekday. Null for longer periods.
+export function shortPeriodDays(period) {
+    const [sm, sd] = period.start_md.split('-').map(Number);
+    const [em, ed] = period.end_md.split('-').map(Number);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const wraps = period.end_md < period.start_md;
+    for (const y of [today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]) {
+        const start = new Date(y, sm - 1, sd);
+        const end = new Date(wraps ? y + 1 : y, em - 1, ed);
+        if (end < today) continue;
+        const length = Math.round((end - start) / 86400000) + 1;
+        if (length > 7) return null;
+        return Array.from({ length }, (_, i) => new Date(y, sm - 1, sd + i));
+    }
+    return null;
+}
+
 function Modal({ title, onClose, onSubmit, processing, children }) {
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={onClose}>
@@ -87,8 +108,10 @@ function PeriodForm({ period, onClose }) {
 }
 
 function SlotForm({ period, slot, sessionTypes, onClose }) {
+    const days = shortPeriodDays(period);
+    const firstDay = days && (days.find((d) => d >= new Date(new Date().toDateString())) || days[0]);
     const { data, setData, post, put, processing, errors } = useForm({
-        weekday: slot?.weekday ?? 1,
+        weekday: slot?.weekday ?? (firstDay ? isoWeekday(firstDay) : 1),
         start_time: slot?.start_time ?? '18:00',
         end_time: slot?.end_time ?? '19:30',
         session_type_id: slot?.session_type_id ?? sessionTypes[0]?.id ?? '',
@@ -110,6 +133,16 @@ function SlotForm({ period, slot, sessionTypes, onClose }) {
                 <select value={data.weekday} onChange={(e) => setData('weekday', Number(e.target.value))} className={inputClass}>
                     {Object.entries(WEEKDAYS).map(([n, name]) => <option key={n} value={n}>{name}</option>)}
                 </select>
+                {days && (
+                    <p className="mt-1 text-xs text-gray-600">
+                        {days.map((d) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })).join(' · ')}
+                    </p>
+                )}
+                {days && !days.some((d) => isoWeekday(d) === Number(data.weekday)) && (
+                    <p className="mt-1 text-xs font-medium text-red-600">
+                        This period has no {WEEKDAYS[data.weekday]}, so the training would not take place.
+                    </p>
+                )}
                 <FieldError message={errors.weekday} />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -257,6 +290,12 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
                                         )}
                                         {s.training_type && <span className="text-gray-500">{TYPE_LABELS[s.training_type]}</span>}
                                         {s.label && <span className="text-gray-500">· {s.label}</span>}
+                                        {(() => {
+                                            const days = shortPeriodDays(p);
+                                            return days && !days.some((d) => isoWeekday(d) === s.weekday)
+                                                ? <span className="text-xs font-medium text-red-600">No {WEEKDAYS[s.weekday]} in this period – pick the right day</span>
+                                                : null;
+                                        })()}
                                     </div>
                                     {isAdmin && (
                                         <div className="flex items-center gap-3 text-sm">

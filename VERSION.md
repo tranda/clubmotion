@@ -16,7 +16,7 @@ ClubMotion follows semantic versioning: **x.y.z**
 
 ## Current Version
 
-**1.2.12**
+**1.2.13**
 
 ## Version Files
 

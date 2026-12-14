@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.13] - 2026-12-14
+
+### Changed
+- Short schedule periods (up to a week, e.g. a holiday training on 1 Jan): the training form shows the period's actual dates with their weekday (e.g. "Friday, 1 Jan 2027") and picks that day by itself, also when the date is in the next year. A training whose day doesn't fall in such a period is marked in red ("No Monday in this period"), because it would never take place.
+
 ## [1.2.12] - 2026-12-14
 
 ### Changed
