@@ -6,6 +6,7 @@ import NextSessionCard from '../Components/Trainings/NextSessionCard';
 import { newsDate } from '../Components/News/format';
 import { pollTime } from '../Components/Polls/format';
 import useRefreshOnReturn from '../Components/useRefreshOnReturn';
+import PushPrompt from '../Components/PushPrompt';
 
 export default function Home({ nextTrainings = [], nextSession = null, latestNews = [], openPolls = [] }) {
     const { auth, appVersion, clubName } = usePage().props;
@@ -45,6 +46,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                 </div>
 
                 <div className="flex-1">
+                    <PushPrompt />
+
                     {/* Open polls the member hasn't answered yet */}
                     {openPolls.length > 0 && (
                         <section className="mb-8">

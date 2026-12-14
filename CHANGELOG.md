@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.10] - 2026-12-14
+
+### Added
+- **Turn on notifications** banner on Home for members who don't get push notifications yet. The button asks the phone for permission right away. If notifications were blocked on the phone, the banner shows how to turn them on (iPhone, Android, computer). On iPhone in a Safari tab it explains that notifications work only from the app added to the Home Screen. **Not now** hides it for 14 days.
+
 ## [1.2.9] - 2026-12-14
 
 ### Changed
