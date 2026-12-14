@@ -5,12 +5,14 @@ import NextTrainingsCard from '../Components/Trainings/NextTrainingsCard';
 import NextSessionCard from '../Components/Trainings/NextSessionCard';
 import { newsDate } from '../Components/News/format';
 import { pollTime } from '../Components/Polls/format';
+import useRefreshOnReturn from '../Components/useRefreshOnReturn';
 
 export default function Home({ nextTrainings = [], nextSession = null, latestNews = [], openPolls = [] }) {
     const { auth, appVersion, clubName } = usePage().props;
     const userRole = auth.user?.role?.name || 'user';
     const canManage = userRole === 'admin' || userRole === 'superuser';
     const isAdmin = userRole === 'admin';
+    useRefreshOnReturn(['nextSession', 'latestNews', 'openPolls']);
 
     // /next-training (shared link) opens Home at the "I'm coming" card and highlights it.
     const [highlight, setHighlight] = useState(false);

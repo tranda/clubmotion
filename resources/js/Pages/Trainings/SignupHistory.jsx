@@ -1,8 +1,10 @@
 import { Link } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import useRefreshOnReturn from '../../Components/useRefreshOnReturn';
 
 // Trainers and admins: who said "I'm coming" and who withdrew, per training.
 export default function SignupHistory({ ready, trainings = [] }) {
+    useRefreshOnReturn(['trainings']);
     return (
         <Layout>
             <div className="max-w-3xl mx-auto py-6 space-y-4">

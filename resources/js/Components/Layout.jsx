@@ -108,6 +108,14 @@ export default function Layout({ children }) {
             OneSignal.User.PushSubscription.addEventListener('change', identify);
             await identify(); // covers the already-subscribed case
 
+            // A push that arrives (or is tapped) while the app is open: refresh what the page shows.
+            if (!window.__clubmotionPushRefresh) {
+                window.__clubmotionPushRefresh = true;
+                const signal = () => window.dispatchEvent(new Event('clubmotion:push'));
+                OneSignal.Notifications.addEventListener('foregroundWillDisplay', signal);
+                OneSignal.Notifications.addEventListener('click', signal);
+            }
+
             // Prompt any logged-in user who hasn't opted in yet. Staff need it
             // for join-request alerts; members need it to receive club messages.
             if (!OneSignal.User.PushSubscription.optedIn) {

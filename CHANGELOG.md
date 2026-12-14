@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.6] - 2026-12-14
+
+### Fixed
+- Home (next training, news, polls) and the sign-up history now refresh by themselves: when the app comes back on screen, when a push notification arrives or is tapped while the app is open, and every 30 seconds while it is open. The app installed on a phone's home screen used to keep showing the old list, with no way to pull to refresh.
+
 ## [1.2.5] - 2026-12-14
 
 ### Added
