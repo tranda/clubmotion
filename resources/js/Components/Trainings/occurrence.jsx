@@ -33,6 +33,11 @@ export function cancelMessage(o) {
     return `❌ Otkazan trening: ${srDay(o.date)} u ${o.start}${what(o) ? ` – ${what(o)}` : ''}${reason}`;
 }
 
+export function backOnMessage(o) {
+    return `✅ Trening ipak ima: ${srDay(o.date)} u ${o.start}${what(o) ? ` – ${what(o)}` : ''}\n`
+        + `Javite da dolazite: ${appUrl('/next-training')}`;
+}
+
 const key = (o) => ({ date: o.date, session_type_id: o.session_type.id, start: o.start });
 
 // Cancel one training (with a reason) or put it back; admins and trainers.
@@ -41,30 +46,70 @@ export function CancelTraining({ occurrence, compact = false }) {
     const [open, setOpen] = useState(false);
     const [reason, setReason] = useState('');
     const [notifyAll, setNotifyAll] = useState(false);
+    const [notify, setNotify] = useState(true);
     const [busy, setBusy] = useState(false);
+    const [backOn, setBackOn] = useState(false); // just put back on: offer the WhatsApp message
     const options = { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) };
+    const whatsappLabel = compact ? 'WhatsApp' : 'Tell the WhatsApp group';
 
     if (occurrence.cancelled) {
+        if (!open) {
+            return (
+                <div className="flex flex-wrap items-center gap-2">
+                    <ShareWhatsApp text={cancelMessage(occurrence)} label={whatsappLabel} />
+                    <button
+                        type="button"
+                        disabled={busy || !!impersonating}
+                        onClick={() => { setOpen(true); setNotify(true); setNotifyAll(false); }}
+                        className="px-3 py-1.5 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50"
+                    >
+                        Undo cancel
+                    </button>
+                </div>
+            );
+        }
+        const restore = (e) => {
+            e.preventDefault();
+            router.delete('/schedule/cancellations', {
+                ...options,
+                preserveState: true,
+                data: { ...key(occurrence), notify, notify_all: notify && notifyAll },
+                onSuccess: () => { setOpen(false); setBackOn(true); },
+            });
+        };
         return (
-            <div className="flex flex-wrap items-center gap-2">
-                <ShareWhatsApp text={cancelMessage(occurrence)} label={compact ? 'WhatsApp' : 'Tell the WhatsApp group'} />
-                <button
-                    type="button"
-                    disabled={busy || !!impersonating}
-                    onClick={() => router.delete('/schedule/cancellations', { ...options, data: key(occurrence) })}
-                    className="px-3 py-1.5 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50"
-                >
-                    Undo cancel
-                </button>
-            </div>
+            <form onSubmit={restore} className="w-full rounded-lg border border-green-200 bg-green-50 p-3 space-y-2">
+                <label className="block text-sm font-medium text-green-900">Put this training back on?</label>
+                <label className="flex items-center gap-2 text-sm text-gray-700">
+                    <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="rounded border-gray-300" />
+                    Send a notification
+                </label>
+                {notify && (
+                    <label className="flex items-center gap-2 text-sm text-gray-700 pl-6">
+                        <input type="checkbox" checked={notifyAll} onChange={(e) => setNotifyAll(e.target.checked)} className="rounded border-gray-300" />
+                        To all members (otherwise only those who signed up)
+                    </label>
+                )}
+                <div className="flex gap-2">
+                    <button type="submit" disabled={busy} className="px-3 py-1.5 text-sm text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50">
+                        {busy ? 'Saving…' : 'Put it back on'}
+                    </button>
+                    <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Keep it cancelled
+                    </button>
+                </div>
+            </form>
         );
     }
 
     if (!open) {
         return (
-            <button type="button" onClick={() => setOpen(true)} disabled={!!impersonating} className="px-3 py-1.5 text-sm text-red-700 bg-red-50 rounded-lg hover:bg-red-100 disabled:opacity-50">
-                Cancel training
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+                {backOn && <ShareWhatsApp text={backOnMessage(occurrence)} label={compact ? 'WhatsApp: back on' : 'Tell the WhatsApp group it\'s on'} />}
+                <button type="button" onClick={() => { setOpen(true); setBackOn(false); }} disabled={!!impersonating} className="px-3 py-1.5 text-sm text-red-700 bg-red-50 rounded-lg hover:bg-red-100 disabled:opacity-50">
+                    Cancel training
+                </button>
+            </div>
         );
     }
 

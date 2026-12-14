@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.4] - 2026-12-14
+
+### Added
+- **Undo cancel** now asks whether to send a notification: "Training is back on" goes to those who signed up, or to all members if chosen. After that, **Tell the WhatsApp group it's on** writes "✅ Trening ipak ima: …" for the club group.
+
 ## [1.2.3] - 2026-12-14
 
 ### Added

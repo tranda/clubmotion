@@ -190,7 +190,8 @@ class TrainingScheduleController extends Controller
             ['reason' => $reason, 'cancelled_by' => $request->user()->id]
         );
 
-        $this->notifyCancelled($occurrence, $reason, (bool) ($data['notify_all'] ?? false));
+        $message = self::pushWhen($occurrence) . ($reason ? ' – ' . $reason : '');
+        $this->notifyMembers($occurrence, 'Training cancelled', $message, (bool) ($data['notify_all'] ?? false));
 
         return back()->with('success', 'The training is cancelled.');
     }
@@ -202,12 +203,23 @@ class TrainingScheduleController extends Controller
             'date' => 'required|date_format:Y-m-d',
             'session_type_id' => 'required|integer',
             'start' => 'required|date_format:H:i',
+            'notify' => 'nullable|boolean',
+            'notify_all' => 'nullable|boolean',
         ]);
 
-        TrainingCancellation::where('date', $data['date'])
+        $removed = TrainingCancellation::where('date', $data['date'])
             ->where('session_type_id', (int) $data['session_type_id'])
             ->where('start_time', self::dbTime($data['start']))
             ->delete();
+
+        // Tell members it's on after all (only if it was cancelled and is still ahead).
+        if ($removed && ($data['notify'] ?? false)) {
+            $occurrence = collect(self::occurrences(null, 56))->first(fn ($o) => $o['date'] === $data['date']
+                && $o['session_type']['id'] === (int) $data['session_type_id'] && $o['start'] === $data['start']);
+            if ($occurrence) {
+                $this->notifyMembers($occurrence, 'Training is back on', self::pushWhen($occurrence) . ' – the training is on after all.', (bool) ($data['notify_all'] ?? false));
+            }
+        }
 
         return back()->with('success', 'The training is back on.');
     }
@@ -224,18 +236,20 @@ class TrainingScheduleController extends Controller
     }
 
     // Push to the members who signed up, or to everyone who allowed notifications.
-    private function notifyCancelled(array $o, ?string $reason, bool $everyone): void
+    private static function pushWhen(array $o): string
+    {
+        return Carbon::parse($o['date'], self::TZ)->format('D j M') . ', ' . $o['start'];
+    }
+
+    private function notifyMembers(array $o, string $title, string $message, bool $everyone): void
     {
         if (!OneSignalPush::isConfigured()) return;
-
-        $when = Carbon::parse($o['date'], self::TZ)->format('D j M') . ', ' . $o['start'];
-        $message = $when . ($reason ? ' – ' . $reason : '');
         $url = url('/next-training');
 
         try {
             $push = new OneSignalPush;
             if ($everyone) {
-                $push->toEveryone('Training cancelled', $message, $url);
+                $push->toEveryone($title, $message, $url);
                 return;
             }
             $userIds = TrainingSignup::where('date', $o['date'])
@@ -244,9 +258,9 @@ class TrainingScheduleController extends Controller
                 ->join('members', 'members.id', '=', 'training_signups.member_id')
                 ->whereNotNull('members.user_id')
                 ->pluck('members.user_id')->all();
-            if ($userIds) $push->toExternalIds($userIds, 'Training cancelled', $message, $url);
+            if ($userIds) $push->toExternalIds($userIds, $title, $message, $url);
         } catch (\Throwable $e) {
-            Log::warning('Training cancellation push failed', ['message' => $e->getMessage()]);
+            Log::warning('Training push failed', ['message' => $e->getMessage()]);
         }
     }
 
