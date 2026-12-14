@@ -23,8 +23,11 @@ function what(o) {
     return o.label || TYPE_SR[o.training_type] || '';
 }
 
+// Gym training: a weightlifter; on the water: a canoe.
+const icon = (o) => (o.training_type === 'gym' ? '🏋️' : '🛶');
+
 export function signupMessage(o) {
-    return `🛶 Sledeći trening: ${srDay(o.date)} u ${o.start}${what(o) ? ` – ${what(o)}` : ''}\n`
+    return `${icon(o)} Sledeći trening: ${srDay(o.date)} u ${o.start}${what(o) ? ` – ${what(o)}` : ''}\n`
         + `Javite da dolazite: ${appUrl('/next-training')}`;
 }
 

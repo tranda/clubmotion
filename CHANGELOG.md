@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.12] - 2026-12-14
+
+### Changed
+- The WhatsApp invite for a gym training starts with 🏋️ (water trainings keep 🛶).
+
 ## [1.2.11] - 2026-12-14
 
 ### Fixed
