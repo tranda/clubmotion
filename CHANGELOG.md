@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.9] - 2026-12-14
+
+### Changed
+- Sign-up history for all trainings has **← Next training only** to go back to the next training's history, and each training's date opens the history of just that training.
+
 ## [1.2.8] - 2026-12-14
 
 ### Changed

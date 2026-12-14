@@ -3,7 +3,7 @@ import Layout from '../../Components/Layout';
 import useRefreshOnReturn from '../../Components/useRefreshOnReturn';
 
 // Trainers and admins: who said "I'm coming" and who withdrew, per training.
-export default function SignupHistory({ ready, trainings = [], single = false }) {
+export default function SignupHistory({ ready, trainings = [], single = false, nextUrl = null }) {
     useRefreshOnReturn(['trainings']);
     return (
         <Layout>
@@ -16,6 +16,7 @@ export default function SignupHistory({ ready, trainings = [], single = false })
                         </p>
                     </div>
                     {single && <Link href="/schedule/history" className="text-sm text-blue-600 hover:text-blue-800">All trainings →</Link>}
+                    {!single && nextUrl && <Link href={nextUrl} className="text-sm text-blue-600 hover:text-blue-800">← Next training only</Link>}
                 </div>
 
                 {!ready && (
@@ -32,9 +33,13 @@ export default function SignupHistory({ ready, trainings = [], single = false })
                     <div key={t.key} className="bg-white rounded-lg shadow">
                         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-gray-200">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <span className={`font-semibold ${t.cancelled ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
-                                    {new Date(`${t.date}T00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, {t.start}
-                                </span>
+                                {(() => {
+                                    const label = `${new Date(`${t.date}T00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${t.start}`;
+                                    const cls = `font-semibold ${t.cancelled ? 'text-gray-500 line-through' : 'text-gray-900'}`;
+                                    return single
+                                        ? <span className={cls}>{label}</span>
+                                        : <Link href={t.url} className={`${cls} hover:text-blue-700 hover:underline`}>{label}</Link>;
+                                })()}
                                 {t.session_type && (
                                     <span className="inline-flex items-center gap-1.5 text-sm text-gray-700">
                                         <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: t.session_type.color }} />

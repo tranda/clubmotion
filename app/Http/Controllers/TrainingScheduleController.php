@@ -117,9 +117,7 @@ class TrainingScheduleController extends Controller
             'mine' => $member ? $signups->contains('member_id', $member->id) : false,
             'can_sign_up' => $member && $member->is_active && !$next['cancelled'],
             'can_cancel' => self::isStaff($user) && self::cancellationsReady(),
-            'history_url' => self::isStaff($user) && self::historyReady()
-                ? '/schedule/history?' . http_build_query(['date' => $next['date'], 'session_type_id' => $next['session_type']['id'], 'start' => $next['start']])
-                : null,
+            'history_url' => self::isStaff($user) && self::historyReady() ? self::historyUrl($next) : null,
             'following' => $following,
         ];
     }
@@ -153,6 +151,13 @@ class TrainingScheduleController extends Controller
         }
 
         return back();
+    }
+
+    // Sign-up history of one training.
+    public static function historyUrl(array $o): string
+    {
+        $typeId = $o['session_type']['id'] ?? $o['session_type_id'];
+        return '/schedule/history?' . http_build_query(['date' => $o['date'], 'session_type_id' => $typeId, 'start' => $o['start']]);
     }
 
     public static function historyReady(): bool
@@ -221,6 +226,7 @@ class TrainingScheduleController extends Controller
                 $type = $types->get((int) $typeId);
                 return [
                     'key' => $key,
+                    'url' => self::historyUrl(['date' => $date, 'session_type_id' => (int) $typeId, 'start' => $start]),
                     'date' => $date,
                     'start' => $start,
                     'session_type' => $type ? ['name' => $type->name, 'color' => $type->color] : null,
@@ -235,7 +241,14 @@ class TrainingScheduleController extends Controller
                 ];
             })->values();
 
-        return Inertia::render('Trainings/SignupHistory', ['ready' => true, 'trainings' => $trainings, 'single' => $one]);
+        $next = $one ? null : self::nextOccurrence();
+
+        return Inertia::render('Trainings/SignupHistory', [
+            'ready' => true,
+            'trainings' => $trainings,
+            'single' => $one,
+            'nextUrl' => $next ? self::historyUrl($next) : null,
+        ]);
     }
 
     // The signed-in member and the next training, checked against what the page showed.
