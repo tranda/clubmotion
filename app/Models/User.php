@@ -63,6 +63,19 @@ class User extends Authenticatable
         return $this->hasRole('superuser');
     }
 
+    public function isCoach()
+    {
+        return $this->hasRole('coach');
+    }
+
+    // Admins, superusers and coaches: trainings, cancelling them, attendance, viewing members.
+    public const TRAINER_ROLES = ['admin', 'superuser', 'coach'];
+
+    public function isTrainer()
+    {
+        return $this->role && in_array($this->role->name, self::TRAINER_ROLES, true);
+    }
+
     public function member()
     {
         return $this->hasOne(Member::class);

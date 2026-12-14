@@ -5,6 +5,7 @@ import Layout from '../../Components/Layout';
 const ROLE_BADGE_STYLES = {
     admin:     'bg-red-100 text-red-800',
     superuser: 'bg-purple-100 text-purple-800',
+    coach:     'bg-green-100 text-green-800',
     user:      'bg-gray-100 text-gray-700',
 };
 
@@ -21,6 +22,7 @@ function RoleBadge({ name }) {
 export default function Index({ members, filter, categoryStats }) {
     const { auth } = usePage().props;
     const viewerIsAdmin = auth.user?.role?.name === 'admin';
+    const viewOnly = auth.user?.role?.name === 'coach';
     const [viewMode, setViewMode] = useState('list');
     const [genderFilter, setGenderFilter] = useState('');
     const [sortBy, setSortByState] = useState(() => {
@@ -255,14 +257,14 @@ export default function Index({ members, filter, categoryStats }) {
                     </div>
 
                     {/* Fill missing genders */}
-                    {viewMode === 'list' && members.some((m) => !m.gender) && (
+                    {!viewOnly && viewMode === 'list' && members.some((m) => !m.gender) && (
                         <Link href="/members/gender-guess" className="text-sm text-blue-600 hover:text-blue-800 sm:ml-auto sm:mr-4">
                             Fill gender from names ({members.filter((m) => !m.gender).length})
                         </Link>
                     )}
 
                     {/* Add Member Button */}
-                    {viewMode === 'list' && (
+                    {!viewOnly && viewMode === 'list' && (
                         <Link
                             href="/members/create"
                             className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-md"

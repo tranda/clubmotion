@@ -274,6 +274,24 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                         </>
                     ) : (
                         <>
+                            {/* Members Card - coaches (view only) */}
+                            {userRole === 'coach' && (
+                                <Link
+                                    href="/members"
+                                    className="flex flex-col bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow"
+                                >
+                                    <div className="mb-2">
+                                        <div className="inline-flex p-2 bg-blue-100 rounded-full">
+                                            <svg className="w-6 h-6 text-blue-600" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Members</h2>
+                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Members of the club (view)</p>
+                                </Link>
+                            )}
+
                             {/* My Profile Card - Regular users */}
                             <Link
                                 href="/my-profile"

@@ -188,8 +188,8 @@ class MemberController extends Controller
         $member = Member::with('category')->findOrFail($id);
         $user = auth()->user();
 
-        // Regular users can only see their own profile
-        if (!$user->isAdmin() && !$user->isSuperuser()) {
+        // Regular users can only see their own profile; coaches see everyone (view only)
+        if (!$user->isAdmin() && !$user->isSuperuser() && !$user->isCoach()) {
             if (!$user->member || $user->member->id != $member->id) {
                 abort(403, 'Unauthorized to view this member');
             }
@@ -254,9 +254,12 @@ class MemberController extends Controller
                 ->get();
         }
 
+        // Coaches don't see other members' payments.
+        $seesPayments = $user->isAdmin() || $user->isSuperuser() || ($user->member && $user->member->id == $member->id);
+
         return Inertia::render('Members/Show', [
             'member' => $member,
-            'recentPayments' => $allPayments,
+            'recentPayments' => $seesPayments ? $allPayments : [],
             'currentYear' => $currentYear,
             'imageHistory' => $imageHistory,
         ]);
@@ -276,7 +279,10 @@ class MemberController extends Controller
         return Inertia::render('Members/Edit', [
             'member' => $member,
             'categories' => $categories,
-            'roles' => Role::orderBy('id')->get(['id', 'name']),
+            // Highest role first: admin, superuser, coach, user.
+            'roles' => Role::get(['id', 'name'])
+                ->sortBy(fn ($r) => array_search($r->name, ['admin', 'superuser', 'coach', 'user'], true) === false ? 99 : array_search($r->name, ['admin', 'superuser', 'coach', 'user'], true))
+                ->values(),
             'linkedUser' => $member->user ? [
                 'id' => $member->user->id,
                 'role_id' => $member->user->role_id,

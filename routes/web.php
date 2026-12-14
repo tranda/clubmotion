@@ -66,8 +66,8 @@ Route::middleware('auth')->group(function () {
     // "I'm coming" for the next scheduled training (the signed-in member)
     Route::post('/next-training/signup', [App\Http\Controllers\TrainingScheduleController::class, 'signup'])->name('next-training.signup');
     Route::delete('/next-training/signup', [App\Http\Controllers\TrainingScheduleController::class, 'cancel'])->name('next-training.cancel');
-    // Cancel one training of the schedule (bad weather…) or put it back: admins and trainers.
-    Route::middleware('role:admin,superuser')->group(function () {
+    // Cancel one training of the schedule (bad weather…) or put it back: admins, superusers and coaches.
+    Route::middleware('role:admin,superuser,coach')->group(function () {
         Route::post('/schedule/cancellations', [App\Http\Controllers\TrainingScheduleController::class, 'cancelOccurrence'])->name('schedule.cancel');
         Route::delete('/schedule/cancellations', [App\Http\Controllers\TrainingScheduleController::class, 'restoreOccurrence'])->name('schedule.restore');
         Route::get('/schedule/history', [App\Http\Controllers\TrainingScheduleController::class, 'history'])->name('schedule.history');
@@ -88,7 +88,7 @@ Route::middleware('auth')->group(function () {
     })->name('profile');
 
     // Member routes - Admin and Superuser can view all, Users redirected to their profile
-    Route::middleware('role:admin,superuser')->group(function () {
+    Route::middleware('role:admin,superuser,coach')->group(function () {
         Route::get('/members', [MemberController::class, 'index'])->name('members.index');
     });
 
@@ -167,7 +167,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
     Route::get('/attendance/yearly', [AttendanceController::class, 'yearly'])->name('attendance.yearly');
 
-    Route::middleware('role:admin,superuser')->group(function () {
+    Route::middleware('role:admin,superuser,coach')->group(function () {
         Route::get('/attendance/export', [AttendanceController::class, 'export'])->name('attendance.export');
         Route::get('/attendance/import', [AttendanceController::class, 'showImport'])->name('attendance.import');
         Route::post('/attendance/import', [AttendanceController::class, 'import'])->name('attendance.import.store');
@@ -391,7 +391,7 @@ Route::middleware('auth')->group(function () {
 
     // Trainings (water & gym plans) - everyone can read, Admin & Superuser manage
     Route::prefix('trainings')->name('trainings.')->group(function () {
-        Route::middleware('role:admin,superuser')->group(function () {
+        Route::middleware('role:admin,superuser,coach')->group(function () {
             Route::get('/create', [App\Http\Controllers\TrainingController::class, 'create'])->name('create');
             Route::get('/exercises/create', [App\Http\Controllers\ExerciseController::class, 'create'])->name('exercises.create');
             Route::post('/exercises', [App\Http\Controllers\ExerciseController::class, 'store'])->name('exercises.store');

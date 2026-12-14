@@ -9,7 +9,7 @@ const SHOWN_NAMES = 12;
 // Home page: the next scheduled training with an "I'm coming" button and who is coming.
 export default function NextSessionCard({ session }) {
     const { errors = {}, impersonating, auth } = usePage().props;
-    const canManage = ['admin', 'superuser'].includes(auth?.user?.role?.name);
+    const canManage = ['admin', 'superuser', 'coach'].includes(auth?.user?.role?.name);
     const [busy, setBusy] = useState(false);
     const [showAll, setShowAll] = useState(false);
 

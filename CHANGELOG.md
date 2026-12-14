@@ -2,6 +2,17 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.14] - 2026-12-14
+
+### Added
+- **Coach** role, below admin and superuser. A coach can: create and edit trainings and exercises; cancel a training and put it back; see the sign-up history and get the push notifications for sign-ups and withdrawals; keep attendance (with import/export); view the members list and profiles (no editing, no other members' payments). No admin functions: no Payments, Ledger, Settings, Notes, Tools or Join requests. As a member the coach still has My Profile and My Payments.
+- Set it on a member's Edit page (Role → coach).
+
+### Changed
+- Push notifications for sign-ups and withdrawals go to admins, superusers and coaches.
+
+**Needs a database update:** Settings → App settings → Database updates (adds the coach role).
+
 ## [1.2.13] - 2026-12-14
 
 ### Changed

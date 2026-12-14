@@ -31,7 +31,7 @@ export default function TrainingsIndex(props) {
     const { notReady, view = 'month', filters = {} } = props;
     const { auth } = usePage().props;
     const role = auth.user?.role?.name || 'user';
-    const canManage = role === 'admin' || role === 'superuser';
+    const canManage = ['admin', 'superuser', 'coach'].includes(role);
     const type = filters.type || '';
 
     const go = (params) => {

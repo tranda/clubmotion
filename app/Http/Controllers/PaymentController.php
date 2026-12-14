@@ -35,7 +35,7 @@ class PaymentController extends Controller
         $user = auth()->user();
 
         // Regular users see only their own payments
-        if ($user->role_id == 3) {
+        if (!$user->isAdmin() && !$user->isSuperuser()) {
             return redirect('/my-payments');
         }
 

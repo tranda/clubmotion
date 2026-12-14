@@ -12,7 +12,8 @@ class RoleSeeder extends Seeder
         $roles = [
             ['name' => 'admin', 'description' => 'Full system access'],
             ['name' => 'superuser', 'description' => 'Advanced system access'],
-            ['name' => 'user', 'description' => 'Standard user access']
+            ['name' => 'user', 'description' => 'Standard user access'],
+            ['name' => 'coach', 'description' => 'Trainings, attendance and members (view only)'],
         ];
 
         foreach ($roles as $role) {

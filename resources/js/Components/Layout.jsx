@@ -74,6 +74,8 @@ export default function Layout({ children }) {
     const userRole = auth.user?.role?.name || 'user';
     const canManage = userRole === 'admin' || userRole === 'superuser';
     const isAdmin = userRole === 'admin';
+    // Coaches see the member list (view only) next to their own profile; no admin functions.
+    const seesMembers = canManage || userRole === 'coach';
     // Anyone with a linked member profile (admins and superusers too) has a card.
     const hasCard = !!auth.user?.hasMember;
 
@@ -150,9 +152,8 @@ export default function Layout({ children }) {
                         {/* Desktop Navigation from large screens; smaller screens use the side menu */}
                         <nav className="hidden lg:flex flex-1 min-w-0 items-center gap-0.5 ml-4">
                             <TopLink href="/" icon={ICONS.home}>Home</TopLink>
-                            {canManage
-                                ? <TopLink href="/members" icon={ICONS.members}>Members</TopLink>
-                                : <TopLink href="/my-profile" icon={ICONS.profile}>My Profile</TopLink>}
+                            {seesMembers && <TopLink href="/members" icon={ICONS.members}>Members</TopLink>}
+                            {!canManage && <TopLink href="/my-profile" icon={ICONS.profile}>My Profile</TopLink>}
                             <TopLink href="/attendance" icon={ICONS.attendance}>Attendance</TopLink>
                             <TopLink href="/trainings" icon={ICONS.trainings}>Trainings</TopLink>
                             <TopLink href={canManage ? '/payments' : '/my-payments'} icon={ICONS.payments}>{canManage ? 'Payments' : 'My Payments'}</TopLink>
@@ -386,7 +387,7 @@ export default function Layout({ children }) {
                             Home
                         </Link>
 
-                        {canManage ? (
+                        {seesMembers && (
                             <Link
                                 href="/members"
                                 onClick={closeMenu}
@@ -397,7 +398,8 @@ export default function Layout({ children }) {
                                 </svg>
                                 Members
                             </Link>
-                        ) : (
+                        )}
+                        {!canManage && (
                             <Link
                                 href="/my-profile"
                                 onClick={closeMenu}

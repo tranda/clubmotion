@@ -6,7 +6,7 @@ import axios from 'axios';
 
 export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions, sessionTotals: initialTotals, sessionTypes, year, month, sessionTypeFilter, filter, stats, userMonthlyData, yearlyData }) {
     const { auth, errors = {} } = usePage().props;
-    const canManage = auth.user?.role?.name === 'admin' || auth.user?.role?.name === 'superuser';
+    const canManage = ['admin', 'superuser', 'coach'].includes(auth.user?.role?.name);
 
     const [selectedYear, setSelectedYear] = useState(year);
     const [selectedMonth, setSelectedMonth] = useState(month);

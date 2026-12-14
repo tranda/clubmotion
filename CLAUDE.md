@@ -46,7 +46,7 @@ When the user says:
 - **CHANGELOG.md** - Detailed change history
 
 ## Current Version
-**1.2.13** (as of 2026-12-14)
+**1.2.14** (as of 2026-12-14)
 
 See VERSION.md and CHANGELOG.md for detailed versioning instructions and change history.
 
@@ -117,3 +117,4 @@ Use these ONLY when user explicitly asks:
 - **admin** (role_id=1): Full system access
 - **superuser** (role_id=2): Club management access
 - **user** (role_id=3): Personal profile and payments only
+- **coach**: below admin and superuser — trainings and exercises, cancelling a training, sign-up history and push, attendance, members (view only, no payments). No admin functions. Check it by name (`isCoach()`, `isTrainer()`), not by id.

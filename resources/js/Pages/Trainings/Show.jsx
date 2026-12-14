@@ -10,7 +10,7 @@ const isPdf = (f) => f.mime === 'application/pdf';
 export default function TrainingShow({ training: t }) {
     const { auth } = usePage().props;
     const role = auth.user?.role?.name || 'user';
-    const canManage = role === 'admin' || role === 'superuser';
+    const canManage = ['admin', 'superuser', 'coach'].includes(role);
 
     const images = t.files.filter(isImage);
     const [viewing, setViewing] = useState(null); // index of the image open in the viewer

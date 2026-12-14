@@ -7,7 +7,7 @@ import ExerciseModal from '../../Components/Trainings/ExerciseModal';
 export default function Exercises({ exercises }) {
     const { auth } = usePage().props;
     const role = auth.user?.role?.name || 'user';
-    const canManage = role === 'admin' || role === 'superuser';
+    const canManage = ['admin', 'superuser', 'coach'].includes(role);
     const [q, setQ] = useState('');
     const [open, setOpen] = useState(null);
 

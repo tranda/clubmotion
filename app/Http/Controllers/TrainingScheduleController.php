@@ -85,7 +85,7 @@ class TrainingScheduleController extends Controller
 
     private static function isStaff(?User $user): bool
     {
-        return in_array((int) $user?->role_id, [1, 2], true);
+        return (bool) $user?->isTrainer();
     }
 
     // Home page card: the next training, who is coming, and whether the user signed up.
@@ -177,7 +177,8 @@ class TrainingScheduleController extends Controller
         }
 
         if (!OneSignalPush::isConfigured()) return;
-        $staff = User::whereIn('role_id', [1, 2])->where('id', '!=', $user->id)->pluck('id')->all();
+        $staff = User::whereHas('role', fn ($q) => $q->whereIn('name', User::TRAINER_ROLES))
+            ->where('id', '!=', $user->id)->pluck('id')->all();
         if (!$staff) return;
 
         $coming = TrainingSignup::where('date', $o['date'])->where('session_type_id', $o['session_type']['id'])
