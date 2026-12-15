@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.15] - 2026-12-15
+
+### Changed
+- Who's coming on the next-training card is a tidy numbered list: two columns where the longest names fit, one column on phones (instead of name bubbles of different widths).
+
 ## [1.2.14] - 2026-12-14
 
 ### Added

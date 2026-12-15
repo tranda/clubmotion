@@ -99,16 +99,22 @@ export default function NextSessionCard({ session }) {
                     )}
                 </div>
                 {session.coming.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                        {names.map((m) => (
-                            <span key={m.id} className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-700">{m.name}</span>
-                        ))}
+                    <>
+                        {/* Two columns when the longest names fit, otherwise one (phones). */}
+                        <ol className="grid gap-x-6" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(max(14rem, calc(50% - 0.75rem)), 1fr))' }}>
+                            {names.map((m, i) => (
+                                <li key={m.id} className="flex items-baseline gap-2 border-b border-gray-100 py-1.5 text-sm text-gray-800">
+                                    <span className="w-5 shrink-0 text-right text-xs tabular-nums text-gray-400">{i + 1}.</span>
+                                    <span className="min-w-0">{m.name}</span>
+                                </li>
+                            ))}
+                        </ol>
                         {hidden > 0 && (
-                            <button type="button" onClick={() => setShowAll(true)} className="rounded-full px-2.5 py-1 text-xs text-blue-600 hover:text-blue-800">
-                                +{hidden} more
+                            <button type="button" onClick={() => setShowAll(true)} className="mt-2 text-sm text-blue-600 hover:text-blue-800">
+                                Show all {session.coming.length}
                             </button>
                         )}
-                    </div>
+                    </>
                 )}
             </div>
         </div>
