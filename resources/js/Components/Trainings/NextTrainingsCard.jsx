@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { TypeBadge, formatDate, isToday, todayIso } from './shared';
 
-// Home page tiles: the next water and gym training, so members can read them before they come.
+// Home page tiles: the next two trainings by date, so members can read them before they come.
 // Returns tiles only; the Home page puts them in its grid.
 export default function NextTrainingsCard({ trainings = [] }) {
     if (trainings.length === 0) {

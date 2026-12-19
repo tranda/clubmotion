@@ -382,23 +382,17 @@ class TrainingController extends Controller
         return $disk->download($file->path, $file->original_name, $headers);
     }
 
-    // Home page card: the next water and the next gym training (today or later).
-    public static function nextByType(): array
+    // Home page tiles: the next two trainings by date (today or later), whatever their type.
+    public static function nextForHome(): array
     {
         if (!self::ready()) return [];
 
-        $today = now()->toDateString();
-        $next = [];
-        foreach (Training::TYPES as $type) {
-            $t = Training::withCount(['files', 'exercises'])
-                ->where('type', $type)
-                ->whereDate('training_date', '>=', $today)
-                ->orderBy('training_date')->orderBy('id')
-                ->first();
-            if ($t) $next[] = (new self)->formatListItem($t);
-        }
-        usort($next, fn ($a, $b) => strcmp($a['date'], $b['date']));
-        return $next;
+        return Training::withCount(['files', 'exercises'])
+            ->whereDate('training_date', '>=', now()->toDateString())
+            ->orderBy('training_date')->orderBy('id')
+            ->limit(2)->get()
+            ->map(fn (Training $t) => (new self)->formatListItem($t))
+            ->all();
     }
 
     // False until both Trainings database updates have run on this server.

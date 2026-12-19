@@ -89,7 +89,7 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
 
                     {/* Next trainings: a light reminder row, set apart from the menu cards */}
                     <section id="next-training" className="mb-8 scroll-mt-20">
-                        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Next training</h2>
+                        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Next trainings</h2>
                         {nextSession && (
                             <div className={`mb-3 rounded-lg transition-shadow duration-700 ${highlight ? 'ring-4 ring-blue-300' : ''}`}>
                                 <NextSessionCard session={nextSession} />

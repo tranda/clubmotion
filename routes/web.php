@@ -50,7 +50,7 @@ Route::middleware('auth')->group(function () {
     // Home - accessible to all authenticated users
     Route::get('/', function () {
         return Inertia::render('Home', [
-            'nextTrainings' => App\Http\Controllers\TrainingController::nextByType(),
+            'nextTrainings' => App\Http\Controllers\TrainingController::nextForHome(),
             'nextSession' => App\Http\Controllers\TrainingScheduleController::homeCard(auth()->user()),
             'latestNews' => App\Http\Controllers\NewsController::homeCard(),
             'openPolls' => App\Http\Controllers\PollController::homeCard(auth()->user()),

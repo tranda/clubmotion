@@ -440,4 +440,16 @@ class TrainingsTest extends TestCase
         $this->assertSame('new', $old->description);
         $this->assertSame(2, Training::count());
     }
+
+    public function test_home_shows_the_next_two_trainings_by_date(): void
+    {
+        $add = fn (string $type, string $title, int $days) => Training::create(['type' => $type, 'title' => $title, 'training_date' => now()->addDays($days)->toDateString()]);
+        $add('gym', 'Gym in 5', 5);
+        $add('water', 'Water in 3', 3);
+        $add('water', 'Water yesterday', -1);
+        $add('water', 'Water today', 0);
+
+        $titles = array_column(\App\Http\Controllers\TrainingController::nextForHome(), 'title');
+        $this->assertSame(['Water today', 'Water in 3'], $titles);
+    }
 }

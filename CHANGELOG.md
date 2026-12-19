@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.18] - 2026-12-19
+
+### Changed
+- **Home page:** the training tiles show the next two trainings by date, whatever their type (before: the next water and the next gym training, which could skip a training in between). The label is now "Next trainings".
+
 ## [1.2.17] - 2026-12-19
 
 ### Added
