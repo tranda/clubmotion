@@ -30,8 +30,10 @@ export default function PushPrompt() {
             return;
         }
 
+        let active = true;
         let off = () => {};
         const setup = (OneSignal) => {
+            if (!active) return; // left the page before the SDK was ready
             os.current = OneSignal;
             const check = () => {
                 if (!OneSignal.Notifications.isPushSupported()) return setState(null);
@@ -46,14 +48,11 @@ export default function PushPrompt() {
                 OneSignal.User.PushSubscription.removeEventListener('change', check);
             };
         };
-        // The SDK already loaded (e.g. after moving between pages): use it now; otherwise once it loads.
-        if (window.OneSignal?.Notifications && window.OneSignal?.User) {
-            setup(window.OneSignal);
-        } else {
-            window.OneSignalDeferred = window.OneSignalDeferred || [];
-            window.OneSignalDeferred.push(setup);
-        }
-        return () => off();
+        // Always through the queue, which runs once the SDK is fully started. window.OneSignal exists
+        // a moment earlier, and until then it says "not subscribed" for everyone.
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(setup);
+        return () => { active = false; off(); };
     }, [onesignalAppId, auth?.user?.id, auth?.user?.hasPush, impersonating]);
 
     if (!state) return null;

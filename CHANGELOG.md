@@ -2,6 +2,11 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.19] - 2026-12-19
+
+### Fixed
+- The "Turn on notifications" banner sometimes showed in the installed app although notifications were already on: it checked before OneSignal had finished loading. It now waits for that.
+
 ## [1.2.18] - 2026-12-19
 
 ### Changed
