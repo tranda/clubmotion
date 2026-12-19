@@ -46,7 +46,7 @@ When the user says:
 - **CHANGELOG.md** - Detailed change history
 
 ## Current Version
-**1.2.16** (as of 2026-12-19)
+**1.2.17** (as of 2026-12-19)
 
 See VERSION.md and CHANGELOG.md for detailed versioning instructions and change history.
 

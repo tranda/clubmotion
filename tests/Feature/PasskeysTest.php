@@ -253,4 +253,23 @@ class PasskeysTest extends TestCase
         $this->post('/login', ['email' => $user->email, 'password' => 'secret-pass'])->assertRedirect('/');
         $this->assertAuthenticatedAs($user);
     }
+
+    // Older database drivers return numbers as text; the section must show on the own profile there too.
+    public function test_profile_shows_passkeys_only_to_their_owner(): void
+    {
+        Schema::create('membership_categories', function (Blueprint $t) { $t->id(); $t->string('category_name')->nullable(); $t->timestamps(); });
+        Schema::create('membership_payments', function (Blueprint $t) { $t->id(); $t->foreignId('member_id'); $t->integer('payment_year'); $t->integer('payment_month'); $t->timestamps(); });
+        Schema::table('members', function (Blueprint $t) { $t->foreignId('category_id')->nullable(); $t->date('date_of_birth')->nullable(); });
+        \DB::connection()->getPdo()->setAttribute(\PDO::ATTR_STRINGIFY_FETCHES, true);
+
+        $owner = $this->user();
+        $this->passkeyFor($owner);
+        $url = '/members/' . $owner->member->id;
+
+        $this->actingAs($owner->fresh())->get($url)->assertOk()
+            ->assertInertia(fn ($p) => $p->where('passkeys.0.name', 'iPhone')->where('member.user_id', $owner->id));
+
+        $coach = User::factory()->create(['role_id' => Role::create(['name' => 'coach'])->id]);
+        $this->actingAs($coach->fresh())->get($url)->assertOk()->assertInertia(fn ($p) => $p->where('passkeys', null));
+    }
 }

@@ -18,6 +18,7 @@ class Member extends Model
     protected $hidden = ['password_hash'];
 
     protected $casts = [
+            'user_id' => 'integer', // some database drivers return it as text, and it is compared with ===
             'membership_number' => 'integer', // Ensure Laravel treats it as an integer
             'date_of_birth' => 'date:Y-m-d', // Cast to Carbon and specify the output format
             'medical_validity' => 'date:Y-m-d', // Cast to Carbon and format as date only

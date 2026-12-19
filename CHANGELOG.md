@@ -2,6 +2,14 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.17] - 2026-12-19
+
+### Added
+- Admins and superusers with a member profile have "My Profile" in the profile menu and the side menu (to reach their passkeys).
+
+### Fixed
+- The Passkeys section could be missing on your own profile, depending on how the server's database returns numbers.
+
 ## [1.2.16] - 2026-12-19
 
 ### Added

@@ -242,6 +242,16 @@ export default function Layout({ children }) {
                                             )}
                                             {hasCard && canManage && (
                                                 <Link
+                                                    href="/my-profile"
+                                                    onClick={() => setUserMenuOpen(false)}
+                                                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
+                                                >
+                                                    <Icon d={ICONS.profile} className="w-4 h-4" />
+                                                    My Profile
+                                                </Link>
+                                            )}
+                                            {hasCard && canManage && (
+                                                <Link
                                                     href="/my-payments"
                                                     onClick={() => setUserMenuOpen(false)}
                                                     className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
@@ -399,7 +409,7 @@ export default function Layout({ children }) {
                                 Members
                             </Link>
                         )}
-                        {!canManage && (
+                        {(!canManage || hasCard) && (
                             <Link
                                 href="/my-profile"
                                 onClick={closeMenu}
