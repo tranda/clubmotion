@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { router } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import { __, __x } from '../../i18n';
 
 const PRESET_DISTANCES = [200, 500, 1000, 2000];
 
@@ -13,13 +14,13 @@ const DEFAULT_COEFS_BY_DISTANCE = PRESET_DISTANCES.reduce((acc, d) => {
 
 const DISTANCE_OPTIONS = [
     ...PRESET_DISTANCES.map(d => ({ value: String(d), label: `${d} m` })),
-    { value: 'custom', label: 'Custom' },
+    { value: 'custom', label: __('Custom [distance]') },
 ];
 
 const WIND_DIR_OPTIONS = [
-    { value: 'tail', label: 'U leđa (tailwind)' },
-    { value: 'head', label: 'U prsa (headwind)' },
-    { value: 'side', label: 'Bočni (side)' },
+    { value: 'tail', label: __('Tailwind') },
+    { value: 'head', label: __('Headwind') },
+    { value: 'side', label: __('Crosswind') },
 ];
 
 function signedFactor(dirKey, coefSet) {
@@ -278,8 +279,8 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
         <Layout>
             <div className="max-w-3xl mx-auto py-6">
                 <div className="mb-6">
-                    <h1 className="text-2xl font-bold text-gray-900">Tools</h1>
-                    <p className="text-sm text-gray-600 mt-1">Internal admin utilities.</p>
+                    <h1 className="text-2xl font-bold text-gray-900">{__('Tools')}</h1>
+                    <p className="text-sm text-gray-600 mt-1">{__('Internal admin utilities.')}</p>
                 </div>
 
                 <div className="bg-white rounded-lg shadow-md p-6">
@@ -289,24 +290,24 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                                 <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </div>
-                        <h2 className="text-lg font-semibold text-gray-900">Kalkulator vremena</h2>
+                        <h2 className="text-lg font-semibold text-gray-900">{__('Time calculator')}</h2>
                     </div>
                     <p className="text-sm text-gray-600 mb-4">
-                        Dragon-boat: izračunaj brzinu/vreme i korekciju zbog vetra.
+                        {__('Dragon boat: work out speed or time, with a correction for the wind.')}
                     </p>
 
                     <div className="flex items-center gap-2 mb-5 flex-wrap">
-                        <span className="text-sm text-gray-600 mr-1">Režim:</span>
-                        <ModeButton value="time">Iz vremena → brzina</ModeButton>
-                        <ModeButton value="speed">Iz brzine → vreme</ModeButton>
-                        <ModeButton value="distance">Iz brzine i vremena → distanca</ModeButton>
+                        <span className="text-sm text-gray-600 mr-1">{__('Mode:')}</span>
+                        <ModeButton value="time">{__('Time → speed')}</ModeButton>
+                        <ModeButton value="speed">{__('Speed → time')}</ModeButton>
+                        <ModeButton value="distance">{__('Speed and time → distance')}</ModeButton>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                         {mode !== 'distance' && (
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Distanca (m)
+                                    {__('Distance (m)')}
                                 </label>
                                 <select
                                     value={distanceKey}
@@ -325,12 +326,12 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                                             value={customDistance}
                                             onChange={(e) => setCustomDistance(e.target.value)}
                                             className="w-full px-3 py-2 mt-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                            placeholder="npr. 750"
+                                            placeholder={__('e.g. 750')}
                                             autoFocus
                                         />
                                         {distInfo.isFallback && (
                                             <p className="text-xs text-gray-500 mt-1">
-                                                Koristi koeficijente za <strong>{distInfo.presetKey} m</strong> (najbliža predefinisana distanca).
+                                                {__x('Uses the factors for :distance (the nearest preset distance).', { distance: <strong>{distInfo.presetKey} m</strong> })}
                                             </p>
                                         )}
                                     </>
@@ -341,7 +342,7 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                         {mode === 'time' && (
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Vreme trke (mm:ss.zzz)
+                                    {__('Race time (mm:ss.zzz)')}
                                 </label>
                                 <input
                                     type="text"
@@ -350,14 +351,14 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     placeholder="00:45.000"
                                 />
-                                <p className="text-xs text-gray-500 mt-1">npr. 00:45.000 ili 1:23.456</p>
+                                <p className="text-xs text-gray-500 mt-1">{__('e.g. 00:45.000 or 1:23.456')}</p>
                             </div>
                         )}
 
                         {mode === 'speed' && (
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    GPS brzina (km/h)
+                                    {__('GPS speed (km/h)')}
                                 </label>
                                 <input
                                     type="text"
@@ -367,7 +368,7 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     placeholder="16"
                                 />
-                                <p className="text-xs text-gray-500 mt-1">izmerena brzina (npr. sa GPS-a)</p>
+                                <p className="text-xs text-gray-500 mt-1">{__('measured speed (e.g. from GPS)')}</p>
                             </div>
                         )}
 
@@ -375,7 +376,7 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                             <>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Brzina (km/h)
+                                        {__('Speed (km/h)')}
                                     </label>
                                     <input
                                         type="text"
@@ -385,11 +386,11 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                         placeholder="16"
                                     />
-                                    <p className="text-xs text-gray-500 mt-1">izmerena brzina (npr. sa GPS-a)</p>
+                                    <p className="text-xs text-gray-500 mt-1">{__('measured speed (e.g. from GPS)')}</p>
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Vreme (mm:ss.zzz)
+                                        {__('Time (mm:ss.zzz)')}
                                     </label>
                                     <input
                                         type="text"
@@ -398,7 +399,7 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                                         placeholder="00:45.000"
                                     />
-                                    <p className="text-xs text-gray-500 mt-1">npr. 00:45.000 ili 1:23.456</p>
+                                    <p className="text-xs text-gray-500 mt-1">{__('e.g. 00:45.000 or 1:23.456')}</p>
                                 </div>
                             </>
                         )}
@@ -406,7 +407,7 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                         {mode !== 'distance' && (
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Brzina vetra (km/h)
+                                    {__('Wind speed (km/h)')}
                                 </label>
                                 <input
                                     type="text"
@@ -422,7 +423,7 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                         {mode !== 'distance' && (
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Smer vetra
+                                    {__('Wind direction')}
                                 </label>
                                 <select
                                     value={windDir}
@@ -440,7 +441,7 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                     {mode === 'distance' ? (
                         <div className="grid grid-cols-1 gap-4">
                             <div className="p-4 bg-blue-50 rounded-lg">
-                                <p className="text-xs text-gray-600 uppercase tracking-wide">Distanca</p>
+                                <p className="text-xs text-gray-600 uppercase tracking-wide">{__('Distance')}</p>
                                 <p className="text-xl font-semibold text-blue-700 mt-1">
                                     {result.computedDistance === null ? '—' : `${result.computedDistance.toFixed(2)} m`}
                                 </p>
@@ -450,18 +451,18 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div className="p-4 bg-blue-50 rounded-lg">
                                 <p className="text-xs text-gray-600 uppercase tracking-wide">
-                                    {mode === 'time' ? 'GPS / prosečna brzina' : 'Vreme (iz GPS brzine)'}
+                                    {mode === 'time' ? __('GPS / average speed') : __('Time (from GPS speed)')}
                                 </p>
                                 <p className="text-xl font-semibold text-blue-700 mt-1">
                                     {mode === 'time' ? fmtKmh(result.baseKmh) : fmtTime(result.baseTimeSec)}
                                 </p>
                             </div>
                             <div className="p-4 bg-green-50 rounded-lg">
-                                <p className="text-xs text-gray-600 uppercase tracking-wide">Korigovana brzina</p>
+                                <p className="text-xs text-gray-600 uppercase tracking-wide">{__('Corrected speed')}</p>
                                 <p className="text-xl font-semibold text-green-700 mt-1">{fmtKmh(result.correctedKmh)}</p>
                             </div>
                             <div className="p-4 bg-purple-50 rounded-lg">
-                                <p className="text-xs text-gray-600 uppercase tracking-wide">Korigovano vreme</p>
+                                <p className="text-xs text-gray-600 uppercase tracking-wide">{__('Corrected time')}</p>
                                 <p className="text-xl font-semibold text-purple-700 mt-1">{fmtTime(result.correctedTimeSec)}</p>
                             </div>
                         </div>
@@ -475,8 +476,8 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                             className="flex items-center justify-between w-full text-left text-sm font-medium text-gray-700 hover:text-gray-900"
                         >
                             <span>
-                                Podešavanja koeficijenata vetra (po distanci)
-                                {dirty && <span className="ml-2 text-xs text-orange-600">• nesačuvane izmene</span>}
+                                {__('Wind factors (per distance)')}
+                                {dirty && <span className="ml-2 text-xs text-orange-600">{__('• unsaved changes')}</span>}
                             </span>
                             <svg
                                 className={'w-4 h-4 transform transition-transform ' + (coefsOpen ? 'rotate-180' : '')}
@@ -490,18 +491,16 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                         {coefsOpen && (
                             <div className="mt-3">
                                 <p className="text-xs text-gray-500 mb-3">
-                                    Korekcija (km/h) = brzina + vetar · faktor. Tailwind se oduzima, head/side dodaju.
-                                    Custom distanca koristi koeficijente najbliže predefinisane.
-                                    Vrednosti se čuvaju u bazi i važe za sve admine.
+                                    {__('Correction (km/h) = speed + wind · factor. A tailwind is subtracted, a headwind or crosswind is added. A custom distance uses the factors of the nearest preset one. The values are saved for all admins.')}
                                 </p>
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-sm">
                                         <thead>
                                             <tr className="text-xs text-gray-600 uppercase">
-                                                <th className="text-left py-2 pr-3">Distanca</th>
-                                                <th className="text-left py-2 px-2">U leđa<br/><span className="font-normal normal-case text-gray-400">(oduzima)</span></th>
-                                                <th className="text-left py-2 px-2">U prsa<br/><span className="font-normal normal-case text-gray-400">(dodaje)</span></th>
-                                                <th className="text-left py-2 px-2">Bočni<br/><span className="font-normal normal-case text-gray-400">(dodaje)</span></th>
+                                                <th className="text-left py-2 pr-3">{__('Distance')}</th>
+                                                <th className="text-left py-2 px-2">{__('Tailwind')}<br/><span className="font-normal normal-case text-gray-400">{__('(subtracts)')}</span></th>
+                                                <th className="text-left py-2 px-2">{__('Headwind')}<br/><span className="font-normal normal-case text-gray-400">{__('(adds)')}</span></th>
+                                                <th className="text-left py-2 px-2">{__('Crosswind')}<br/><span className="font-normal normal-case text-gray-400">{__('(adds)')}</span></th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -534,20 +533,20 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                                         disabled={!dirty || saving}
                                         className="px-4 py-1.5 text-sm bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-md"
                                     >
-                                        {saving ? 'Čuvanje...' : 'Sačuvaj'}
+                                        {saving ? __('Saving…') : __('Save')}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={resetEditCoefs}
                                         className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md"
                                     >
-                                        Vrati podrazumevano
+                                        {__('Restore defaults')}
                                     </button>
                                     <span className="text-xs text-gray-500">
-                                        Podrazumevano za svaku: 0.02 / 0.03 / 0.01
+                                        {__('Default for each: 0.02 / 0.03 / 0.01')}
                                     </span>
                                     {savedFlash && (
-                                        <span className="text-xs text-green-700 font-medium">Sačuvano.</span>
+                                        <span className="text-xs text-green-700 font-medium">{__('Saved.')}</span>
                                     )}
                                 </div>
                             </div>
@@ -555,7 +554,7 @@ export default function ToolsIndex({ coefs: serverCoefs }) {
                     </div>
 
                     <div className="mt-4 text-xs text-gray-500">
-                        Min. korigovana brzina: 0.1 km/h.
+                        {__('Lowest corrected speed: 0.1 km/h.')}
                     </div>
                 </div>
             </div>

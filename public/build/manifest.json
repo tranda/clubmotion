@@ -1,103 +1,103 @@
 {
-  "_CompetitionFormModal-17d95c20.js": {
-    "file": "assets/CompetitionFormModal-17d95c20.js",
+  "_CompetitionFormModal-554fedaa.js": {
+    "file": "assets/CompetitionFormModal-554fedaa.js",
     "imports": [
       "resources/js/app.jsx",
-      "_format-0c1ee214.js"
+      "_format-9b055b7e.js"
     ]
   },
-  "_ConfirmModal-7e5bff21.js": {
-    "file": "assets/ConfirmModal-7e5bff21.js",
+  "_ConfirmModal-453b73dc.js": {
+    "file": "assets/ConfirmModal-453b73dc.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_ExerciseModal-983336b8.js": {
-    "file": "assets/ExerciseModal-983336b8.js",
+  "_ExerciseModal-d286a9a3.js": {
+    "file": "assets/ExerciseModal-d286a9a3.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_LanguageSwitch-d77cbe05.js": {
-    "file": "assets/LanguageSwitch-d77cbe05.js",
+  "_LanguageSwitch-50fd54b0.js": {
+    "file": "assets/LanguageSwitch-50fd54b0.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_Layout-e6ba7d71.js": {
-    "file": "assets/Layout-e6ba7d71.js",
+  "_Layout-543ae9b0.js": {
+    "file": "assets/Layout-543ae9b0.js",
     "imports": [
       "resources/js/app.jsx",
-      "_LanguageSwitch-d77cbe05.js"
+      "_LanguageSwitch-50fd54b0.js"
     ]
   },
-  "_MemberCard-ae825df6.js": {
-    "file": "assets/MemberCard-ae825df6.js",
+  "_MemberCard-93d0933b.js": {
+    "file": "assets/MemberCard-93d0933b.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_PaymentsTabs-1a6c8c96.js": {
-    "file": "assets/PaymentsTabs-1a6c8c96.js",
+  "_PaymentsTabs-56b74e8f.js": {
+    "file": "assets/PaymentsTabs-56b74e8f.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_RichTextEditor-794bb9b2.js": {
-    "file": "assets/RichTextEditor-794bb9b2.js",
+  "_RichTextEditor-c9ed6955.js": {
+    "file": "assets/RichTextEditor-c9ed6955.js",
     "imports": [
       "resources/js/app.jsx",
-      "_index-756b6a23.js",
-      "_uploadNoteFile-d9ec75f5.js"
+      "_index-aa0431dc.js",
+      "_uploadNoteFile-33d723b1.js"
     ]
   },
-  "_RoomPlannerModal-2e2ebd47.js": {
-    "file": "assets/RoomPlannerModal-2e2ebd47.js",
+  "_RoomPlannerModal-b72f9907.js": {
+    "file": "assets/RoomPlannerModal-b72f9907.js",
     "imports": [
       "resources/js/app.jsx",
-      "_format-0c1ee214.js"
+      "_format-9b055b7e.js"
     ]
   },
-  "_ShareWhatsApp-3ab44c6e.js": {
-    "file": "assets/ShareWhatsApp-3ab44c6e.js",
+  "_ShareWhatsApp-d92c610b.js": {
+    "file": "assets/ShareWhatsApp-d92c610b.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_format-0c1ee214.js": {
-    "file": "assets/format-0c1ee214.js",
+  "_format-0d2332ab.js": {
+    "file": "assets/format-0d2332ab.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_format-0e93fb01.js": {
-    "file": "assets/format-0e93fb01.js",
+  "_format-183de317.js": {
+    "file": "assets/format-183de317.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_format-c44f6aef.js": {
-    "file": "assets/format-c44f6aef.js",
+  "_format-9b055b7e.js": {
+    "file": "assets/format-9b055b7e.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_index-756b6a23.js": {
-    "file": "assets/index-756b6a23.js",
+  "_index-aa0431dc.js": {
+    "file": "assets/index-aa0431dc.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_occurrence-60fb9f89.js": {
-    "file": "assets/occurrence-60fb9f89.js",
+  "_occurrence-d3410dda.js": {
+    "file": "assets/occurrence-d3410dda.js",
     "imports": [
       "resources/js/app.jsx",
-      "_shared-4732fb11.js",
-      "_ShareWhatsApp-3ab44c6e.js"
+      "_shared-cbf8af35.js",
+      "_ShareWhatsApp-d92c610b.js"
     ]
   },
-  "_passkeys-d53e6731.js": {
-    "file": "assets/passkeys-d53e6731.js",
+  "_passkeys-a206e3cd.js": {
+    "file": "assets/passkeys-a206e3cd.js",
     "imports": [
       "resources/js/app.jsx"
     ]
@@ -105,24 +105,27 @@
   "_resizeImage-723cd95c.js": {
     "file": "assets/resizeImage-723cd95c.js"
   },
-  "_shared-4732fb11.js": {
-    "file": "assets/shared-4732fb11.js",
+  "_shared-cbf8af35.js": {
+    "file": "assets/shared-cbf8af35.js",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_uploadNoteFile-d9ec75f5.js": {
-    "file": "assets/uploadNoteFile-d9ec75f5.js"
-  },
-  "_useAddPasskey-53494129.js": {
-    "file": "assets/useAddPasskey-53494129.js",
+  "_uploadNoteFile-33d723b1.js": {
+    "file": "assets/uploadNoteFile-33d723b1.js",
     "imports": [
-      "resources/js/app.jsx",
-      "_passkeys-d53e6731.js"
+      "resources/js/app.jsx"
     ]
   },
-  "_useRefreshOnReturn-17a3ef81.js": {
-    "file": "assets/useRefreshOnReturn-17a3ef81.js",
+  "_useAddPasskey-6e926c90.js": {
+    "file": "assets/useAddPasskey-6e926c90.js",
+    "imports": [
+      "resources/js/app.jsx",
+      "_passkeys-a206e3cd.js"
+    ]
+  },
+  "_useRefreshOnReturn-d70ea510.js": {
+    "file": "assets/useRefreshOnReturn-d70ea510.js",
     "imports": [
       "resources/js/app.jsx"
     ]
@@ -136,11 +139,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Import-520bc6b7.js",
+    "file": "assets/Import-e1fb6984.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Achievements/Import.jsx"
@@ -149,11 +152,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-97f876b9.js",
+    "file": "assets/Index-5ce4ad8a.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Achievements/Index.jsx"
@@ -162,11 +165,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/PullDbcrews-457acd70.js",
+    "file": "assets/PullDbcrews-c4d3c053.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Achievements/PullDbcrews.jsx"
@@ -175,11 +178,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Import-187c981a.js",
+    "file": "assets/Import-856dadfc.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Attendance/Import.jsx"
@@ -188,12 +191,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-8f24bfa5.js",
+    "file": "assets/Index-2c9cf197.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Attendance/Index.jsx"
@@ -202,11 +205,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Yearly-6c05d187.js",
+    "file": "assets/Yearly-b56b7eff.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Attendance/Yearly.jsx"
@@ -215,10 +218,10 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/ForgotPassword-9e1376a0.js",
+    "file": "assets/ForgotPassword-78f63f7a.js",
     "imports": [
       "resources/js/app.jsx",
-      "_LanguageSwitch-d77cbe05.js"
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Auth/ForgotPassword.jsx"
@@ -227,11 +230,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Login-90e1f78e.js",
+    "file": "assets/Login-f64bcb79.js",
     "imports": [
       "resources/js/app.jsx",
-      "_passkeys-d53e6731.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_passkeys-a206e3cd.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Auth/Login.jsx"
@@ -240,10 +243,10 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/ResetPassword-5908098d.js",
+    "file": "assets/ResetPassword-94fed233.js",
     "imports": [
       "resources/js/app.jsx",
-      "_LanguageSwitch-d77cbe05.js"
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Auth/ResetPassword.jsx"
@@ -252,12 +255,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Categories-2a61bfc6.js",
+    "file": "assets/Categories-d8a79df7.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/CustomPayments/Categories.jsx"
@@ -266,11 +269,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Deleted-77059320.js",
+    "file": "assets/Deleted-0a0c407b.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/CustomPayments/Deleted.jsx"
@@ -279,12 +282,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-7ec2dcc6.js",
+    "file": "assets/Index-ad98165f.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/CustomPayments/Index.jsx"
@@ -293,11 +296,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-8c4c075c.js",
+    "file": "assets/Index-3cfaa018.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Directory/Index.jsx"
@@ -306,13 +309,13 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-e61e221b.js",
+    "file": "assets/Index-ec8f661d.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_uploadNoteFile-d9ec75f5.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_uploadNoteFile-33d723b1.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Documents/Index.jsx"
@@ -321,19 +324,19 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Home-47280cf5.js",
+    "file": "assets/Home-7bc77310.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_shared-4732fb11.js",
-      "_ShareWhatsApp-3ab44c6e.js",
-      "_occurrence-60fb9f89.js",
-      "_format-0e93fb01.js",
-      "_format-c44f6aef.js",
-      "_useRefreshOnReturn-17a3ef81.js",
-      "_passkeys-d53e6731.js",
-      "_useAddPasskey-53494129.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_shared-cbf8af35.js",
+      "_ShareWhatsApp-d92c610b.js",
+      "_occurrence-d3410dda.js",
+      "_format-183de317.js",
+      "_format-0d2332ab.js",
+      "_useRefreshOnReturn-d70ea510.js",
+      "_passkeys-a206e3cd.js",
+      "_useAddPasskey-6e926c90.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Home.jsx"
@@ -342,10 +345,10 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Create-17e8da00.js",
+    "file": "assets/Create-8e2e0bf1.js",
     "imports": [
       "resources/js/app.jsx",
-      "_LanguageSwitch-d77cbe05.js"
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/JoinRequest/Create.jsx"
@@ -354,11 +357,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-bbd8b859.js",
+    "file": "assets/Index-237e16c3.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/JoinRequests/Index.jsx"
@@ -367,12 +370,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Categories-4f045a4c.js",
+    "file": "assets/Categories-eea53c41.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Ledger/Categories.jsx"
@@ -381,12 +384,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Deleted-f65ea97b.js",
+    "file": "assets/Deleted-b235346a.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Ledger/Deleted.jsx"
@@ -395,12 +398,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Import-56db0f4f.js",
+    "file": "assets/Import-d164d95f.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Ledger/Import.jsx"
@@ -409,12 +412,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/ImportReview-539102be.js",
+    "file": "assets/ImportReview-7bcf0b7d.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Ledger/ImportReview.jsx"
@@ -423,12 +426,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-74b6d0e3.js",
+    "file": "assets/Index-f2c85a58.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Ledger/Index.jsx"
@@ -437,11 +440,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Annual-35323fcb.js",
+    "file": "assets/Annual-72b1dedc.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Ledger/Reports/Annual.jsx"
@@ -450,12 +453,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Show-4f796bdb.js",
+    "file": "assets/Show-511bd065.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_MemberCard-ae825df6.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_MemberCard-93d0933b.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/MemberCard/Show.jsx"
@@ -464,12 +467,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Create-68f24ad3.js",
+    "file": "assets/Create-c399dacd.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
+      "_Layout-543ae9b0.js",
       "_resizeImage-723cd95c.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Members/Create.jsx"
@@ -478,12 +481,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Edit-e08a282d.js",
+    "file": "assets/Edit-ff3aabb5.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
+      "_Layout-543ae9b0.js",
       "_resizeImage-723cd95c.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Members/Edit.jsx"
@@ -492,11 +495,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/GenderGuess-c1b29f9f.js",
+    "file": "assets/GenderGuess-163a2867.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Members/GenderGuess.jsx"
@@ -505,11 +508,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-b5cf1c90.js",
+    "file": "assets/Index-55630779.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Members/Index.jsx"
@@ -518,15 +521,15 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Show-69944f2f.js",
+    "file": "assets/Show-1ca7a85e.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_useAddPasskey-53494129.js",
-      "_passkeys-d53e6731.js",
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_useAddPasskey-6e926c90.js",
+      "_passkeys-a206e3cd.js",
       "_resizeImage-723cd95c.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Members/Show.jsx"
@@ -535,15 +538,15 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Edit-a80ceae5.js",
+    "file": "assets/Edit-1a89664e.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_RichTextEditor-794bb9b2.js",
-      "_LanguageSwitch-d77cbe05.js",
-      "_index-756b6a23.js",
-      "_uploadNoteFile-d9ec75f5.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_RichTextEditor-c9ed6955.js",
+      "_LanguageSwitch-50fd54b0.js",
+      "_index-aa0431dc.js",
+      "_uploadNoteFile-33d723b1.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/News/Edit.jsx"
@@ -552,12 +555,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-2906d098.js",
+    "file": "assets/Index-57de3503.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_format-0e93fb01.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_format-183de317.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/News/Index.jsx"
@@ -566,14 +569,14 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Show-4807e2d9.js",
+    "file": "assets/Show-9867f901.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_index-756b6a23.js",
-      "_format-0e93fb01.js",
-      "_ShareWhatsApp-3ab44c6e.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_index-aa0431dc.js",
+      "_format-183de317.js",
+      "_ShareWhatsApp-d92c610b.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/News/Show.jsx"
@@ -582,11 +585,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Deleted-a696f7ad.js",
+    "file": "assets/Deleted-3b365847.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Notes/Deleted.jsx"
@@ -595,15 +598,15 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Edit-974c5852.js",
+    "file": "assets/Edit-124aad3f.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_RichTextEditor-794bb9b2.js",
-      "_uploadNoteFile-d9ec75f5.js",
-      "_LanguageSwitch-d77cbe05.js",
-      "_index-756b6a23.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_RichTextEditor-c9ed6955.js",
+      "_uploadNoteFile-33d723b1.js",
+      "_LanguageSwitch-50fd54b0.js",
+      "_index-aa0431dc.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Notes/Edit.jsx"
@@ -612,11 +615,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-c035f385.js",
+    "file": "assets/Index-b356dc0c.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Notes/Index.jsx"
@@ -625,11 +628,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/AnnualSettings-30ee4098.js",
+    "file": "assets/AnnualSettings-a0c7b18b.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/AnnualSettings.jsx"
@@ -638,15 +641,15 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/CompetitionDetails-2cfe1ab2.js",
+    "file": "assets/CompetitionDetails-c692fe3a.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_CompetitionFormModal-17d95c20.js",
-      "_format-0c1ee214.js",
-      "_RoomPlannerModal-2e2ebd47.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_CompetitionFormModal-554fedaa.js",
+      "_format-9b055b7e.js",
+      "_RoomPlannerModal-b72f9907.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/CompetitionDetails.jsx"
@@ -655,14 +658,14 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/CompetitionFees-73508e02.js",
+    "file": "assets/CompetitionFees-a9f5ed85.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_PaymentsTabs-1a6c8c96.js",
-      "_CompetitionFormModal-17d95c20.js",
-      "_format-0c1ee214.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_PaymentsTabs-56b74e8f.js",
+      "_CompetitionFormModal-554fedaa.js",
+      "_format-9b055b7e.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/CompetitionFees.jsx"
@@ -671,11 +674,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Import-5cccb7bb.js",
+    "file": "assets/Import-0dcdbed6.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/Import.jsx"
@@ -684,13 +687,13 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-eb695a00.js",
+    "file": "assets/Index-d3cca457.js",
     "imports": [
       "resources/js/app.jsx",
-      "_ConfirmModal-7e5bff21.js",
-      "_Layout-e6ba7d71.js",
-      "_PaymentsTabs-1a6c8c96.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_ConfirmModal-453b73dc.js",
+      "_Layout-543ae9b0.js",
+      "_PaymentsTabs-56b74e8f.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/Index.jsx"
@@ -699,12 +702,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/InitializeYear-6fc79c15.js",
+    "file": "assets/InitializeYear-2d7580b6.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/InitializeYear.jsx"
@@ -713,11 +716,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/MemberHistory-34d6d876.js",
+    "file": "assets/MemberHistory-9ec8e5bc.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/MemberHistory.jsx"
@@ -726,12 +729,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/MyPayments-c113af72.js",
+    "file": "assets/MyPayments-330d81d4.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_format-0c1ee214.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_format-9b055b7e.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/MyPayments.jsx"
@@ -740,12 +743,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/RatePresets-80c0a0a3.js",
+    "file": "assets/RatePresets-b3851164.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/RatePresets.jsx"
@@ -754,13 +757,13 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/RoomPlanner-3e478eb3.js",
+    "file": "assets/RoomPlanner-43926ffd.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_RoomPlannerModal-2e2ebd47.js",
-      "_format-0c1ee214.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_RoomPlannerModal-b72f9907.js",
+      "_format-9b055b7e.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Payments/RoomPlanner.jsx"
@@ -769,11 +772,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Edit-84ecc71d.js",
+    "file": "assets/Edit-a97d2509.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Polls/Edit.jsx"
@@ -782,12 +785,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-865a84a0.js",
+    "file": "assets/Index-5a5a5415.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_format-c44f6aef.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_format-0d2332ab.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Polls/Index.jsx"
@@ -796,14 +799,14 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Show-507b075c.js",
+    "file": "assets/Show-48b86884.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_format-c44f6aef.js",
-      "_ShareWhatsApp-3ab44c6e.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_format-0d2332ab.js",
+      "_ShareWhatsApp-d92c610b.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Polls/Show.jsx"
@@ -812,12 +815,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/App-9e4cae22.js",
+    "file": "assets/App-ad2343f4.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Settings/App.jsx"
@@ -826,11 +829,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Categories-bb56142d.js",
+    "file": "assets/Categories-1db483e2.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Settings/Categories.jsx"
@@ -839,11 +842,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Events-9960157e.js",
+    "file": "assets/Events-14adaf9f.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Settings/Events.jsx"
@@ -852,12 +855,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/EventsSync-f84e2003.js",
+    "file": "assets/EventsSync-6166ff1f.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Settings/EventsSync.jsx"
@@ -866,11 +869,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-950af1c9.js",
+    "file": "assets/Index-b6526792.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Settings/Index.jsx"
@@ -879,12 +882,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/MemberCard-d8e81031.js",
+    "file": "assets/MemberCard-b25b7f5b.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_MemberCard-ae825df6.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_MemberCard-93d0933b.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Settings/MemberCard.jsx"
@@ -893,11 +896,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/PaymentSlip-346d0fb3.js",
+    "file": "assets/PaymentSlip-a39ee737.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Settings/PaymentSlip.jsx"
@@ -906,14 +909,14 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/TrainingSchedule-ebebc713.js",
+    "file": "assets/TrainingSchedule-79441345.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_shared-4732fb11.js",
-      "_occurrence-60fb9f89.js",
-      "_LanguageSwitch-d77cbe05.js",
-      "_ShareWhatsApp-3ab44c6e.js"
+      "_Layout-543ae9b0.js",
+      "_shared-cbf8af35.js",
+      "_occurrence-d3410dda.js",
+      "_LanguageSwitch-50fd54b0.js",
+      "_ShareWhatsApp-d92c610b.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Settings/TrainingSchedule.jsx"
@@ -922,11 +925,11 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-f7ac294f.js",
+    "file": "assets/Index-c8c53d06.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Tools/Index.jsx"
@@ -935,13 +938,13 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Edit-6780a6cf.js",
+    "file": "assets/Edit-05c5f3ec.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_shared-4732fb11.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_shared-cbf8af35.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Trainings/Edit.jsx"
@@ -950,12 +953,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/ExerciseEdit-2e30f0f4.js",
+    "file": "assets/ExerciseEdit-e59ace1d.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ConfirmModal-7e5bff21.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ConfirmModal-453b73dc.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Trainings/ExerciseEdit.jsx"
@@ -964,12 +967,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Exercises-2dcbb640.js",
+    "file": "assets/Exercises-4e11ea26.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ExerciseModal-983336b8.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ExerciseModal-d286a9a3.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Trainings/Exercises.jsx"
@@ -978,12 +981,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Import-76c9f4d4.js",
+    "file": "assets/Import-df4c9263.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_shared-4732fb11.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_shared-cbf8af35.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Trainings/Import.jsx"
@@ -992,12 +995,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Index-6a40373c.js",
+    "file": "assets/Index-16dc703b.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_shared-4732fb11.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_shared-cbf8af35.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Trainings/Index.jsx"
@@ -1006,13 +1009,13 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/Show-502db52b.js",
+    "file": "assets/Show-8eb8b129.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_ExerciseModal-983336b8.js",
-      "_shared-4732fb11.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_ExerciseModal-d286a9a3.js",
+      "_shared-cbf8af35.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Trainings/Show.jsx"
@@ -1021,12 +1024,12 @@
     "css": [
       "assets/app-ba16f9d2.css"
     ],
-    "file": "assets/SignupHistory-0ccfa9fc.js",
+    "file": "assets/SignupHistory-ea46a5ad.js",
     "imports": [
       "resources/js/app.jsx",
-      "_Layout-e6ba7d71.js",
-      "_useRefreshOnReturn-17a3ef81.js",
-      "_LanguageSwitch-d77cbe05.js"
+      "_Layout-543ae9b0.js",
+      "_useRefreshOnReturn-d70ea510.js",
+      "_LanguageSwitch-50fd54b0.js"
     ],
     "isDynamicEntry": true,
     "src": "resources/js/Pages/Trainings/SignupHistory.jsx"
@@ -1101,7 +1104,7 @@
       "resources/js/Pages/Trainings/Show.jsx",
       "resources/js/Pages/Trainings/SignupHistory.jsx"
     ],
-    "file": "assets/app-0a581cbc.js",
+    "file": "assets/app-937831a8.js",
     "isEntry": true,
     "src": "resources/js/app.jsx"
   }

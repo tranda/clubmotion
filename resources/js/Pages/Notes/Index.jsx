@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import Layout from '../../Components/Layout';
+import { __ } from '../../i18n';
 
 export default function NotesIndex({ notes, members, filters, deletedCount }) {
     const [q, setQ] = useState(filters.q || '');
@@ -29,18 +30,18 @@ export default function NotesIndex({ notes, members, filters, deletedCount }) {
         <Layout>
             <div className="py-4 max-w-5xl mx-auto">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <h1 className="text-2xl font-bold text-gray-800">Notes</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__('Notes')}</h1>
                     <div className="flex flex-wrap items-center gap-2">
                         {deletedCount > 0 && (
                             <Link
                                 href="/notes/deleted"
                                 className="px-3 py-2 text-sm bg-yellow-50 text-yellow-800 rounded-lg hover:bg-yellow-100"
                             >
-                                Deleted ({deletedCount})
+                                {__('Deleted (:count)', { count: deletedCount })}
                             </Link>
                         )}
                         <Link href={newHref} className="px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                            + New note
+                            {__('+ New note')}
                         </Link>
                     </div>
                 </div>
@@ -50,26 +51,26 @@ export default function NotesIndex({ notes, members, filters, deletedCount }) {
                         type="search"
                         value={q}
                         onChange={(e) => setQ(e.target.value)}
-                        placeholder="Search title and text…"
-                        aria-label="Search notes"
+                        placeholder={__('Search title and text…')}
+                        aria-label={__('Search notes')}
                         className="flex-1 min-w-[12rem] px-3 py-1.5 text-sm border border-gray-300 rounded-lg"
                     />
                     <select
                         value={memberId}
                         onChange={(e) => setMemberId(e.target.value)}
-                        aria-label="Filter by member"
+                        aria-label={__('Filter by member')}
                         className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-white min-w-[12rem]"
                     >
-                        <option value="">All members</option>
+                        <option value="">{__('All members')}</option>
                         {members.map((m) => (
-                            <option key={m.id} value={String(m.id)}>{m.name}{m.is_active ? '' : ' (inactive)'}</option>
+                            <option key={m.id} value={String(m.id)}>{m.name}{m.is_active ? '' : ` (${__('inactive')})`}</option>
                         ))}
                     </select>
                 </div>
 
                 {notes.length === 0 ? (
                     <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500 text-sm">
-                        {filtersActive ? 'No notes match the search.' : 'No notes yet. Notes are shared by all admins and superusers.'}
+                        {filtersActive ? __('No notes match the search.') : __('No notes yet. Notes are shared by all admins and superusers.')}
                     </div>
                 ) : (
                     <ul className="space-y-2">

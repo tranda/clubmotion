@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import { __, __x, __n } from '../../i18n';
 
 export default function ImportAttendance() {
     const { flash, errors } = usePage().props;
@@ -16,7 +17,7 @@ export default function ImportAttendance() {
         e.preventDefault();
 
         if (files.length === 0) {
-            alert('Please select at least one CSV file to import');
+            alert(__('Please select at least one CSV file to import'));
             return;
         }
 
@@ -35,7 +36,7 @@ export default function ImportAttendance() {
             },
             onError: () => {
                 setProcessing(false);
-                alert('Import failed. Check error messages.');
+                alert(__('Import failed. Check error messages.'));
             },
             onFinish: () => {
                 setProcessing(false);
@@ -46,7 +47,7 @@ export default function ImportAttendance() {
     return (
         <Layout>
             <div className="py-4 max-w-4xl mx-auto">
-                <h1 className="text-2xl font-bold text-gray-800 mb-6">Import Attendance from CSV</h1>
+                <h1 className="text-2xl font-bold text-gray-800 mb-6">{__('Import Attendance from CSV')}</h1>
 
                 <div className="bg-white rounded-lg shadow p-6">
                     <form onSubmit={handleSubmit}>
@@ -54,7 +55,7 @@ export default function ImportAttendance() {
                             {/* File Upload */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Upload CSV Files (Multiple)
+                                    {__('Upload CSV Files (Multiple)')}
                                 </label>
                                 <input
                                     type="file"
@@ -65,7 +66,7 @@ export default function ImportAttendance() {
                                 />
                                 {files.length > 0 && (
                                     <div className="mt-2 text-sm text-green-600">
-                                        <p className="font-semibold">Selected {files.length} file{files.length > 1 ? 's' : ''}:</p>
+                                        <p className="font-semibold">{__n('Selected :count file:|Selected :count files:', files.length)}</p>
                                         <ul className="list-disc ml-5 mt-1">
                                             {files.map((file, idx) => (
                                                 <li key={idx}>{file.name}</li>
@@ -77,18 +78,18 @@ export default function ImportAttendance() {
 
                             {/* CSV Format Instructions */}
                             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                <h3 className="font-medium text-blue-900 mb-3">📋 CSV Format</h3>
+                                <h3 className="font-medium text-blue-900 mb-3">{__('📋 CSV Format')}</h3>
 
                                 <div className="space-y-3 text-sm text-blue-800">
                                     <div>
-                                        <p className="font-medium mb-1">Expected Format:</p>
+                                        <p className="font-medium mb-1">{__('Expected Format:')}</p>
                                         <code className="bg-white px-2 py-1 rounded text-xs block">
                                             Ime i prezime, Članski broj, 2025-09-04, 2025-09-05, 2025-09-06, ...
                                         </code>
                                     </div>
 
                                     <div className="bg-white rounded p-3 mt-2">
-                                        <p className="font-medium mb-2">Example:</p>
+                                        <p className="font-medium mb-2">{__('Example:')}</p>
                                         <code className="text-xs block">
                                             Ime i prezime,Članski broj,2025-09-04,2025-09-05,2025-09-06<br/>
                                             Zoran Trandafilović,6,TRUE,TRUE,TRUE<br/>
@@ -97,14 +98,14 @@ export default function ImportAttendance() {
                                     </div>
 
                                     <div className="bg-yellow-50 border border-yellow-300 rounded p-2 mt-2">
-                                        <p className="font-medium">✨ Import Features:</p>
+                                        <p className="font-medium">{__('✨ Import Features:')}</p>
                                         <ul className="list-disc ml-5 mt-1">
-                                            <li>Date columns auto-detected (format: YYYY-MM-DD, e.g., 2025-09-04)</li>
-                                            <li>Matches members by membership number (second column)</li>
-                                            <li>Creates sessions with "Training" type by default</li>
-                                            <li>TRUE/FALSE values mark attendance</li>
-                                            <li>First row automatically skipped (for totals/summary)</li>
-                                            <li>Last column automatically ignored (for totals)</li>
+                                            <li>{__('Date columns auto-detected (format: YYYY-MM-DD, e.g., 2025-09-04)')}</li>
+                                            <li>{__('Matches members by membership number (second column)')}</li>
+                                            <li>{__('Creates sessions with "Training" type by default')}</li>
+                                            <li>{__('TRUE/FALSE values mark attendance')}</li>
+                                            <li>{__('First row automatically skipped (for totals/summary)')}</li>
+                                            <li>{__('Last column automatically ignored (for totals)')}</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -112,32 +113,31 @@ export default function ImportAttendance() {
 
                             {/* Value Types */}
                             <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                                <h3 className="font-medium text-gray-900 mb-3">📝 Cell Values</h3>
+                                <h3 className="font-medium text-gray-900 mb-3">{__('📝 Cell Values')}</h3>
                                 <ul className="space-y-2 text-sm text-gray-700">
-                                    <li><strong>TRUE</strong> → Member attended session</li>
-                                    <li><strong>FALSE</strong> → Member did not attend</li>
-                                    <li><strong>Empty</strong> → Treated as FALSE</li>
+                                    <li><strong>TRUE</strong> → {__('Member attended session')}</li>
+                                    <li><strong>FALSE</strong> → {__('Member did not attend')}</li>
+                                    <li><strong>{__('Empty')}</strong> → {__('Treated as FALSE')}</li>
                                 </ul>
                             </div>
 
                             {/* Session Type Selection */}
                             <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                                <h3 className="font-medium text-purple-900 mb-2">🎯 Session Type</h3>
+                                <h3 className="font-medium text-purple-900 mb-2">{__('🎯 Session Type')}</h3>
                                 <p className="text-sm text-purple-800">
-                                    All imported sessions will be created as <strong>"Training"</strong> type.
-                                    You can manually change session types after import if needed.
+                                    {__x('All imported sessions will be created as :type type. You can manually change session types after import if needed.', { type: <strong>"{__('Training')}"</strong> })}
                                 </p>
                             </div>
 
                             {/* Warning */}
                             <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
-                                <h3 className="font-medium text-orange-900 mb-2">⚠️ Important Notes</h3>
+                                <h3 className="font-medium text-orange-900 mb-2">{__('⚠️ Important Notes')}</h3>
                                 <ul className="text-sm text-orange-800 space-y-1">
-                                    <li>• This will <strong>CREATE or UPDATE</strong> attendance records</li>
-                                    <li>• Sessions will be created if they don't exist for the dates</li>
-                                    <li>• Maximum file size: 5 MB</li>
-                                    <li>• Ensure all membership numbers exist in the system</li>
-                                    <li>• First row must contain column headers</li>
+                                    <li>• {__x('This will :action attendance records', { action: <strong>{__('CREATE or UPDATE')}</strong> })}</li>
+                                    <li>{__('• Sessions will be created if they don\'t exist for the dates')}</li>
+                                    <li>{__('• Maximum file size: 5 MB')}</li>
+                                    <li>{__('• Ensure all membership numbers exist in the system')}</li>
+                                    <li>{__('• First row must contain column headers')}</li>
                                 </ul>
                             </div>
 
@@ -149,14 +149,14 @@ export default function ImportAttendance() {
                                     className="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
                                     disabled={processing}
                                 >
-                                    Cancel
+                                    {__('Cancel')}
                                 </button>
                                 <button
                                     type="submit"
                                     className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed"
                                     disabled={processing}
                                 >
-                                    {processing ? 'Importing...' : 'Import Attendance'}
+                                    {processing ? __('Importing...') : __('Import Attendance')}
                                 </button>
                             </div>
                         </div>
@@ -186,7 +186,7 @@ export default function ImportAttendance() {
                     {/* Show import errors if any */}
                     {flash?.import_errors && flash.import_errors.length > 0 && (
                         <div className="mt-6 bg-red-50 border border-red-200 rounded-lg p-4">
-                            <h4 className="font-medium text-red-900 mb-2">Import Errors:</h4>
+                            <h4 className="font-medium text-red-900 mb-2">{__('Import Errors:')}</h4>
                             <ul className="text-sm text-red-800 space-y-1">
                                 {flash.import_errors.map((error, idx) => (
                                     <li key={idx}>• {error}</li>

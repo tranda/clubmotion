@@ -303,11 +303,11 @@ class AchievementsController extends Controller
     {
         if ($response->status() === 401) {
             return response()->json([
-                'error' => 'dbcrews API key missing or invalid. Set DBCREWS_API_KEY in the server .env.',
+                'error' => __('dbcrews API key missing or invalid. Set DBCREWS_API_KEY in the server .env.'),
             ], 401);
         }
 
-        return response()->json(['error' => 'dbcrews returned status ' . $response->status()], 502);
+        return response()->json(['error' => __('dbcrews returned status :status', ['status' => $response->status()])], 502);
     }
 
     /**
@@ -332,7 +332,7 @@ class AchievementsController extends Controller
 
             return response()->json(['teams' => $response->json('teams', [])]);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Could not reach dbcrews: ' . $e->getMessage()], 502);
+            return response()->json(['error' => __('Could not reach dbcrews: :error', ['error' => $e->getMessage()])], 502);
         }
     }
 
@@ -354,7 +354,7 @@ class AchievementsController extends Controller
 
             return response()->json(['competitions' => $response->json('competitions', [])]);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Could not reach dbcrews: ' . $e->getMessage()], 502);
+            return response()->json(['error' => __('Could not reach dbcrews: :error', ['error' => $e->getMessage()])], 502);
         }
     }
 
@@ -388,7 +388,7 @@ class AchievementsController extends Controller
 
             $results = $response->json('results', []);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Could not reach dbcrews: ' . $e->getMessage()], 502);
+            return response()->json(['error' => __('Could not reach dbcrews: :error', ['error' => $e->getMessage()])], 502);
         }
 
         $inserted = 0;   // in dry-run: how many WOULD be inserted
@@ -497,7 +497,7 @@ class AchievementsController extends Controller
 
         $count = Achievement::where('event_name', $validated['event'])->delete();
 
-        return redirect()->back()->with('success', "Deleted {$count} achievement(s) for \"{$validated['event']}\".");
+        return redirect()->back()->with('success', trans_choice('Deleted :count achievement for ":event".|Deleted :count achievements for ":event".', $count, ['event' => $validated['event']]));
     }
 
     /**
@@ -584,15 +584,15 @@ class AchievementsController extends Controller
                 $imported++;
             }
 
-            $message = "Successfully imported {$imported} achievement(s).";
+            $message = trans_choice('Imported :count achievement.|Imported :count achievements.', $imported);
             if ($skipped > 0) {
-                $message .= " Skipped {$skipped} row(s) (missing data or member not found).";
+                $message .= ' ' . trans_choice('Skipped :count row (missing data or member not found).|Skipped :count rows (missing data or member not found).', $skipped);
             }
 
             return redirect()->back()->with('success', $message);
 
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Error importing file: ' . $e->getMessage());
+            return redirect()->back()->with('error', __('Error importing file: :error', ['error' => $e->getMessage()]));
         }
     }
 }

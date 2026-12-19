@@ -5,6 +5,7 @@ import Image from '@tiptap/extension-image';
 import FileHandler from '@tiptap/extension-file-handler';
 import { Placeholder } from '@tiptap/extensions';
 import uploadNoteFile, { formatBytes } from './uploadNoteFile';
+import { __, __n } from '../../i18n';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
@@ -44,12 +45,12 @@ export default function RichTextEditor({ content, onReady, onChange, onError, ma
     const uploadImages = async (editor, files, pos) => {
         for (const file of files) {
             if (!IMAGE_TYPES.includes(file.type)) {
-                handlers.current.onError?.(`${file.name}: only JPG, PNG, GIF and WebP images can be pasted.`);
+                handlers.current.onError?.(__(':name: only JPG, PNG, GIF and WebP images can be pasted.', { name: file.name }));
                 continue;
             }
             const max = handlers.current.maxImageBytes;
             if (max && file.size > max) {
-                handlers.current.onError?.(`${file.name} is ${formatBytes(file.size)}; images can be up to ${formatBytes(max)}.`);
+                handlers.current.onError?.(__(':name is :size; images can be up to :max.', { name: file.name, size: formatBytes(file.size), max: formatBytes(max) }));
                 continue;
             }
             setUploading((n) => n + 1);
@@ -73,7 +74,7 @@ export default function RichTextEditor({ content, onReady, onChange, onError, ma
                 link: { openOnClick: false, autolink: true, defaultProtocol: 'https' },
             }),
             Image.configure({ allowBase64: false }),
-            Placeholder.configure({ placeholder: placeholder || 'Write here… Paste or drop images.' }),
+            Placeholder.configure({ placeholder: placeholder || __('Write here… Paste or drop images.') }),
             FileHandler.configure({
                 allowedMimeTypes: IMAGE_TYPES,
                 onPaste: (ed, files) => uploadImages(ed, files, null),
@@ -133,32 +134,32 @@ export default function RichTextEditor({ content, onReady, onChange, onError, ma
     return (
         <div className="border border-gray-300 rounded-lg bg-white focus-within:ring-2 focus-within:ring-blue-200 focus-within:border-blue-400">
             <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 bg-gray-50 rounded-t-lg sticky top-0 z-10">
-                <ToolbarButton title="Bold (Ctrl+B)" active={state.bold} onClick={run((c) => c.toggleBold())}><b>B</b></ToolbarButton>
-                <ToolbarButton title="Italic (Ctrl+I)" active={state.italic} onClick={run((c) => c.toggleItalic())}><i>I</i></ToolbarButton>
-                <ToolbarButton title="Underline (Ctrl+U)" active={state.underline} onClick={run((c) => c.toggleUnderline())}><u>U</u></ToolbarButton>
-                <ToolbarButton title="Strikethrough" active={state.strike} onClick={run((c) => c.toggleStrike())}><s>S</s></ToolbarButton>
+                <ToolbarButton title={__('Bold (Ctrl+B)')} active={state.bold} onClick={run((c) => c.toggleBold())}><b>B</b></ToolbarButton>
+                <ToolbarButton title={__('Italic (Ctrl+I)')} active={state.italic} onClick={run((c) => c.toggleItalic())}><i>I</i></ToolbarButton>
+                <ToolbarButton title={__('Underline (Ctrl+U)')} active={state.underline} onClick={run((c) => c.toggleUnderline())}><u>U</u></ToolbarButton>
+                <ToolbarButton title={__('Strikethrough')} active={state.strike} onClick={run((c) => c.toggleStrike())}><s>S</s></ToolbarButton>
                 <Divider />
-                <ToolbarButton title="Heading" active={state.h2} onClick={run((c) => c.toggleHeading({ level: 2 }))}>H2</ToolbarButton>
-                <ToolbarButton title="Subheading" active={state.h3} onClick={run((c) => c.toggleHeading({ level: 3 }))}>H3</ToolbarButton>
+                <ToolbarButton title={__('Heading')} active={state.h2} onClick={run((c) => c.toggleHeading({ level: 2 }))}>H2</ToolbarButton>
+                <ToolbarButton title={__('Subheading')} active={state.h3} onClick={run((c) => c.toggleHeading({ level: 3 }))}>H3</ToolbarButton>
                 <Divider />
-                <ToolbarButton title="Bulleted list" active={state.bullet} onClick={run((c) => c.toggleBulletList())}>• List</ToolbarButton>
-                <ToolbarButton title="Numbered list" active={state.ordered} onClick={run((c) => c.toggleOrderedList())}>1. List</ToolbarButton>
-                <ToolbarButton title="Quote" active={state.quote} onClick={run((c) => c.toggleBlockquote())}>❝</ToolbarButton>
-                <ToolbarButton title="Code block" active={state.code} onClick={run((c) => c.toggleCodeBlock())}>{'</>'}</ToolbarButton>
+                <ToolbarButton title={__('Bulleted list')} active={state.bullet} onClick={run((c) => c.toggleBulletList())}>{__('• List')}</ToolbarButton>
+                <ToolbarButton title={__('Numbered list')} active={state.ordered} onClick={run((c) => c.toggleOrderedList())}>{__('1. List')}</ToolbarButton>
+                <ToolbarButton title={__('Quote')} active={state.quote} onClick={run((c) => c.toggleBlockquote())}>❝</ToolbarButton>
+                <ToolbarButton title={__('Code block')} active={state.code} onClick={run((c) => c.toggleCodeBlock())}>{'</>'}</ToolbarButton>
                 <Divider />
-                <ToolbarButton title="Link" active={state.link} onClick={openLinkForm}>🔗</ToolbarButton>
-                <ToolbarButton title="Insert image" onClick={() => imageInput.current?.click()}>🖼</ToolbarButton>
+                <ToolbarButton title={__('Link')} active={state.link} onClick={openLinkForm}>🔗</ToolbarButton>
+                <ToolbarButton title={__('Insert image')} onClick={() => imageInput.current?.click()}>🖼</ToolbarButton>
                 <input ref={imageInput} type="file" accept={IMAGE_TYPES.join(',')} multiple className="hidden" onChange={pickImages} />
                 <Divider />
-                <ToolbarButton title="Undo (Ctrl+Z)" disabled={!state.canUndo} onClick={run((c) => c.undo())}>↶</ToolbarButton>
-                <ToolbarButton title="Redo (Ctrl+Shift+Z)" disabled={!state.canRedo} onClick={run((c) => c.redo())}>↷</ToolbarButton>
+                <ToolbarButton title={__('Undo (Ctrl+Z)')} disabled={!state.canUndo} onClick={run((c) => c.undo())}>↶</ToolbarButton>
+                <ToolbarButton title={__('Redo (Ctrl+Shift+Z)')} disabled={!state.canRedo} onClick={run((c) => c.redo())}>↷</ToolbarButton>
                 {uploading > 0 && (
-                    <span className="ml-auto text-xs text-blue-700">Uploading image{uploading > 1 ? 's' : ''}…</span>
+                    <span className="ml-auto text-xs text-blue-700">{__n('Uploading image…|Uploading images…', uploading)}</span>
                 )}
             </div>
             {linkDraft !== null && (
                 <form onSubmit={applyLink} className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-gray-200 bg-blue-50">
-                    <label htmlFor="note-link" className="text-xs text-gray-700">Link</label>
+                    <label htmlFor="note-link" className="text-xs text-gray-700">{__('Link')}</label>
                     <input
                         id="note-link"
                         type="text"
@@ -166,11 +167,11 @@ export default function RichTextEditor({ content, onReady, onChange, onError, ma
                         value={linkDraft}
                         onChange={(e) => setLinkDraft(e.target.value)}
                         onKeyDown={(e) => e.key === 'Escape' && setLinkDraft(null)}
-                        placeholder="https://… (empty removes the link)"
+                        placeholder={__('https://… (empty removes the link)')}
                         className="flex-1 min-w-[12rem] px-2 py-1 text-sm border border-gray-300 rounded"
                     />
-                    <button type="submit" className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">Apply</button>
-                    <button type="button" onClick={() => setLinkDraft(null)} className="px-2 py-1 text-sm text-gray-600 hover:underline">Cancel</button>
+                    <button type="submit" className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700">{__('Apply')}</button>
+                    <button type="button" onClick={() => setLinkDraft(null)} className="px-2 py-1 text-sm text-gray-600 hover:underline">{__('Cancel')}</button>
                 </form>
             )}
             <EditorContent editor={editor} />

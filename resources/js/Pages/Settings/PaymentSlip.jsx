@@ -1,5 +1,6 @@
 import { useForm, usePage } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import { __ } from '../../i18n';
 
 const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-600';
 
@@ -32,36 +33,35 @@ export default function PaymentSlip({ settings, defaults }) {
         <Layout>
             <form onSubmit={submit} className="max-w-2xl mx-auto py-6 space-y-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Payment slip (QR)</h1>
+                    <h1 className="text-2xl font-bold text-gray-900">{__('Payment slip (QR)')}</h1>
                     <p className="text-sm text-gray-600">
-                        Members see a QR code for this month's membership fee on My Payments and scan it with their bank's app (NBS IPS standard).
-                        The amount is the month's expected fee.
+                        {__('Members see a QR code for this month\'s membership fee on My Payments and scan it with their bank\'s app (NBS IPS standard). The amount is the month\'s expected fee.')}
                     </p>
                 </div>
 
                 <div className="bg-white rounded-lg shadow p-4 sm:p-6 space-y-4">
-                    <Field label="Recipient account" error={errors.qr_account}>
+                    <Field label={__('Recipient account')} error={errors.qr_account}>
                         <input value={data.qr_account} onChange={(e) => setData('qr_account', e.target.value)} disabled={!isAdmin} className={inputClass} />
                     </Field>
-                    <Field label="Recipient (name and address)" error={errors.qr_recipient} hint="Up to 70 characters in the QR code.">
+                    <Field label={__('Recipient (name and address)')} error={errors.qr_recipient} hint={__('Up to 70 characters in the QR code.')}>
                         <textarea rows={2} value={data.qr_recipient} onChange={(e) => setData('qr_recipient', e.target.value)} disabled={!isAdmin} className={inputClass} />
                     </Field>
-                    <Field label="Payment code (šifra plaćanja)" error={errors.qr_payment_code} hint="289 for transfers from a bank app.">
+                    <Field label={__('Payment code (šifra plaćanja)')} error={errors.qr_payment_code} hint={__('289 for transfers from a bank app.')}>
                         <input value={data.qr_payment_code} onChange={(e) => setData('qr_payment_code', e.target.value)} disabled={!isAdmin} className={inputClass.replace("w-full", "w-28")} />
                     </Field>
                     <Field
-                        label="Purpose (svrha uplate)"
+                        label={__('Purpose (svrha uplate)')}
                         error={errors.qr_purpose}
-                        hint={`{month}, {year} and {membership_number} are filled in, e.g. “${example(data.qr_purpose)}”. Up to 35 characters.`}
+                        hint={__('{month}, {year} and {membership_number} are filled in, e.g. “:example”. Up to 35 characters.', { example: example(data.qr_purpose) })}
                     >
                         <input value={data.qr_purpose} onChange={(e) => setData('qr_purpose', e.target.value)} disabled={!isAdmin} className={inputClass} />
                     </Field>
                     <Field
-                        label="Reference (poziv na broj, model 00)"
+                        label={__('Reference (poziv na broj, model 00)')}
                         error={errors.qr_reference}
                         hint={data.qr_reference
-                            ? `E.g. “00 ${example(data.qr_reference)}”. Helps match payments to members. Leave empty for none.`
-                            : 'Empty: no reference in the QR code.'}
+                            ? __('E.g. “00 :example”. Helps match payments to members. Leave empty for none.', { example: example(data.qr_reference) })
+                            : __('Empty: no reference in the QR code.')}
                     >
                         <input value={data.qr_reference} onChange={(e) => setData('qr_reference', e.target.value)} disabled={!isAdmin} className={inputClass} />
                     </Field>
@@ -70,14 +70,14 @@ export default function PaymentSlip({ settings, defaults }) {
                 {isAdmin ? (
                     <div className="flex flex-wrap items-center gap-3">
                         <button type="submit" disabled={processing || !isDirty} className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400">
-                            Save
+                            {__('Save')}
                         </button>
                         <button type="button" onClick={() => setData({ ...defaults })} className="text-sm text-gray-600 hover:text-gray-800 underline">
-                            Fill in the club's defaults
+                            {__('Fill in the club\'s defaults')}
                         </button>
                     </div>
                 ) : (
-                    <p className="text-sm text-gray-500">Only admins can change these settings.</p>
+                    <p className="text-sm text-gray-500">{__('Only admins can change these settings.')}</p>
                 )}
             </form>
         </Layout>

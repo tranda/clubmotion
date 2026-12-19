@@ -2,6 +2,7 @@ import { Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import Layout from '../../Components/Layout';
 import { resizeImageIfNeeded, formatBytes } from '../../utils/resizeImage';
+import { __ } from '../../i18n';
 
 export default function Create({ categories }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -35,10 +36,10 @@ export default function Create({ categories }) {
             const result = await resizeImageIfNeeded(file);
             finalFile = result.file;
             if (result.resized) {
-                setImageInfo(`Image resized from ${formatBytes(result.originalSize)} to ${formatBytes(result.newSize)}.`);
+                setImageInfo(__('Image resized from :from to :to.', { from: formatBytes(result.originalSize), to: formatBytes(result.newSize) }));
             }
         } catch (err) {
-            setImageError('Could not process the selected image. Please try a different file.');
+            setImageError(__('Could not process the selected image. Please try a different file.'));
             e.target.value = '';
             return;
         }
@@ -61,7 +62,7 @@ export default function Create({ categories }) {
             <div className="py-4">
                 {/* Header */}
                 <div className="mb-6">
-                    <h1 className="text-2xl font-bold text-gray-800">Add New Member</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__('Add New Member')}</h1>
                 </div>
 
                 {/* Form */}
@@ -70,13 +71,13 @@ export default function Create({ categories }) {
                         {/* Image Upload */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Profile Picture
+                                {__('Profile Picture')}
                             </label>
                             <div className="flex flex-col items-center">
                                 {imagePreview ? (
                                     <img
                                         src={imagePreview}
-                                        alt="Preview"
+                                        alt={__('Preview')}
                                         className="h-32 w-32 rounded-full object-cover mb-4"
                                     />
                                 ) : (
@@ -92,7 +93,7 @@ export default function Create({ categories }) {
                                     onChange={handleImageChange}
                                     className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                                 />
-                                <p className="mt-2 text-xs text-gray-500">Large images will be resized automatically (max 1200px, 2 MB).</p>
+                                <p className="mt-2 text-xs text-gray-500">{__('Large images will be resized automatically (max 1200px, 2 MB).')}</p>
                             </div>
                             {imageInfo && (
                                 <p className="mt-1 text-sm text-blue-600">{imageInfo}</p>
@@ -104,8 +105,7 @@ export default function Create({ categories }) {
 
                         {/* Name */}
                         <div>
-                            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                                Name <span className="text-red-500">*</span>
+                            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2"> {__('Name')} <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
@@ -121,18 +121,18 @@ export default function Create({ categories }) {
                         {/* Membership Number - Auto-generated */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Membership ID
+                                {__('Membership ID')}
                             </label>
                             <div className="w-full px-4 py-2 bg-gray-100 border border-gray-300 rounded-lg text-gray-600">
-                                Auto-generated
+                                {__('Auto-generated')}
                             </div>
-                            <p className="mt-1 text-xs text-gray-500">Membership ID will be automatically assigned</p>
+                            <p className="mt-1 text-xs text-gray-500">{__('Membership ID will be automatically assigned')}</p>
                         </div>
 
                         {/* Date of Birth */}
                         <div>
                             <label htmlFor="date_of_birth" className="block text-sm font-medium text-gray-700 mb-2">
-                                Date of Birth
+                                {__('Date of Birth')}
                             </label>
                             <input
                                 type="date"
@@ -147,7 +147,7 @@ export default function Create({ categories }) {
                         {/* Gender */}
                         <div>
                             <label htmlFor="gender" className="block text-sm font-medium text-gray-700 mb-2">
-                                Gender
+                                {__('Gender')}
                             </label>
                             <select
                                 id="gender"
@@ -155,9 +155,9 @@ export default function Create({ categories }) {
                                 onChange={(e) => setData('gender', e.target.value)}
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             >
-                                <option value="">Not set</option>
-                                <option value="M">Male</option>
-                                <option value="F">Female</option>
+                                <option value="">{__('Not set')}</option>
+                                <option value="M">{__('Male')}</option>
+                                <option value="F">{__('Female')}</option>
                             </select>
                             {errors.gender && <p className="mt-1 text-sm text-red-600">{errors.gender}</p>}
                         </div>
@@ -165,7 +165,7 @@ export default function Create({ categories }) {
                         {/* EDBF ID */}
                         <div>
                             <label htmlFor="edbf_id" className="block text-sm font-medium text-gray-700 mb-2">
-                                EDBF ID
+                                {__('EDBF ID')}
                             </label>
                             <input
                                 type="text"
@@ -181,7 +181,7 @@ export default function Create({ categories }) {
                         {/* Address */}
                         <div>
                             <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
-                                Address
+                                {__('Address')}
                             </label>
                             <input
                                 type="text"
@@ -196,7 +196,7 @@ export default function Create({ categories }) {
                         {/* Phone */}
                         <div>
                             <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-                                Phone
+                                {__('Phone')}
                             </label>
                             <input
                                 type="tel"
@@ -211,7 +211,7 @@ export default function Create({ categories }) {
                         {/* Email */}
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                Email
+                                {__('Email')}
                             </label>
                             <input
                                 type="email"
@@ -226,7 +226,7 @@ export default function Create({ categories }) {
                         {/* Category */}
                         <div>
                             <label htmlFor="category_id" className="block text-sm font-medium text-gray-700 mb-2">
-                                Category
+                                {__('Category')}
                             </label>
                             <select
                                 id="category_id"
@@ -234,7 +234,7 @@ export default function Create({ categories }) {
                                 onChange={(e) => setData('category_id', e.target.value)}
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             >
-                                <option value="">Select Category</option>
+                                <option value="">{__('Select Category')}</option>
                                 {categories.map((category) => (
                                     <option key={category.id} value={category.id}>
                                         {category.category_name}
@@ -247,7 +247,7 @@ export default function Create({ categories }) {
                         {/* Medical Validity */}
                         <div>
                             <label htmlFor="medical_validity" className="block text-sm font-medium text-gray-700 mb-2">
-                                Medical Validity
+                                {__('Medical Validity')}
                             </label>
                             <input
                                 type="date"
@@ -262,7 +262,7 @@ export default function Create({ categories }) {
                         {/* Registration Date */}
                         <div>
                             <label htmlFor="registration_date" className="block text-sm font-medium text-gray-700 mb-2">
-                                Registration Date
+                                {__('Registration Date')}
                             </label>
                             <input
                                 type="date"
@@ -283,7 +283,7 @@ export default function Create({ categories }) {
                                     onChange={(e) => setData('is_active', e.target.checked)}
                                     className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                                 />
-                                <span className="ml-2 text-sm text-gray-700">Active Member</span>
+                                <span className="ml-2 text-sm text-gray-700">{__('Active Member')}</span>
                             </label>
                         </div>
 
@@ -294,13 +294,13 @@ export default function Create({ categories }) {
                                 disabled={processing}
                                 className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
                             >
-                                {processing ? 'Saving...' : 'Save Member'}
+                                {processing ? __('Saving...') : __('Save Member')}
                             </button>
                             <Link
                                 href="/members"
                                 className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors text-center"
                             >
-                                Cancel
+                                {__('Cancel')}
                             </Link>
                         </div>
                     </form>

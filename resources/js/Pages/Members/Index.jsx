@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import Layout from '../../Components/Layout';
+import { __, __n } from '../../i18n';
 
 const ROLE_BADGE_STYLES = {
     admin:     'bg-red-100 text-red-800',
@@ -13,9 +14,7 @@ function RoleBadge({ name }) {
     if (!name) return null;
     const style = ROLE_BADGE_STYLES[name] || ROLE_BADGE_STYLES.user;
     return (
-        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${style}`}>
-            {name}
-        </span>
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${style}`}> {__(name)} </span>
     );
 }
 
@@ -66,7 +65,7 @@ export default function Index({ members, filter, categoryStats }) {
     // Split members into groups (kept in the chosen sort order inside each group).
     const groupItems = (list, by) => {
         if (by === 'gender') {
-            return [['M', 'Male'], ['F', 'Female'], ['', 'Gender not set']]
+            return [['M', __('Male')], ['F', __('Female')], ['', __('Gender not set')]]
                 .map(([key, label]) => ({ key: `g-${key}`, label, items: list.filter((m) => (m.gender || '') === key) }))
                 .filter((g) => g.items.length > 0);
         }
@@ -74,7 +73,7 @@ export default function Index({ members, filter, categoryStats }) {
             const order = new Map();
             list.forEach((m) => {
                 const key = m.category?.id ?? 'none';
-                if (!order.has(key)) order.set(key, { key: `c-${key}`, label: m.category?.category_name || 'No category', category: m.category, items: [] });
+                if (!order.has(key)) order.set(key, { key: `c-${key}`, label: m.category?.category_name || __('No category'), category: m.category, items: [] });
                 order.get(key).items.push(m);
             });
             const age = (g) => (g.category ? g.category.min_age ?? 999 : 1000);
@@ -165,61 +164,61 @@ export default function Index({ members, filter, categoryStats }) {
             <div className="py-4">
                 {/* Header with Filter */}
                 <div className="mb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <h1 className="text-2xl font-bold text-gray-800">Members</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__('Members')}</h1>
 
                     <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                        <label htmlFor="filter" className="text-sm text-gray-600">Show:</label>
+                        <label htmlFor="filter" className="text-sm text-gray-600">{__('Show:')}</label>
                         <select
                             id="filter"
                             value={filter === undefined || filter === null ? 'active' : filter}
                             onChange={handleFilterChange}
                             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         >
-                            <option value="all">All</option>
-                            <option value="active">Active</option>
+                            <option value="all">{__('All')}</option>
+                            <option value="active">{__('Active')}</option>
                         </select>
                         <select
-                            aria-label="Gender"
+                            aria-label={__('Gender')}
                             value={genderFilter}
                             onChange={(e) => setGenderFilter(e.target.value)}
                             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         >
-                            <option value="">All genders</option>
-                            <option value="M">Male</option>
-                            <option value="F">Female</option>
-                            <option value="none">Not set</option>
+                            <option value="">{__('All genders')}</option>
+                            <option value="M">{__('Male')}</option>
+                            <option value="F">{__('Female')}</option>
+                            <option value="none">{__('Not set')}</option>
                         </select>
                         <select
-                            aria-label="Group by"
+                            aria-label={__('Group by')}
                             value={groupBy}
                             onChange={(e) => setGroupBy(e.target.value)}
                             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         >
-                            <option value="">No grouping</option>
-                            <option value="gender">Group by gender</option>
-                            <option value="category">Group by category</option>
+                            <option value="">{__('No grouping')}</option>
+                            <option value="gender">{__('Group by gender')}</option>
+                            <option value="category">{__('Group by category')}</option>
                         </select>
                         {groupBy && (
                             <select
-                                aria-label="Then group by"
+                                aria-label={__('Then group by')}
                                 value={groupBy2}
                                 onChange={(e) => setGroupBy2(e.target.value)}
                                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             >
-                                <option value="">Then: none</option>
-                                {groupBy !== 'gender' && <option value="gender">Then by gender</option>}
-                                {groupBy !== 'category' && <option value="category">Then by category</option>}
+                                <option value="">{__('Then: none')}</option>
+                                {groupBy !== 'gender' && <option value="gender">{__('Then by gender')}</option>}
+                                {groupBy !== 'category' && <option value="category">{__('Then by category')}</option>}
                             </select>
                         )}
-                        <label htmlFor="sort" className="text-sm text-gray-600 ml-2">Sort:</label>
+                        <label htmlFor="sort" className="text-sm text-gray-600 ml-2">{__('Sort:')}</label>
                         <select
                             id="sort"
                             value={sortBy}
                             onChange={(e) => setSortBy(e.target.value)}
                             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         >
-                            <option value="id">ID</option>
-                            <option value="name">Name</option>
+                            <option value="id">{__('ID')}</option>
+                            <option value="name">{__('Name')}</option>
                         </select>
                     </div>
                 </div>
@@ -239,7 +238,7 @@ export default function Index({ members, filter, categoryStats }) {
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
                             </svg>
-                            List
+                            {__('List')}
                         </button>
                         <button
                             onClick={() => setViewMode('stats')}
@@ -252,14 +251,14 @@ export default function Index({ members, filter, categoryStats }) {
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
-                            Stats
+                            {__('Stats')}
                         </button>
                     </div>
 
                     {/* Fill missing genders */}
                     {!viewOnly && viewMode === 'list' && members.some((m) => !m.gender) && (
                         <Link href="/members/gender-guess" className="text-sm text-blue-600 hover:text-blue-800 sm:ml-auto sm:mr-4">
-                            Fill gender from names ({members.filter((m) => !m.gender).length})
+                            {__('Fill gender from names (:count)', { count: members.filter((m) => !m.gender).length })}
                         </Link>
                     )}
 
@@ -272,7 +271,7 @@ export default function Index({ members, filter, categoryStats }) {
                             <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                 <path d="M12 4v16m8-8H4" />
                             </svg>
-                            Add New Member
+                            {__('Add New Member')}
                         </Link>
                     )}
                 </div>
@@ -286,19 +285,19 @@ export default function Index({ members, filter, categoryStats }) {
                             <thead className="bg-gray-50">
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">DOB</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gender</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Registration</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('Name')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('ID')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('Image')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('DOB')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('Gender')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('Phone')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('Email')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('Category')}</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('Registration')}</th>
                                     {viewerIsAdmin && (
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('Role')}</th>
                                     )}
-                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Active</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{__('Active')}</th>
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
@@ -332,7 +331,7 @@ export default function Index({ members, filter, categoryStats }) {
                                                 />
                                             ) : (
                                                 <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
-                                                    <span className="text-xs text-gray-500">No pic</span>
+                                                    <span className="text-xs text-gray-500">{__('No pic')}</span>
                                                 </div>
                                             )}
                                         </td>
@@ -403,7 +402,7 @@ export default function Index({ members, filter, categoryStats }) {
                                             <span className="ml-2">{member.is_active ? '✅' : '❌'}</span>
                                         </div>
                                         <div className="flex items-center gap-2 flex-wrap text-sm text-gray-500">
-                                            <span>ID: {member.membership_number}{member.gender && ` · ${member.gender === 'M' ? 'Male' : 'Female'}`}</span>
+                                            <span>ID: {member.membership_number}{member.gender && ` · ${member.gender === 'M' ? __('Male') : __('Female')}`}</span>
                                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                                                 {member.category?.category_name || 'N/A'}
                                             </span>
@@ -412,7 +411,7 @@ export default function Index({ members, filter, categoryStats }) {
                                         <p className="text-sm text-gray-500">{member.phone}</p>
                                         {(member.registration_date || viewerIsAdmin) && (
                                             <div className="mt-1 flex items-center justify-between gap-2 text-xs text-gray-500">
-                                                <span>{member.registration_date && `Registered: ${member.registration_date}`}</span>
+                                                <span>{member.registration_date && __('Registered: :date', { date: member.registration_date })}</span>
                                                 {viewerIsAdmin && <RoleBadge name={member.user?.role?.name} />}
                                             </div>
                                         )}
@@ -430,8 +429,8 @@ export default function Index({ members, filter, categoryStats }) {
                             <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
-                            <h3 className="mt-2 text-sm font-medium text-gray-900">No members found</h3>
-                            <p className="mt-1 text-sm text-gray-500">Get started by adding a new member.</p>
+                            <h3 className="mt-2 text-sm font-medium text-gray-900">{__('No members found')}</h3>
+                            <p className="mt-1 text-sm text-gray-500">{__('Get started by adding a new member.')}</p>
                         </div>
                     )}
                 </div>
@@ -440,10 +439,10 @@ export default function Index({ members, filter, categoryStats }) {
                 {/* Stats View */}
                 {viewMode === 'stats' && categoryStats && (
                     <div className="bg-white rounded-lg shadow p-6">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-6">Members by Category</h3>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-6">{__('Members by Category')}</h3>
                         <div className="relative">
                             {(() => {
-                                console.log('Category stats:', categoryStats);
+                                
                                 const maxCount = Math.max(...categoryStats.map(c => c.count));
                                 const chartHeight = 300;
 
@@ -474,7 +473,7 @@ export default function Index({ members, filter, categoryStats }) {
                                                         <div
                                                             className={`w-full rounded-t-lg transition-all hover:opacity-80 ${color}`}
                                                             style={{ height: `${barHeight}px`, minHeight: category.count > 0 ? '20px' : '0' }}
-                                                            title={`${category.name}: ${category.count} members`}
+                                                            title={`${category.name}: ${__n(':count member|:count members', category.count)}`}
                                                         />
                                                     </div>
                                                 );
@@ -493,7 +492,7 @@ export default function Index({ members, filter, categoryStats }) {
                             })()}
                         </div>
                         <div className="mt-6 text-sm text-gray-500 text-center">
-                            Distribution of {filter === 'active' ? 'active' : 'all'} members across categories
+                            {filter === 'active' ? __('Distribution of active members across categories') : __('Distribution of all members across categories')}
                         </div>
                     </div>
                 )}

@@ -376,7 +376,7 @@ class AttendanceController extends Controller
             'notes' => $request->notes,
         ]);
 
-        return redirect()->back()->with('success', 'Session created successfully.');
+        return redirect()->back()->with('success', __('Session created successfully.'));
     }
 
     /**
@@ -427,7 +427,7 @@ class AttendanceController extends Controller
             'notes' => $request->notes,
         ]);
 
-        return redirect()->back()->with('success', 'Session updated successfully.');
+        return redirect()->back()->with('success', __('Session updated successfully.'));
     }
 
     // Several sessions of one type on a day are allowed, but not two at the same start time
@@ -457,7 +457,7 @@ class AttendanceController extends Controller
         $session = AttendanceSession::findOrFail($id);
         $session->delete();
 
-        return redirect()->back()->with('success', 'Session deleted successfully.');
+        return redirect()->back()->with('success', __('Session deleted successfully.'));
     }
 
     /**
@@ -587,7 +587,7 @@ class AttendanceController extends Controller
         $trainingType = SessionType::where('name', 'Training')->first();
         if (!$trainingType) {
             \Log::error('Training session type not found');
-            return redirect()->back()->with('error', 'Training session type not found. Please run the seeder.');
+            return redirect()->back()->with('error', __('Training session type not found. Please run the seeder.'));
         }
 
         foreach ($request->file('csv_files') as $file) {
@@ -597,7 +597,7 @@ class AttendanceController extends Controller
             $data = array_map('str_getcsv', file($path));
 
             if (count($data) < 3) {
-                $allErrors[] = "File '{$file->getClientOriginalName()}': CSV file is empty or invalid.";
+                $allErrors[] = __('File ":file": CSV file is empty or invalid.', ['file' => $file->getClientOriginalName()]);
                 continue;
             }
 
@@ -621,13 +621,13 @@ class AttendanceController extends Controller
                         $date = Carbon::createFromFormat('Y-m-d', $dateStr);
                         $dateColumns[$i] = $date->format('Y-m-d');
                     } catch (\Exception $e) {
-                        $errors[] = "Invalid date format in column: $dateStr";
+                        $errors[] = __('Invalid date format in column: :column', ['column' => $dateStr]);
                     }
                 }
             }
 
             if (empty($dateColumns)) {
-                $allErrors[] = "File '{$file->getClientOriginalName()}': No valid date columns found. Expected format: YYYY-MM-DD";
+                $allErrors[] = __('File ":file": No valid date columns found. Expected format: YYYY-MM-DD', ['file' => $file->getClientOriginalName()]);
                 \Log::warning("No valid date columns in file: {$file->getClientOriginalName()}");
                 continue;
             }
@@ -647,7 +647,7 @@ class AttendanceController extends Controller
                 $membershipNumber = isset($row[1]) ? trim($row[1]) : null;
 
                 if (empty($membershipNumber)) {
-                    $errors[] = "Line $lineNumber: Missing membership number";
+                    $errors[] = __('Line :line: Missing membership number', ['line' => $lineNumber]);
                     $skipped++;
                     continue;
                 }
@@ -656,7 +656,7 @@ class AttendanceController extends Controller
                 $member = Member::where('membership_number', $membershipNumber)->first();
 
                 if (!$member) {
-                    $errors[] = "Line $lineNumber: Member with number $membershipNumber not found";
+                    $errors[] = __('Line :line: Member with number :number not found', ['line' => $lineNumber, 'number' => $membershipNumber]);
                     $skipped++;
                     continue;
                 }
@@ -704,13 +704,13 @@ class AttendanceController extends Controller
 
             // Add file-specific errors with filename prefix
             foreach ($errors as $error) {
-                $allErrors[] = "File '{$file->getClientOriginalName()}': {$error}";
+                $allErrors[] = __('File ":file": :error', ['file' => $file->getClientOriginalName(), 'error' => $error]);
             }
         }
 
-        $message = "Import completed: {$filesProcessed} file(s) processed, {$totalImported} records imported";
+        $message = __('Import completed. Files: :files, records: :records', ['files' => $filesProcessed, 'records' => $totalImported]);
         if ($totalSkipped > 0) {
-            $message .= ", {$totalSkipped} rows skipped";
+            $message .= ', ' . __('skipped rows: :count', ['count' => $totalSkipped]);
         }
 
         // Redirect to the first imported year/month if available, otherwise current year

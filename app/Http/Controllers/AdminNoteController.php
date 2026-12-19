@@ -117,7 +117,7 @@ class AdminNoteController extends Controller
         ]);
         $this->syncFiles($note, $data['body'], $data['attachment_ids']);
 
-        return redirect()->route('notes.edit', $note)->with('success', 'Note saved.');
+        return redirect()->route('notes.edit', $note)->with('success', __('Note saved.'));
     }
 
     public function update(Request $request, AdminNote $note)
@@ -134,7 +134,7 @@ class AdminNoteController extends Controller
         $note->save();
         $this->syncFiles($note, $data['body'], $data['attachment_ids']);
 
-        return redirect()->route('notes.edit', $note)->with('success', 'Note saved.');
+        return redirect()->route('notes.edit', $note)->with('success', __('Note saved.'));
     }
 
     public function destroy(AdminNote $note)
@@ -143,7 +143,7 @@ class AdminNoteController extends Controller
         $note->save();
         $note->delete();
 
-        return redirect()->route('notes.index')->with('success', 'Note deleted.');
+        return redirect()->route('notes.index')->with('success', __('Note deleted.'));
     }
 
     public function restore(int $id)
@@ -153,7 +153,7 @@ class AdminNoteController extends Controller
         $note->deleted_by = null;
         $note->save();
 
-        return redirect()->back()->with('success', 'Note restored.');
+        return redirect()->back()->with('success', __('Note restored.'));
     }
 
     // ─── Files ───────────────────────────────────────────────────────────────
@@ -178,7 +178,7 @@ class AdminNoteController extends Controller
         $ext = preg_replace('/[^a-z0-9]/', '', $ext) ?: 'bin';
         $path = $upload->storeAs('notes/' . now()->format('Y/m'), Str::random(40) . '.' . $ext, AdminNoteFile::DISK);
         if (!$path) {
-            return response()->json(['message' => 'The file could not be saved on the server.'], 500);
+            return response()->json(['message' => __('The file could not be saved on the server.')], 500);
         }
 
         $file = AdminNoteFile::create([
@@ -236,7 +236,7 @@ class AdminNoteController extends Controller
         if ($body !== null && $body !== '') {
             $decoded = json_decode($body, true);
             if (!is_array($decoded) || ($decoded['type'] ?? null) !== 'doc') {
-                abort(422, 'Invalid note content.');
+                abort(422, __('Invalid note content.'));
             }
         } else {
             $body = null;

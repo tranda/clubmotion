@@ -179,8 +179,8 @@ function CalendarView({ view, range, items, canManage, createHref, onNavigate, o
                 </div>
                 <h2 className="text-base sm:text-lg font-semibold text-gray-800">{title}</h2>
                 <div className="hidden sm:flex items-center gap-3 text-xs text-gray-500">
-                    <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-sky-500" /> Water</span>
-                    <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-orange-500" /> Gym</span>
+                    <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-sky-500" /> {__('Water')}</span>
+                    <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-orange-500" /> {__('Gym')}</span>
                 </div>
             </div>
 

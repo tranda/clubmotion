@@ -1,3 +1,5 @@
+import { __ } from '../../i18n';
+
 // Uploads one file for a note (pasted image or attachment) to the server.
 // Resolves to { id, kind, name, mime, size, url }.
 export default async function uploadNoteFile(file, kind, url = '/notes/files') {
@@ -23,9 +25,9 @@ export default async function uploadNoteFile(file, kind, url = '/notes/files') {
     });
 
     if (!response.ok) {
-        let message = `Upload failed (${response.status}).`;
+        let message = __('Upload failed (:status).', { status: response.status });
         if (response.status === 413) {
-            message = 'The file is larger than the server allows.';
+            message = __('The file is larger than the server allows.');
         } else {
             try {
                 const data = await response.json();

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Layout from '../../Components/Layout';
 import ConfirmModal from '../../Components/ConfirmModal';
 import RichTextEditor from '../../Components/Notes/RichTextEditor';
+import { __, __x } from '../../i18n';
 
 // Admin: write or edit a news post. Saved as a draft or published right away.
 export default function NewsEdit({ post, pushAvailable = false, maxImageBytes }) {
@@ -37,7 +38,7 @@ export default function NewsEdit({ post, pushAvailable = false, maxImageBytes })
     const save = (published) => {
         if (saving) return;
         if (!title.trim()) {
-            setErrors({ title: 'Write a title.' });
+            setErrors({ title: __('Write a title.') });
             return;
         }
         const editor = editorRef.current;
@@ -71,30 +72,30 @@ export default function NewsEdit({ post, pushAvailable = false, maxImageBytes })
         <Layout>
             <div className="py-4 max-w-3xl mx-auto">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <Link href={isNew ? '/news' : `/news/${post.id}`} className="text-sm text-blue-600 hover:underline">← Back</Link>
+                    <Link href={isNew ? '/news' : `/news/${post.id}`} className="text-sm text-blue-600 hover:underline">{__('← Back')}</Link>
                     <div className="flex flex-wrap items-center gap-2">
-                        {dirty && <span className="text-xs text-amber-700">Unsaved changes</span>}
+                        {dirty && <span className="text-xs text-amber-700">{__('Unsaved changes')}</span>}
                         {!isNew && (
                             <button type="button" onClick={() => setConfirm('delete')} className={`${button} text-red-700 bg-red-50 hover:bg-red-100`}>
-                                Delete
+                                {__('Delete')}
                             </button>
                         )}
                         {wasPublished ? (
                             <>
                                 <button type="button" onClick={() => setConfirm('unpublish')} disabled={saving} className={`${button} bg-gray-100 hover:bg-gray-200`}>
-                                    Unpublish
+                                    {__('Unpublish')}
                                 </button>
                                 <button type="button" onClick={() => save(true)} disabled={saving} className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>
-                                    {saving ? 'Saving…' : 'Save'}
+                                    {saving ? __('Saving…') : __('Save')}
                                 </button>
                             </>
                         ) : (
                             <>
                                 <button type="button" onClick={() => save(false)} disabled={saving} className={`${button} bg-gray-100 hover:bg-gray-200`}>
-                                    Save draft
+                                    {__('Save draft')}
                                 </button>
                                 <button type="button" onClick={() => save(true)} disabled={saving} className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>
-                                    {saving ? 'Saving…' : 'Publish'}
+                                    {saving ? __('Saving…') : __('Publish')}
                                 </button>
                             </>
                         )}
@@ -104,7 +105,7 @@ export default function NewsEdit({ post, pushAvailable = false, maxImageBytes })
                 {messages.length > 0 && (
                     <div className="mb-3 bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-900 flex justify-between gap-2">
                         <ul className="list-disc pl-5 space-y-0.5">{messages.map((m, i) => <li key={i}>{m}</li>)}</ul>
-                        <button type="button" onClick={() => setMessages([])} className="text-yellow-800 hover:underline self-start">Dismiss</button>
+                        <button type="button" onClick={() => setMessages([])} className="text-yellow-800 hover:underline self-start">{__('Dismiss')}</button>
                     </div>
                 )}
 
@@ -114,9 +115,9 @@ export default function NewsEdit({ post, pushAvailable = false, maxImageBytes })
                             type="text"
                             value={title}
                             onChange={(e) => { setTitle(e.target.value); setDirty(true); }}
-                            placeholder="Title"
+                            placeholder={__('Title')}
                             maxLength={200}
-                            aria-label="Title"
+                            aria-label={__('Title')}
                             className="w-full text-xl font-semibold px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200"
                         />
                         {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
@@ -127,7 +128,7 @@ export default function NewsEdit({ post, pushAvailable = false, maxImageBytes })
                         content={post?.body ? JSON.parse(post.body) : ''}
                         uploadUrl="/news/files"
                         maxImageBytes={maxImageBytes}
-                        placeholder="Write the news… Paste or drop pictures."
+                        placeholder={__('Write the news… Paste or drop pictures.')}
                         onReady={(ed) => (editorRef.current = ed)}
                         onChange={(ed) => { editorRef.current = ed; setDirty(true); }}
                         onError={(m) => setMessages((list) => [...list, m])}
@@ -136,14 +137,14 @@ export default function NewsEdit({ post, pushAvailable = false, maxImageBytes })
 
                     {!wasPublished && (
                         post?.notified ? (
-                            <p className="text-xs text-gray-500">Members already got a notification about this news. Publishing it again doesn't send another one.</p>
+                            <p className="text-xs text-gray-500">{__('Members already got a notification about this news. Publishing it again doesn\'t send another one.')}</p>
                         ) : pushAvailable ? (
                             <label className="flex items-center gap-2 text-sm text-gray-700">
                                 <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="rounded border-gray-300" />
-                                When published, send a notification to members who allowed notifications
+                                {__('When published, send a notification to members who allowed notifications')}
                             </label>
                         ) : (
-                            <p className="text-xs text-gray-500">Members see new news on Home and under News.</p>
+                            <p className="text-xs text-gray-500">{__('Members see new news on Home and under News.')}</p>
                         )
                     )}
                 </div>
@@ -151,10 +152,10 @@ export default function NewsEdit({ post, pushAvailable = false, maxImageBytes })
 
             <ConfirmModal
                 open={!!leaveTo}
-                title="Leave without saving?"
+                title={__('Leave without saving?')}
                 danger
-                confirmLabel="Leave"
-                message="Your changes are not saved."
+                confirmLabel={__('Leave')}
+                message={__('Your changes are not saved.')}
                 onConfirm={() => {
                     const url = leaveTo;
                     setLeaveTo(null);
@@ -165,18 +166,18 @@ export default function NewsEdit({ post, pushAvailable = false, maxImageBytes })
             />
             <ConfirmModal
                 open={confirm === 'delete'}
-                title="Delete news?"
+                title={__('Delete news?')}
                 danger
-                confirmLabel="Delete"
-                message={<>Delete <span className="font-semibold">"{post?.title}"</span>? This can't be undone.</>}
+                confirmLabel={__('Delete')}
+                message={__x('Delete :title? This can\'t be undone.', { title: <span className="font-semibold">"{post?.title}"</span> })}
                 onConfirm={() => { setConfirm(null); doDelete(); }}
                 onCancel={() => setConfirm(null)}
             />
             <ConfirmModal
                 open={confirm === 'unpublish'}
-                title="Unpublish?"
-                confirmLabel="Unpublish"
-                message="Members won't see this news any more. It stays as a draft."
+                title={__('Unpublish?')}
+                confirmLabel={__('Unpublish')}
+                message={__('Members won\'t see this news any more. It stays as a draft.')}
                 onConfirm={() => { setConfirm(null); save(false); }}
                 onCancel={() => setConfirm(null)}
             />

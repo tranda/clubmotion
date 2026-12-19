@@ -70,7 +70,7 @@ class MemberGenderController extends Controller
                 ->update(['gender' => $gender]);
         }
 
-        return redirect()->route('members.index')->with('success', "Gender set for {$updated} member(s)");
+        return redirect()->route('members.index')->with('success', trans_choice('Gender set for :count member|Gender set for :count members', $updated));
     }
 
     /**

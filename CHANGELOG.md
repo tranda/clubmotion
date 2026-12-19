@@ -2,6 +2,20 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.22] - 2026-12-19
+
+### Added
+- **More of the app in Serbian:** members (list, add, edit, fill gender), join requests, notes, writing news and polls, editing and importing trainings and exercises, sign-up history, attendance and achievements import, pulling from dbcrews, all settings and the time calculator, with their messages.
+- Still in English: payments, competition fees, ledger, custom payments, and the Excel/PDF exports.
+
+### Changed
+- Browsers are told not to translate the app automatically (Google Translate), since it has its own language choice.
+- The suggested emails for join requests are in the language of the admin who sends them; they can be edited before sending.
+- The time calculator, until now only in Serbian, is in English when the app is in English.
+
+### Fixed
+- "Water" and "Gym" under the trainings calendar stayed in English in the Serbian version.
+
 ## [1.2.21] - 2026-12-19
 
 ### Added

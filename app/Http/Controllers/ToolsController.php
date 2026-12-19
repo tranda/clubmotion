@@ -43,7 +43,7 @@ class ToolsController extends Controller
             ToolSetting::set("wind_coef_{$d}_side", (string) $c['side'], "Wind coef for {$d}m: side (adds)");
         }
 
-        return back()->with('success', 'Koeficijenti vetra sačuvani.');
+        return back()->with('success', __('Wind factors saved.'));
     }
 
     private function loadCoefs(): array

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { router, usePage, Link } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import { __, __x } from '../../i18n';
 
 export default function Import() {
     const { flash } = usePage().props;
@@ -53,7 +54,7 @@ export default function Import() {
         e.preventDefault();
 
         if (!file) {
-            alert('Please select a file to upload');
+            alert(__('Please select a file to upload'));
             return;
         }
 
@@ -73,7 +74,7 @@ export default function Import() {
     return (
         <Layout>
             <div className="py-4 max-w-4xl mx-auto">
-                <h1 className="text-2xl font-bold text-gray-800 mb-6">Import Achievements from CSV</h1>
+                <h1 className="text-2xl font-bold text-gray-800 mb-6">{__('Import Achievements from CSV')}</h1>
 
                 <div className="bg-white rounded-lg shadow p-6">
                     <form onSubmit={handleSubmit}>
@@ -81,7 +82,7 @@ export default function Import() {
                             {/* File Upload */}
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Upload CSV File
+                                    {__('Upload CSV File')}
                                 </label>
                                 <input
                                     type="file"
@@ -91,25 +92,25 @@ export default function Import() {
                                 />
                                 {file && (
                                     <div className="mt-2 text-sm text-green-600">
-                                        <p className="font-semibold">Selected: {file.name}</p>
+                                        <p className="font-semibold">{__('Selected: :name', { name: file.name })}</p>
                                     </div>
                                 )}
                             </div>
 
                             {/* CSV Format Instructions */}
                             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                                <h3 className="font-medium text-blue-900 mb-3">📋 CSV Format (Fixed Column Order)</h3>
+                                <h3 className="font-medium text-blue-900 mb-3">{__('📋 CSV Format (Fixed Column Order)')}</h3>
 
                                 <div className="space-y-3 text-sm text-blue-800">
                                     <div>
-                                        <p className="font-medium mb-1">Required Column Order:</p>
+                                        <p className="font-medium mb-1">{__('Required Column Order:')}</p>
                                         <code className="bg-white px-2 py-1 rounded text-xs block">
-                                            Column A: Membership Number | Column B: Competition Class | Column C: Achievement (Medal) | Column D: Competition Name
+                                            {__('Column A: Membership Number · Column B: Competition Class · Column C: Achievement (Medal) · Column D: Competition Name')}
                                         </code>
                                     </div>
 
                                     <div className="bg-white rounded p-3 mt-2">
-                                        <p className="font-medium mb-2">Example CSV:</p>
+                                        <p className="font-medium mb-2">{__('Example CSV:')}</p>
                                         <code className="text-xs block">
                                             <span className="text-gray-500">Any Header,Any Header,Any Header,Any Header</span><br/>
                                             4,SM Premier Mixed 500m,GOLD,National 2025<br/>
@@ -118,14 +119,14 @@ export default function Import() {
                                     </div>
 
                                     <div className="bg-yellow-50 border border-yellow-300 rounded p-2 mt-2">
-                                        <p className="font-medium">✨ Import Features:</p>
+                                        <p className="font-medium">{__('✨ Import Features:')}</p>
                                         <ul className="list-disc ml-5 mt-1">
-                                            <li>First row is automatically skipped (headers don't matter)</li>
-                                            <li>Columns must be in exact order: A, B, C, D</li>
-                                            <li>Matches members by membership number (Column A)</li>
-                                            <li>Automatically extracts year from Competition Name (e.g., "National 2025" → 2025)</li>
-                                            <li>Medal types: GOLD, SILVER, BRONZE (Column C)</li>
-                                            <li>Duplicate prevention (updates existing achievements)</li>
+                                            <li>{__('First row is automatically skipped (headers don\'t matter)')}</li>
+                                            <li>{__('Columns must be in exact order: A, B, C, D')}</li>
+                                            <li>{__('Matches members by membership number (Column A)')}</li>
+                                            <li>{__('Automatically extracts year from Competition Name (e.g., "National 2025" → 2025)')}</li>
+                                            <li>{__('Medal types: GOLD, SILVER, BRONZE (Column C)')}</li>
+                                            <li>{__('Duplicate prevention (updates existing achievements)')}</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -133,23 +134,23 @@ export default function Import() {
 
                             {/* Column Descriptions */}
                             <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                                <h3 className="font-medium text-gray-900 mb-3">📝 Column Mapping (Fixed)</h3>
+                                <h3 className="font-medium text-gray-900 mb-3">{__('📝 Column Mapping (Fixed)')}</h3>
                                 <ul className="space-y-2 text-sm text-gray-700">
-                                    <li><strong>Column A</strong> → Membership Number (must exist in system)</li>
-                                    <li><strong>Column B</strong> → Competition Class/Category</li>
-                                    <li><strong>Column C</strong> → Achievement (GOLD, SILVER, or BRONZE)</li>
-                                    <li><strong>Column D</strong> → Competition Name (include year in name)</li>
+                                    <li><strong>{__('Column A')}</strong> → {__('Membership Number (must exist in system)')}</li>
+                                    <li><strong>{__('Column B')}</strong> → {__('Competition Class/Category')}</li>
+                                    <li><strong>{__('Column C')}</strong> → {__('Achievement (GOLD, SILVER, or BRONZE)')}</li>
+                                    <li><strong>{__('Column D')}</strong> → {__('Competition Name (include year in name)')}</li>
                                 </ul>
                             </div>
 
                             {/* Warning */}
                             <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
-                                <h3 className="font-medium text-orange-900 mb-2">⚠️ Important Notes</h3>
+                                <h3 className="font-medium text-orange-900 mb-2">{__('⚠️ Important Notes')}</h3>
                                 <ul className="text-sm text-orange-800 space-y-1">
-                                    <li>• This will <strong>CREATE or UPDATE</strong> achievement records</li>
-                                    <li>• Ensure all membership numbers exist in the system</li>
-                                    <li>• First row must contain column headers</li>
-                                    <li>• Rows with missing data will be skipped</li>
+                                    <li>• {__x('This will :action achievement records', { action: <strong>{__('CREATE or UPDATE')}</strong> })}</li>
+                                    <li>{__('• Ensure all membership numbers exist in the system')}</li>
+                                    <li>{__('• First row must contain column headers')}</li>
+                                    <li>{__('• Rows with missing data will be skipped')}</li>
                                 </ul>
                             </div>
 
@@ -161,14 +162,14 @@ export default function Import() {
                                     className="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
                                     disabled={processing}
                                 >
-                                    Cancel
+                                    {__('Cancel')}
                                 </button>
                                 <button
                                     type="submit"
                                     className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed"
                                     disabled={processing || !file}
                                 >
-                                    {processing ? 'Importing...' : 'Import Achievements'}
+                                    {processing ? __('Importing...') : __('Import Achievements')}
                                 </button>
                             </div>
                         </div>

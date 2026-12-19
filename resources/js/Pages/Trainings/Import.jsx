@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { useMemo, useRef, useState } from 'react';
 import Layout from '../../Components/Layout';
 import { TypeBadge, formatDate, formatSize } from '../../Components/Trainings/shared';
+import { __, __x, __n } from '../../i18n';
 
 // Bulk import of trainings from a prepared trainings-import.json plus its images and PDFs.
 // Everything is read in the browser first; nothing is saved until "Import" is clicked.
@@ -27,9 +28,9 @@ async function send(url, body, json = false) {
         body: json ? JSON.stringify(body) : body,
     });
     if (!response.ok) {
-        let message = `Server error (${response.status}).`;
-        if (response.status === 413) message = 'The files are larger than the server accepts in one request.';
-        else if (response.status === 419) message = 'The session expired. Reload the page and start again.';
+        let message = __('Server error (:status).', { status: response.status });
+        if (response.status === 413) message = __('The files are larger than the server accepts in one request.');
+        else if (response.status === 419) message = __('The session expired. Reload the page and start again.');
         else {
             try {
                 const data = await response.json();
@@ -61,18 +62,18 @@ export default function TrainingsImport({ notReady, limits }) {
         const picked = Array.from(list || []);
         const jsonFile = picked.find((f) => f.name.toLowerCase().endsWith('.json'));
         if (!jsonFile) {
-            setError('Select the import file (trainings-import.json) together with its images and PDFs.');
+            setError(__('Select the import file (trainings-import.json) together with its images and PDFs.'));
             return;
         }
         let data;
         try {
             data = JSON.parse(await jsonFile.text());
         } catch {
-            setError(`${jsonFile.name} is not a valid import file.`);
+            setError(__(':name is not a valid import file.', { name: jsonFile.name }));
             return;
         }
         if (data?.format !== 'clubmotion-trainings' || !Array.isArray(data.trainings)) {
-            setError(`${jsonFile.name} is not a trainings import file.`);
+            setError(__(':name is not a trainings import file.', { name: jsonFile.name }));
             return;
         }
         const byName = {};
@@ -179,15 +180,14 @@ export default function TrainingsImport({ notReady, limits }) {
     return (
         <Layout>
             <div className="py-4 max-w-5xl mx-auto">
-                <h1 className="mb-1 text-2xl font-bold text-gray-800">Import trainings</h1>
+                <h1 className="mb-1 text-2xl font-bold text-gray-800">{__('Import trainings')}</h1>
                 <p className="mb-4 text-sm text-gray-600">
-                    Adds many trainings at once from a prepared import file. You see the list first; nothing is saved until you click Import.
-                    A training that already exists (same type, date and title, or an older title the file says it replaces) is updated instead of added twice, so running it again is safe.
+                    {__('Adds many trainings at once from a prepared import file. You see the list first; nothing is saved until you click Import. A training that already exists (same type, date and title, or an older title the file says it replaces) is updated instead of added twice, so running it again is safe.')}
                 </p>
 
                 {notReady ? (
                     <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-lg p-4 text-sm">
-                        Run the database updates first (Settings → App settings → Database updates).
+                        {__('Run the database updates first (Settings → App settings → Database updates).')}
                     </div>
                 ) : (
                     <>
@@ -204,9 +204,9 @@ export default function TrainingsImport({ notReady, limits }) {
                                 onChange={(e) => pick(e.target.files)}
                                 className="sr-only"
                             />
-                            <span className="font-medium text-blue-600">Select all files from the import folder</span>
+                            <span className="font-medium text-blue-600">{__('Select all files from the import folder')}</span>
                             <span className="mt-1 text-xs text-gray-500">
-                                trainings-import.json together with its images and PDFs (in the folder: Cmd+A or Ctrl+A, then Open). Or drop them here.
+                                {__('trainings-import.json together with its images and PDFs (in the folder: Cmd+A or Ctrl+A, then Open). Or drop them here.')}
                             </span>
                         </label>
 
@@ -217,24 +217,24 @@ export default function TrainingsImport({ notReady, limits }) {
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div className="text-sm text-gray-700">
                                         <div className="font-medium text-gray-900">
-                                            {manifest.trainings.length} trainings in {manifest.name}
+                                            {__n(':count training in :file|:count trainings in :file', manifest.trainings.length, { file: manifest.name })}
                                             {dates.length > 0 && <span className="font-normal text-gray-500"> · {formatDate(dates[0])} – {formatDate(dates[dates.length - 1])}</span>}
                                         </div>
                                         {existing === null ? (
-                                            <div className="text-gray-500">Checking which already exist…</div>
+                                            <div className="text-gray-500">{__('Checking which already exist…')}</div>
                                         ) : (
                                             <div>
-                                                New: <b>{counts.added}</b> · update: <b>{counts.updated}</b>
-                                                {exerciseList.length > 0 && <> · {exerciseList.length} exercises in the library, {counts.exerciseRows} in trainings</>}
-                                                {blocked.length > 0 && <span className="text-red-700"> · cannot import: {blocked.length}</span>}
-                                                <span className="text-gray-500"> · {Object.keys(files).length} files, {formatSize(totalBytes)}</span>
+                                                {__x('New: :added · update: :updated', { added: <b>{counts.added}</b>, updated: <b>{counts.updated}</b> })}
+                                                {exerciseList.length > 0 && <> · {__n(':count exercise in the library, :rows in trainings|:count exercises in the library, :rows in trainings', exerciseList.length, { rows: counts.exerciseRows })}</>}
+                                                {blocked.length > 0 && <span className="text-red-700"> · {__('cannot import: :count', { count: blocked.length })}</span>}
+                                                <span className="text-gray-500"> · {__n(':count file|:count files', Object.keys(files).length)}, {formatSize(totalBytes)}</span>
                                                 {missingExerciseImages.length > 0 && (
-                                                    <div className="text-red-700">Missing exercise images: {missingExerciseImages.join(', ')}</div>
+                                                    <div className="text-red-700">{__('Missing exercise images: :names', { names: missingExerciseImages.join(', ') })}</div>
                                                 )}
                                                 {counts.updated > 0 && (
                                                     <div className="text-xs text-gray-500">
-                                                        Update = same type, date and title (or its older title) already in the app: its title, description and exercises are replaced
-                                                        {rows.some((r) => r.exists && r.t.remove_files?.length) ? ', and the old plan page/PDF attachments are removed' : ''}.
+                                                        {__('Update = same type, date and title (or its older title) already in the app: its title, description and exercises are replaced.')}
+                                                        {rows.some((r) => r.exists && r.t.remove_files?.length) && ` ${__('The old plan page/PDF attachments are removed.')}`}
                                                     </div>
                                                 )}
                                             </div>
@@ -246,7 +246,7 @@ export default function TrainingsImport({ notReady, limits }) {
                                         disabled={running || existing === null || toImport.length === 0 || missingExerciseImages.length > 0 || (finished && failed.length === 0)}
                                         className="px-5 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
                                     >
-                                        {running ? `Importing… ${Object.keys(results).length}/${total}` : failed.length ? 'Retry failed' : `Import ${toImport.length} trainings`}
+                                        {running ? __('Importing… :done/:total', { done: Object.keys(results).length, total }) : failed.length ? __('Retry failed') : __n('Import :count training|Import :count trainings', toImport.length)}
                                     </button>
                                 </div>
 
@@ -260,8 +260,9 @@ export default function TrainingsImport({ notReady, limits }) {
                                         </div>
                                         {finished && (
                                             <p className={`mt-2 text-sm ${failed.length ? 'text-red-700' : 'text-green-700'}`}>
-                                                {doneCount} trainings imported{failed.length ? `, ${failed.length} failed: ${failed.slice(0, 3).map(([, v]) => v).join('; ')}` : ''}.{' '}
-                                                <Link href="/trainings" className="text-blue-600 hover:underline">Open the calendar →</Link>
+                                                {__n(':count training imported.|:count trainings imported.', doneCount)}{' '}
+                                                {failed.length > 0 && `${__('Failed (:count): :errors', { count: failed.length, errors: failed.slice(0, 3).map(([, v]) => v).join('; ') })} `}
+                                                <Link href="/trainings" className="text-blue-600 hover:underline">{__('Open the calendar →')}</Link>
                                             </p>
                                         )}
                                     </div>
@@ -274,10 +275,10 @@ export default function TrainingsImport({ notReady, limits }) {
                                 <table className="w-full text-sm">
                                     <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                                         <tr>
-                                            <th className="px-3 py-2">Date</th>
-                                            <th className="px-3 py-2">Training</th>
-                                            <th className="hidden sm:table-cell px-3 py-2">Attachments</th>
-                                            <th className="px-3 py-2 text-right">Status</th>
+                                            <th className="px-3 py-2">{__('Date')}</th>
+                                            <th className="px-3 py-2">{__('Training')}</th>
+                                            <th className="hidden sm:table-cell px-3 py-2">{__('Attachments')}</th>
+                                            <th className="px-3 py-2 text-right">{__('Status')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">
@@ -294,10 +295,10 @@ export default function TrainingsImport({ notReady, limits }) {
                                                     )}
                                                 </td>
                                                 <td className="hidden sm:table-cell px-3 py-2 align-top text-xs text-gray-500">
-                                                    {r.t.exercises?.length > 0 && <div>🏋️ {r.t.exercises.length} exercises</div>}
+                                                    {r.t.exercises?.length > 0 && <div>🏋️ {__n(':count exercise|:count exercises', r.t.exercises.length)}</div>}
                                                     {r.names.map((n) => (
                                                         <div key={n} className={`truncate max-w-[16rem] ${!files[n] || r.tooBig.includes(n) ? 'text-red-600' : ''}`}>
-                                                            {n}{!files[n] ? ' — not selected' : r.tooBig.includes(n) ? ' — too large' : ''}
+                                                            {n}{!files[n] ? ` — ${__('not selected')}` : r.tooBig.includes(n) ? ` — ${__('too large')}` : ''}
                                                         </div>
                                                     ))}
                                                 </td>
@@ -318,10 +319,10 @@ export default function TrainingsImport({ notReady, limits }) {
 }
 
 function Status({ row, result }) {
-    if (row.missing.length) return <span className="text-xs text-red-600">Missing {row.missing.length} file(s)</span>;
-    if (row.tooBig.length) return <span className="text-xs text-red-600">File too large</span>;
-    if (result === 'done') return <span className="text-xs font-medium text-green-700">✓ Added</span>;
-    if (result === 'updated') return <span className="text-xs font-medium text-green-700">✓ Updated</span>;
+    if (row.missing.length) return <span className="text-xs text-red-600">{__n('Missing :count file|Missing :count files', row.missing.length)}</span>;
+    if (row.tooBig.length) return <span className="text-xs text-red-600">{__('File too large')}</span>;
+    if (result === 'done') return <span className="text-xs font-medium text-green-700">{__('✓ Added')}</span>;
+    if (result === 'updated') return <span className="text-xs font-medium text-green-700">{__('✓ Updated')}</span>;
     if (result) return <span className="text-xs text-red-600" title={result}>✕ {result.length > 40 ? `${result.slice(0, 40)}…` : result}</span>;
-    return row.exists ? <span className="text-xs text-amber-700">Update</span> : <span className="text-xs text-blue-700">New</span>;
+    return row.exists ? <span className="text-xs text-amber-700">{__('Update')}</span> : <span className="text-xs text-blue-700">{__('New')}</span>;
 }

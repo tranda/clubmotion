@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import { __, __x } from '../../i18n';
 
 export default function PullDbcrews() {
     const { csrf_token } = usePage().props;
@@ -23,7 +24,7 @@ export default function PullDbcrews() {
             credentials: 'same-origin',
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+        if (!res.ok) throw new Error(data.error || __('Request failed (:status)', { status: res.status }));
         return data;
     };
 
@@ -74,7 +75,7 @@ export default function PullDbcrews() {
                 body: JSON.stringify({ team, competition: competition || null, dry_run: dryRun }),
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+            if (!res.ok) throw new Error(data.error || __('Request failed (:status)', { status: res.status }));
 
             if (dryRun) {
                 setPreview(data);
@@ -95,19 +96,19 @@ export default function PullDbcrews() {
     return (
         <Layout>
             <div className="py-4 max-w-2xl mx-auto">
-                <h1 className="text-2xl font-bold text-gray-800 mb-6">Pull Achievements from dbcrews</h1>
+                <h1 className="text-2xl font-bold text-gray-800 mb-6">{__('Pull Achievements from dbcrews')}</h1>
 
                 <div className="bg-white rounded-lg shadow p-6 space-y-6">
                     {/* Team selector */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Team</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">{__('Team')}</label>
                         <select
                             value={team}
                             onChange={(e) => setTeam(e.target.value)}
                             disabled={loadingTeams}
                             className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-blue-500"
                         >
-                            <option value="">{loadingTeams ? 'Loading teams…' : 'Select a team…'}</option>
+                            <option value="">{loadingTeams ? __('Loading teams…') : __('Select a team…')}</option>
                             {teams.map((t) => (
                                 <option key={t.id} value={t.id}>
                                     {t.name}{t.type ? ` (${t.type})` : ''}
@@ -118,21 +119,21 @@ export default function PullDbcrews() {
 
                     {/* Competition selector */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Competition</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">{__('Competition')}</label>
                         <select
                             value={competition}
                             onChange={(e) => { setCompetition(e.target.value); resetOutput(); }}
                             disabled={!team || loadingComps}
                             className="w-full rounded-md border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-blue-500 disabled:bg-gray-100"
                         >
-                            <option value="">{loadingComps ? 'Loading competitions…' : 'All competitions'}</option>
+                            <option value="">{loadingComps ? __('Loading competitions…') : __('All competitions')}</option>
                             {competitions.map((c) => (
                                 <option key={c.id} value={c.id}>
                                     {c.name}{c.year ? ` — ${c.year}` : ''}{c.location ? `, ${c.location}` : ''}
                                 </option>
                             ))}
                         </select>
-                        <p className="mt-1 text-xs text-gray-500">Leave as “All competitions” to pull every event for this team.</p>
+                        <p className="mt-1 text-xs text-gray-500">{__('Leave as “All competitions” to pull every event for this team.')}</p>
                     </div>
 
                     {/* Action buttons */}
@@ -143,7 +144,7 @@ export default function PullDbcrews() {
                             className="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
                             disabled={!!busy}
                         >
-                            Cancel
+                            {__('Cancel')}
                         </button>
                         <button
                             type="button"
@@ -151,16 +152,16 @@ export default function PullDbcrews() {
                             className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed"
                             disabled={!team || !!busy}
                         >
-                            {busy === 'preview' ? 'Checking…' : 'Preview (dry run)'}
+                            {busy === 'preview' ? __('Checking…') : __('Preview (dry run)')}
                         </button>
                         <button
                             type="button"
                             onClick={() => runPull(false)}
                             className="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-green-300 disabled:cursor-not-allowed"
                             disabled={!canApply}
-                            title={!preview ? 'Run a preview first' : (preview.inserted === 0 ? 'Nothing new to insert' : '')}
+                            title={!preview ? __('Run a preview first') : (preview.inserted === 0 ? __('Nothing new to insert') : '')}
                         >
-                            {busy === 'apply' ? 'Applying…' : `Apply${preview ? ` (${preview.inserted})` : ''}`}
+                            {busy === 'apply' ? __('Applying…') : __('Apply') + (preview ? ` (${preview.inserted})` : '')}
                         </button>
                     </div>
 
@@ -175,14 +176,14 @@ export default function PullDbcrews() {
                     {preview && (
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
                             <p className="text-blue-900 font-semibold">
-                                Dry run — <strong>{preview.inserted}</strong> would be inserted (of {preview.total} record{preview.total === 1 ? '' : 's'}). Nothing was written.
+                                {__x('Dry run — would insert :inserted of :total records. Nothing was written.', { inserted: <strong>{preview.inserted}</strong>, total: preview.total })}
                             </p>
                             <p className="text-sm text-blue-800">
-                                Skipped: {preview.existing} already recorded · {preview.unmatched?.length || 0} unmatched member · {preview.invalid} invalid
+                                {__('Skipped: :existing already recorded · :unmatched unmatched member · :invalid invalid', { existing: preview.existing, unmatched: preview.unmatched?.length || 0, invalid: preview.invalid })}
                             </p>
                             {preview.inserted > 0 ? (
                                 <div className="text-sm text-blue-900">
-                                    <p className="font-medium mt-1">Would insert:</p>
+                                    <p className="font-medium mt-1">{__('Would insert:')}</p>
                                     <ul className="list-disc ml-5 mt-1 max-h-64 overflow-auto">
                                         {preview.preview.map((r, i) => (
                                             <li key={i}>
@@ -190,14 +191,14 @@ export default function PullDbcrews() {
                                             </li>
                                         ))}
                                     </ul>
-                                    <p className="mt-2 text-blue-800">Press <strong>Apply</strong> to insert these.</p>
+                                    <p className="mt-2 text-blue-800">{__x('Press :button to insert these.', { button: <strong>{__('Apply')}</strong> })}</p>
                                 </div>
                             ) : (
-                                <p className="text-sm text-blue-800">Nothing new to insert — everything is already recorded.</p>
+                                <p className="text-sm text-blue-800">{__('Nothing new to insert — everything is already recorded.')}</p>
                             )}
                             {preview.unmatched?.length > 0 && (
                                 <div className="text-sm text-blue-900">
-                                    <p className="font-medium mt-2">{preview.unmatched.length} unmatched (no member with that membership number):</p>
+                                    <p className="font-medium mt-2">{__(':count unmatched (no member with that membership number):', { count: preview.unmatched.length })}</p>
                                     <ul className="list-disc ml-5 mt-1 max-h-40 overflow-auto">
                                         {preview.unmatched.map((u, i) => (
                                             <li key={i}>#{u.membership_number}{u.name ? ` — ${u.name}` : ''}</li>
@@ -212,14 +213,14 @@ export default function PullDbcrews() {
                     {applied && (
                         <div className="bg-green-50 border border-green-200 rounded-lg p-4 space-y-2">
                             <p className="text-green-900 font-semibold">
-                                Applied — <strong>{applied.inserted}</strong> inserted (of {applied.total} record{applied.total === 1 ? '' : 's'}).
+                                {__x('Applied — inserted :inserted of :total records.', { inserted: <strong>{applied.inserted}</strong>, total: applied.total })}
                             </p>
                             <p className="text-sm text-green-800">
-                                Skipped: {applied.existing} already recorded · {applied.unmatched?.length || 0} unmatched member · {applied.invalid} invalid
+                                {__('Skipped: :existing already recorded · :unmatched unmatched member · :invalid invalid', { existing: applied.existing, unmatched: applied.unmatched?.length || 0, invalid: applied.invalid })}
                             </p>
                             {applied.unmatched?.length > 0 && (
                                 <div className="text-sm text-green-900">
-                                    <p className="font-medium mt-1">{applied.unmatched.length} unmatched (no member with that membership number):</p>
+                                    <p className="font-medium mt-1">{__(':count unmatched (no member with that membership number):', { count: applied.unmatched.length })}</p>
                                     <ul className="list-disc ml-5 mt-1 max-h-40 overflow-auto">
                                         {applied.unmatched.map((u, i) => (
                                             <li key={i}>#{u.membership_number}{u.name ? ` — ${u.name}` : ''}</li>

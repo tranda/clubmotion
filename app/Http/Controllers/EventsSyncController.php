@@ -48,7 +48,7 @@ class EventsSyncController extends Controller
             ToolSetting::set('events_api_key', '');
         }
 
-        return back()->with('success', 'Events platform settings saved.');
+        return back()->with('success', __('Events platform settings saved.'));
     }
 
     /** Fetch athletes, pair them with members and show the review page. */
@@ -57,17 +57,17 @@ class EventsSyncController extends Controller
         $conn = self::connection();
 
         if (!$conn['key']) {
-            return $this->render(['error' => 'No API key yet. Add the events platform API key in Settings → Events platform.']);
+            return $this->render(['error' => __('No API key yet. Add the events platform API key in Settings → Events platform.')]);
         }
 
         try {
             $response = $this->client($conn)->get($conn['url'] . '/athletes/for-club', self::clubParam($conn));
         } catch (\Throwable $e) {
-            return $this->render(['error' => 'Could not reach the events platform: ' . $e->getMessage()]);
+            return $this->render(['error' => __('Could not reach the events platform: :error', ['error' => $e->getMessage()])]);
         }
 
         if (!$response->successful()) {
-            return $this->render(['error' => 'Events platform refused the request: ' . self::message($response)]);
+            return $this->render(['error' => __('Events platform refused the request: :error', ['error' => self::message($response)])]);
         }
 
         $athletes = $response->json('data') ?? [];
@@ -120,7 +120,7 @@ class EventsSyncController extends Controller
             }
         }
 
-        return redirect('/settings/events/sync')->with('success', "Updated {$count} member(s) in ClubMotion.");
+        return redirect('/settings/events/sync')->with('success', trans_choice('Updated :count member in ClubMotion.|Updated :count members in ClubMotion.', $count));
     }
 
     /** ClubMotion → Events: send the ticked values to the events platform. */
@@ -145,19 +145,19 @@ class EventsSyncController extends Controller
         try {
             $response = $this->client($conn)->post($conn['url'] . '/athletes/for-club/update', self::clubParam($conn) + ['updates' => $updates]);
         } catch (\Throwable $e) {
-            return back()->with('error', 'Could not reach the events platform: ' . $e->getMessage());
+            return back()->with('error', __('Could not reach the events platform: :error', ['error' => $e->getMessage()]));
         }
 
         if (!$response->successful()) {
-            return back()->with('error', 'Events platform refused the update: ' . self::message($response)
-                . ($response->status() === 403 ? ' (the API key needs the athletes.write permission)' : ''));
+            return back()->with('error', __('Events platform refused the update: :error', ['error' => self::message($response)])
+                . ($response->status() === 403 ? ' ' . __('(the API key needs the athletes.write permission)') : ''));
         }
 
         $updated = (int) $response->json('updated');
         $skipped = count($response->json('skipped') ?? []);
 
-        return redirect('/settings/events/sync')->with('success', "Updated {$updated} athlete(s) on the events platform."
-            . ($skipped ? " {$skipped} skipped (not in our club there)." : ''));
+        return redirect('/settings/events/sync')->with('success', trans_choice('Updated :count athlete on the events platform.|Updated :count athletes on the events platform.', $updated)
+            . ($skipped ? ' ' . __('Skipped: :count (not in our club there).', ['count' => $skipped]) : ''));
     }
 
     /**

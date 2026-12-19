@@ -27,12 +27,12 @@ class DatabaseUpdatesController extends Controller
         } catch (\Throwable $e) {
             report($e);
             return redirect()->route('settings.app')
-                ->with('error', 'Database update failed: ' . $e->getMessage())
+                ->with('error', __('Database update failed: :error', ['error' => $e->getMessage()]))
                 ->with('migrateOutput', trim(Artisan::output()) ?: null);
         }
 
         return redirect()->route('settings.app')
-            ->with($code === 0 ? 'success' : 'error', $code === 0 ? 'Database updated.' : 'Database update finished with errors.')
+            ->with($code === 0 ? 'success' : 'error', $code === 0 ? __('Database updated.') : __('Database update finished with errors.'))
             ->with('migrateOutput', $output ?: null);
     }
 

@@ -2,6 +2,7 @@ import { router, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import Layout from '../../Components/Layout';
 import ConfirmModal from '../../Components/ConfirmModal';
+import { __, __n } from '../../i18n';
 
 export default function ExerciseEdit({ exercise }) {
     const isNew = !exercise;
@@ -36,11 +37,11 @@ export default function ExerciseEdit({ exercise }) {
     return (
         <Layout>
             <div className="py-4 max-w-2xl mx-auto">
-                <h1 className="mb-4 text-2xl font-bold text-gray-800">{isNew ? 'New exercise' : 'Edit exercise'}</h1>
+                <h1 className="mb-4 text-2xl font-bold text-gray-800">{isNew ? __('New exercise') : __('Edit exercise')}</h1>
 
                 <form onSubmit={submit} className="bg-white rounded-lg shadow p-5 space-y-4">
                     <label className="block">
-                        <span className="block text-sm font-medium text-gray-700 mb-1">Name</span>
+                        <span className="block text-sm font-medium text-gray-700 mb-1">{__('Name [thing]')}</span>
                         <input
                             type="text"
                             value={data.name}
@@ -51,21 +52,21 @@ export default function ExerciseEdit({ exercise }) {
                         />
                         {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
                         {!isNew && exercise.used > 0 && (
-                            <p className="mt-1 text-xs text-gray-500">Used in {exercise.used} training{exercise.used === 1 ? '' : 's'}; a new name shows there too.</p>
+                            <p className="mt-1 text-xs text-gray-500">{__n('Used in :count training; a new name shows there too.|Used in :count trainings; a new name shows there too.', exercise.used)}</p>
                         )}
                     </label>
 
                     <div>
-                        <span className="block text-sm font-medium text-gray-700 mb-1">Illustration</span>
+                        <span className="block text-sm font-medium text-gray-700 mb-1">{__('Illustration')}</span>
                         <div className="flex flex-wrap items-center gap-3">
                             <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
                                 {preview && !data.remove_image
                                     ? <img src={preview} alt="" className="h-full w-full object-contain" />
-                                    : <span className="text-xs text-gray-400">No image</span>}
+                                    : <span className="text-xs text-gray-400">{__('No image')}</span>}
                             </div>
                             <div className="space-y-2">
                                 <label className="inline-block cursor-pointer rounded-lg bg-gray-100 px-3 py-1.5 text-sm text-gray-800 hover:bg-gray-200">
-                                    {preview ? 'Replace image' : 'Add image'}
+                                    {preview ? __('Replace image') : __('Add image')}
                                     <input
                                         type="file"
                                         accept="image/jpeg,image/png,image/gif,image/webp"
@@ -79,7 +80,7 @@ export default function ExerciseEdit({ exercise }) {
                                         onClick={() => { setData((d) => ({ ...d, image: null, remove_image: true })); }}
                                         className="block text-sm text-red-600 hover:underline"
                                     >
-                                        Remove image
+                                        {__('Remove image')}
                                     </button>
                                 )}
                             </div>
@@ -88,7 +89,7 @@ export default function ExerciseEdit({ exercise }) {
                     </div>
 
                     <label className="block">
-                        <span className="block text-sm font-medium text-gray-700 mb-1">Muscles</span>
+                        <span className="block text-sm font-medium text-gray-700 mb-1">{__('Muscles')}</span>
                         <textarea
                             value={data.muscles}
                             onChange={(e) => setData('muscles', e.target.value)}
@@ -98,7 +99,7 @@ export default function ExerciseEdit({ exercise }) {
                     </label>
 
                     <label className="block">
-                        <span className="block text-sm font-medium text-gray-700 mb-1">How to do it</span>
+                        <span className="block text-sm font-medium text-gray-700 mb-1">{__('How to do it')}</span>
                         <textarea
                             value={data.how_to}
                             onChange={(e) => setData('how_to', e.target.value)}
@@ -113,7 +114,7 @@ export default function ExerciseEdit({ exercise }) {
                             disabled={processing}
                             className="px-5 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
                         >
-                            {processing ? 'Saving…' : 'Save'}
+                            {processing ? __('Saving…') : __('Save')}
                         </button>
                         {!isNew && exercise.used === 0 && (
                             <button
@@ -121,7 +122,7 @@ export default function ExerciseEdit({ exercise }) {
                                 onClick={() => setConfirmDelete(true)}
                                 className="px-4 py-2 text-sm text-red-700 bg-red-50 rounded-lg hover:bg-red-100"
                             >
-                                Delete exercise
+                                {__('Delete exercise')}
                             </button>
                         )}
                     </div>
@@ -130,9 +131,9 @@ export default function ExerciseEdit({ exercise }) {
                 {!isNew && (
                     <ConfirmModal
                         open={confirmDelete}
-                        title="Delete exercise?"
-                        message={<>“{exercise.name}” will be removed from the library.</>}
-                        confirmLabel="Delete"
+                        title={__('Delete exercise?')}
+                        message={__('“:name” will be removed from the library.', { name: exercise.name })}
+                        confirmLabel={__('Delete')}
                         danger
                         onConfirm={() => { setConfirmDelete(false); router.delete(`/trainings/exercises/${exercise.id}`); }}
                         onCancel={() => setConfirmDelete(false)}

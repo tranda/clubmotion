@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import { __, __n } from '../../i18n';
 
 // Review guessed genders (from first names) for members without one, then save.
 export default function GenderGuess({ rows }) {
@@ -15,20 +16,20 @@ export default function GenderGuess({ rows }) {
         router.post('/members/gender-guess', { genders }, { onFinish: () => setProcessing(false) });
     };
 
-    const options = [['M', 'Male'], ['F', 'Female'], ['', 'Skip']];
+    const options = [['M', __('Male')], ['F', __('Female')], ['', __('Skip')]];
 
     return (
         <Layout>
             <div className="py-4 max-w-3xl mx-auto">
-                <h1 className="text-2xl font-bold text-gray-800">Fill gender from names</h1>
+                <h1 className="text-2xl font-bold text-gray-800">{__('Fill gender from names')}</h1>
                 <p className="text-sm text-gray-600 mb-4">
-                    Guessed from the first name for the {rows.length} member(s) without a gender. Correct any mistakes, then save.
-                    Members that already have a gender are not changed.
-                    {unsure > 0 && <span className="text-amber-700"> {unsure} name(s) are unsure (highlighted).</span>}
+                    {__n('Guessed from the first name for :count member without a gender.|Guessed from the first name for :count members without a gender.', rows.length)}{' '}
+                    {__('Correct any mistakes, then save. Members that already have a gender are not changed.')}
+                    {unsure > 0 && <span className="text-amber-700"> {__n(':count name is unsure (highlighted).|:count names are unsure (highlighted).', unsure)}</span>}
                 </p>
 
                 {rows.length === 0 ? (
-                    <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">Every member already has a gender.</div>
+                    <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">{__('Every member already has a gender.')}</div>
                 ) : (
                     <>
                         <div className="bg-white rounded-lg shadow divide-y divide-gray-200">
@@ -37,7 +38,7 @@ export default function GenderGuess({ rows }) {
                                     <div className={r.is_active ? 'text-gray-900' : 'text-gray-400'}>
                                         {r.name}
                                         <span className="ml-2 text-xs text-gray-400">#{r.membership_number}</span>
-                                        {!r.sure && <span className="ml-2 text-xs text-amber-700">unsure</span>}
+                                        {!r.sure && <span className="ml-2 text-xs text-amber-700">{__('unsure')}</span>}
                                     </div>
                                     <div className="flex gap-1">
                                         {options.map(([value, label]) => (
@@ -63,7 +64,7 @@ export default function GenderGuess({ rows }) {
                                 disabled={processing || count === 0}
                                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400"
                             >
-                                Save gender for {count} member(s)
+                                {__n('Save gender for :count member|Save gender for :count members', count)}
                             </button>
                         </div>
                     </>

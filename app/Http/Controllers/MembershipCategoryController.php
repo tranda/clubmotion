@@ -40,14 +40,14 @@ class MembershipCategoryController extends Controller
     {
         MembershipCategory::create($this->validated($request));
 
-        return back()->with('success', 'Category added');
+        return back()->with('success', __('Category added'));
     }
 
     public function update(Request $request, MembershipCategory $category)
     {
         $category->update($this->validated($request));
 
-        return back()->with('success', 'Category updated');
+        return back()->with('success', __('Category updated'));
     }
 
     public function destroy(MembershipCategory $category)
@@ -55,12 +55,12 @@ class MembershipCategoryController extends Controller
         // members.category_id cascades on delete, so never delete a category in use.
         $inUse = Member::where('category_id', $category->id)->count();
         if ($inUse > 0) {
-            return back()->with('error', "Cannot delete: {$inUse} member(s) are in this category. Move them first.");
+            return back()->with('error', trans_choice('Cannot delete: :count member is in this category. Move them first.|Cannot delete: :count members are in this category. Move them first.', $inUse));
         }
 
         $category->delete();
 
-        return back()->with('success', 'Category deleted');
+        return back()->with('success', __('Category deleted'));
     }
 
     private function validated(Request $request)
@@ -73,7 +73,7 @@ class MembershipCategoryController extends Controller
             'max_age' => 'nullable|integer|min:0|max:150',
         ]);
         if (isset($data['min_age'], $data['max_age']) && $data['max_age'] < $data['min_age']) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['max_age' => 'Max age must be at least min age.']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['max_age' => __('Max age must be at least min age.')]);
         }
         $data['is_age_based'] = $request->boolean('is_age_based');
 

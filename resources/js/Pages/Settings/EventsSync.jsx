@@ -2,25 +2,26 @@ import { useEffect, useMemo, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import ConfirmModal from '../../Components/ConfirmModal';
+import { __, __x, __n } from '../../i18n';
 
 const FIELDS = [
     { key: 'edbf_id', label: 'EDBF ID' },
-    { key: 'birth_date', label: 'Birth date' },
-    { key: 'gender', label: 'Gender' },
+    { key: 'birth_date', label: __('Birth date') },
+    { key: 'gender', label: __('Gender') },
 ];
 
 const MATCH_LABEL = {
-    exact: { text: 'Name + birth date', cls: 'bg-green-100 text-green-800' },
-    name: { text: 'Name only', cls: 'bg-green-50 text-green-700' },
-    dob_differs: { text: 'Birth date differs', cls: 'bg-amber-100 text-amber-800' },
-    partial: { text: 'Partial name', cls: 'bg-amber-100 text-amber-800' },
+    exact: { text: __('Name + birth date'), cls: 'bg-green-100 text-green-800' },
+    name: { text: __('Name only'), cls: 'bg-green-50 text-green-700' },
+    dob_differs: { text: __('Birth date differs'), cls: 'bg-amber-100 text-amber-800' },
+    partial: { text: __('Partial name'), cls: 'bg-amber-100 text-amber-800' },
 };
 
 const fmtDate = (ymd) => (ymd ? ymd.split('-').reverse().join('.') : null);
 const show = (field, value) => {
     if (!value) return '—';
     if (field === 'birth_date') return fmtDate(value);
-    if (field === 'gender') return value === 'M' ? 'Male' : 'Female';
+    if (field === 'gender') return value === 'M' ? __('Male') : __('Female');
     return value;
 };
 
@@ -73,14 +74,14 @@ export default function EventsSync({ error, club, athleteCount, memberCount, pai
         }
     };
 
-    const target = direction === 'pull' ? 'ClubMotion' : 'the events platform';
+    const fieldNames = fields.map((f) => FIELDS.find((x) => x.key === f).label).join(', ');
 
     return (
         <Layout>
-            <Head title="Sync with events platform" />
+            <Head title={__('Sync with events platform')} />
             <div className="max-w-4xl mx-auto py-6 space-y-5">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Sync with events platform</h1>
+                    <h1 className="text-2xl font-bold text-gray-900">{__('Sync with events platform')}</h1>
                 </div>
 
                 {error ? (
@@ -88,12 +89,12 @@ export default function EventsSync({ error, club, athleteCount, memberCount, pai
                 ) : (
                     <>
                         <p className="text-sm text-gray-600">
-                            <strong>{club}</strong> on the events platform has {athleteCount} athlete(s); {pairs.length} of our {memberCount} member(s) matched by name and birth date.
+                            {__x('Athletes of :club on the events platform: :athletes. Matched by name and birth date: :matched of our :members members.', { club: <strong>{club}</strong>, athletes: athleteCount, matched: pairs.length, members: memberCount })}
                         </p>
 
                         <div className="bg-white rounded-lg shadow p-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                                <span className="block text-sm font-medium text-gray-700 mb-2">Fields</span>
+                                <span className="block text-sm font-medium text-gray-700 mb-2">{__('Fields')}</span>
                                 <div className="flex flex-wrap gap-2">
                                     {FIELDS.map((f) => (
                                         <label key={f.key} className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-sm cursor-pointer ${fields.includes(f.key) ? 'bg-teal-50 border-teal-400 text-teal-900' : 'bg-white border-gray-300 text-gray-700'}`}>
@@ -104,9 +105,9 @@ export default function EventsSync({ error, club, athleteCount, memberCount, pai
                                 </div>
                             </div>
                             <div>
-                                <span className="block text-sm font-medium text-gray-700 mb-2">Direction</span>
+                                <span className="block text-sm font-medium text-gray-700 mb-2">{__('Direction')}</span>
                                 <div className="inline-flex rounded-md border border-gray-300 overflow-hidden text-sm">
-                                    {[['pull', 'Events → ClubMotion'], ['push', 'ClubMotion → Events']].map(([v, label]) => (
+                                    {[['pull', __('Events → ClubMotion')], ['push', __('ClubMotion → Events')]].map(([v, label]) => (
                                         <button
                                             key={v}
                                             type="button"
@@ -119,23 +120,23 @@ export default function EventsSync({ error, club, athleteCount, memberCount, pai
                                 </div>
                                 <p className="mt-2 text-xs text-gray-500">
                                     {direction === 'pull'
-                                        ? 'Take the values from the events platform and save them on our members.'
-                                        : 'Send our members\' values to their athletes on the events platform.'}
+                                        ? __('Take the values from the events platform and save them on our members.')
+                                        : __('Send our members\' values to their athletes on the events platform.')}
                                 </p>
                             </div>
                         </div>
 
                         {fields.length === 0 ? (
-                            <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">Pick at least one field.</div>
+                            <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">{__('Pick at least one field.')}</div>
                         ) : rows.length === 0 ? (
-                            <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">Nothing to change for these fields: matched members are already the same.</div>
+                            <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">{__('Nothing to change for these fields: matched members are already the same.')}</div>
                         ) : (
                             <div className="bg-white rounded-lg shadow overflow-hidden">
                                 <div className="px-4 py-2 border-b border-gray-200 flex items-center justify-between text-sm text-gray-600">
-                                    <span>{rows.length} member(s) with differences. Ticked rows only fill empty values. Overwrites and amber rows need your tick.</span>
+                                    <span>{__n(':count member with differences.|:count members with differences.', rows.length)} {__('Ticked rows only fill empty values. Overwrites and amber rows need your tick.')}</span>
                                     <span className="shrink-0 ml-3 space-x-3">
-                                        <button type="button" onClick={() => setAll(true)} className="text-blue-600 hover:text-blue-800">All</button>
-                                        <button type="button" onClick={() => setAll(false)} className="text-blue-600 hover:text-blue-800">None</button>
+                                        <button type="button" onClick={() => setAll(true)} className="text-blue-600 hover:text-blue-800">{__('All')}</button>
+                                        <button type="button" onClick={() => setAll(false)} className="text-blue-600 hover:text-blue-800">{__('None')}</button>
                                     </span>
                                 </div>
                                 <div className="divide-y divide-gray-200">
@@ -155,7 +156,7 @@ export default function EventsSync({ error, club, athleteCount, memberCount, pai
                                                         <span className={`text-xs px-2 py-0.5 rounded-full ${m.cls}`}>{m.text}</span>
                                                     </div>
                                                     <div className="text-xs text-gray-500 mt-0.5">
-                                                        Club: born {show('birth_date', r.club.birth_date)} · Events: {r.athlete_name}, born {show('birth_date', r.events.birth_date)}
+                                                        {__('Club: born :club_date · Events: :name, born :events_date', { club_date: show('birth_date', r.club.birth_date), name: r.athlete_name, events_date: show('birth_date', r.events.birth_date) })}
                                                     </div>
                                                 </div>
                                                 <div className="text-right text-sm shrink-0 space-y-0.5">
@@ -172,14 +173,14 @@ export default function EventsSync({ error, club, athleteCount, memberCount, pai
                                     })}
                                 </div>
                                 <div className="px-4 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-3">
-                                    <span className="text-sm text-gray-600">{selected.length} selected</span>
+                                    <span className="text-sm text-gray-600">{__n(':count selected|:count selected', selected.length)}</span>
                                     <button
                                         type="button"
                                         onClick={() => setConfirm(true)}
                                         disabled={processing || selected.length === 0}
                                         className={`px-5 py-2 text-white rounded-lg disabled:opacity-50 ${direction === 'pull' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-teal-600 hover:bg-teal-700'}`}
                                     >
-                                        {processing ? 'Saving…' : direction === 'pull' ? `Save ${selected.length} to ClubMotion` : `Send ${selected.length} to events`}
+                                        {processing ? __('Saving…') : direction === 'pull' ? __('Save to ClubMotion (:count)', { count: selected.length }) : __('Send to events (:count)', { count: selected.length })}
                                     </button>
                                 </div>
                             </div>
@@ -187,12 +188,12 @@ export default function EventsSync({ error, club, athleteCount, memberCount, pai
 
                         {ambiguous.length > 0 && (
                             <details className="bg-white rounded-lg shadow p-4">
-                                <summary className="cursor-pointer font-medium text-gray-800">Several possible athletes ({ambiguous.length}). Sync these by hand</summary>
+                                <summary className="cursor-pointer font-medium text-gray-800">{__('Several possible athletes (:count). Sync these by hand', { count: ambiguous.length })}</summary>
                                 <ul className="mt-3 space-y-2 text-sm">
                                     {ambiguous.map((r) => (
                                         <li key={r.member_id}>
-                                            <span className="font-medium">{r.member_name}</span> (born {show('birth_date', r.club.birth_date)}):{' '}
-                                            {r.candidates.map((c) => `${c.name}, born ${show('birth_date', c.birth_date)}, EDBF ${show('edbf_id', c.edbf_id)}`).join('; ')}
+                                            <span className="font-medium">{r.member_name}</span> ({__('born :date', { date: show('birth_date', r.club.birth_date) })}):{' '}
+                                            {r.candidates.map((c) => `${c.name}, ${__('born :date', { date: show('birth_date', c.birth_date) })}, EDBF ${show('edbf_id', c.edbf_id)}`).join('; ')}
                                         </li>
                                     ))}
                                 </ul>
@@ -201,10 +202,10 @@ export default function EventsSync({ error, club, athleteCount, memberCount, pai
 
                         {unmatched.length > 0 && (
                             <details className="bg-white rounded-lg shadow p-4">
-                                <summary className="cursor-pointer font-medium text-gray-800">Athletes not matched to any member ({unmatched.length})</summary>
+                                <summary className="cursor-pointer font-medium text-gray-800">{__('Athletes not matched to any member (:count)', { count: unmatched.length })}</summary>
                                 <ul className="mt-3 space-y-1 text-sm text-gray-700">
                                     {unmatched.map((a, i) => (
-                                        <li key={i}>{a.name} · born {show('birth_date', a.birth_date)} · EDBF <span className="font-mono">{show('edbf_id', a.edbf_id)}</span></li>
+                                        <li key={i}>{a.name} · {__('born :date', { date: show('birth_date', a.birth_date) })} · EDBF <span className="font-mono">{show('edbf_id', a.edbf_id)}</span></li>
                                     ))}
                                 </ul>
                             </details>
@@ -215,9 +216,11 @@ export default function EventsSync({ error, club, athleteCount, memberCount, pai
 
             <ConfirmModal
                 open={confirm}
-                title={direction === 'pull' ? 'Save to ClubMotion?' : 'Send to events platform?'}
-                message={<>Update {selected.length} {direction === 'pull' ? 'member(s)' : 'athlete(s)'} in {target}: {fields.map((f) => FIELDS.find((x) => x.key === f).label).join(', ')}.</>}
-                confirmLabel={direction === 'pull' ? 'Save' : 'Send'}
+                title={direction === 'pull' ? __('Save to ClubMotion?') : __('Send to events platform?')}
+                message={(direction === 'pull'
+                    ? __n('Update :count member in ClubMotion: :fields.|Update :count members in ClubMotion: :fields.', selected.length, { fields: fieldNames })
+                    : __n('Update :count athlete on the events platform: :fields.|Update :count athletes on the events platform: :fields.', selected.length, { fields: fieldNames }))}
+                confirmLabel={direction === 'pull' ? __('Save') : __('Send')}
                 onConfirm={submit}
                 onCancel={() => setConfirm(false)}
             />

@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Layout from '../../Components/Layout';
+import { __, __x, __n, dateLocale } from '../../i18n';
 
 const STATUS_STYLES = {
     pending:    'bg-yellow-100 text-yellow-800',
@@ -10,10 +11,10 @@ const STATUS_STYLES = {
 };
 
 const STATUS_LABELS = {
-    pending:    'Pending',
-    processing: 'Processing',
-    approved:   'Approved',
-    rejected:   'Rejected',
+    pending:    __('Pending'),
+    processing: __('Processing'),
+    approved:   __('Approved'),
+    rejected:   __('Rejected'),
 };
 
 function StatusBadge({ status }) {
@@ -28,7 +29,7 @@ function StatusBadge({ status }) {
 function formatDate(value) {
     if (!value) return '—';
     try {
-        return new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        return new Date(value).toLocaleDateString(dateLocale, { year: 'numeric', month: 'short', day: 'numeric' });
     } catch {
         return value;
     }
@@ -46,7 +47,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
     };
 
     const setStatus = (req, status) => {
-        if (status === 'rejected' && !confirm(`Reject the request from ${req.name}?`)) return;
+        if (status === 'rejected' && !confirm(__('Reject the request from :name?', { name: req.name }))) return;
         setBusyId(req.id);
         router.patch(`/join-requests/${req.id}/status`, { status }, {
             preserveScroll: true,
@@ -65,7 +66,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
     };
 
     const destroy = (req) => {
-        if (!confirm(`Delete the request from ${req.name}? This cannot be undone.`)) return;
+        if (!confirm(__('Delete the request from :name? This cannot be undone.', { name: req.name }))) return;
         setBusyId(req.id);
         router.delete(`/join-requests/${req.id}`, {
             preserveScroll: true,
@@ -77,8 +78,8 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
         setModalMode('email');
         setEmailFor(req);
         setEmailData({
-            subject: `Your request to join`,
-            body: `Hi ${req.name},\n\n`,
+            subject: __('Your request to join'),
+            body: `${__('Hi :name,', { name: req.name })}\n\n`,
         });
     };
 
@@ -86,12 +87,13 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
         setModalMode('reject');
         setEmailFor(req);
         setEmailData({
-            subject: `Regarding your request to join`,
-            body: `Hi ${req.name},\n\n`
-                + `Thank you for your interest in joining us. After reviewing your request, `
-                + `we're unable to offer you a place at this time.\n\n`
-                + `We wish you all the best.\n\n`
-                + `Kind regards,\nThe team`,
+            subject: __('Regarding your request to join'),
+            body: [
+                __('Hi :name,', { name: req.name }),
+                __('Thank you for your interest in joining us. After reviewing your request, we\'re unable to offer you a place at this time.'),
+                __('We wish you all the best.'),
+                `${__('Kind regards,')}\n${__('The team')}`,
+            ].join('\n\n'),
         });
     };
 
@@ -100,12 +102,13 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
         setEmailFor(req);
         const loginUrl = `${window.location.origin}/login`;
         setEmailData({
-            subject: `Welcome — your membership is approved`,
-            body: `Hi ${req.name},\n\n`
-                + `Great news — your membership has been approved!\n\n`
-                + `To access your account, go to ${loginUrl} and sign in with this email address `
-                + `(${req.email}). The first time you sign in, choose a password and your account will be activated.\n\n`
-                + `See you soon,\nThe team`,
+            subject: __('Welcome — your membership is approved'),
+            body: [
+                __('Hi :name,', { name: req.name }),
+                __('Great news — your membership has been approved!'),
+                __('To access your account, go to :url and sign in with this email address (:email). The first time you sign in, choose a password and your account will be activated.', { url: loginUrl, email: req.email }),
+                `${__('See you soon,')}\n${__('The team')}`,
+            ].join('\n\n'),
         });
     };
 
@@ -144,19 +147,19 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
     };
 
     const FILTERS = [
-        { key: 'open', label: `Open (${counts.pending + counts.processing})` },
-        { key: 'pending', label: `Pending (${counts.pending})` },
-        { key: 'processing', label: `Processing (${counts.processing})` },
-        { key: 'approved', label: `Approved (${counts.approved})` },
-        { key: 'rejected', label: `Rejected (${counts.rejected})` },
-        { key: 'all', label: 'All' },
+        { key: 'open', label: `${__('Open [requests]')} (${counts.pending + counts.processing})` },
+        { key: 'pending', label: `${STATUS_LABELS.pending} (${counts.pending})` },
+        { key: 'processing', label: `${STATUS_LABELS.processing} (${counts.processing})` },
+        { key: 'approved', label: `${STATUS_LABELS.approved} (${counts.approved})` },
+        { key: 'rejected', label: `${STATUS_LABELS.rejected} (${counts.rejected})` },
+        { key: 'all', label: __('All') },
     ];
 
     return (
         <Layout>
             <div className="max-w-5xl mx-auto px-4 py-6">
                 <div className="flex items-center justify-between mb-4">
-                    <h1 className="text-2xl font-bold text-gray-800">Join Requests</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__('Join Requests')}</h1>
                 </div>
 
                 {flash?.success && (
@@ -190,7 +193,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                 {/* List */}
                 {requests.length === 0 ? (
                     <div className="bg-white rounded-xl shadow p-8 text-center text-gray-500">
-                        No requests here.
+                        {__('No requests here.')}
                     </div>
                 ) : (
                     <div className="space-y-4">
@@ -206,8 +209,8 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                             {req.email}
                                         </a>
                                         <div className="text-sm text-gray-500 mt-1">
-                                            {req.date_of_birth && <span>Born {formatDate(req.date_of_birth)} · </span>}
-                                            Requested {formatDate(req.created_at)}
+                                            {req.date_of_birth && <span>{__('Born :date', { date: formatDate(req.date_of_birth) })} · </span>}
+                                            {__('Requested :date', { date: formatDate(req.created_at) })}
                                         </div>
                                     </div>
                                     {req.member_id && (
@@ -215,7 +218,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                             href={`/members/${req.member_id}`}
                                             className="text-sm text-green-700 bg-green-50 px-3 py-1 rounded-full hover:bg-green-100"
                                         >
-                                            View member →
+                                            {__('View member →')}
                                         </a>
                                     )}
                                 </div>
@@ -228,14 +231,14 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
 
                                 {req.resolved_at && (
                                     <p className="mt-2 text-xs text-gray-400">
-                                        Resolved {formatDate(req.resolved_at)}
-                                        {req.resolver ? ` by ${req.resolver.name}` : ''}
+                                        {__('Resolved :date', { date: formatDate(req.resolved_at) })}
+                                        {req.resolver ? ` · ${req.resolver.name}` : ''}
                                     </p>
                                 )}
 
                                 {req.emails_sent > 0 && (
                                     <p className="mt-1 text-xs text-gray-400">
-                                        ✉ Emailed {req.emails_sent} time{req.emails_sent > 1 ? 's' : ''}, last {formatDate(req.last_emailed_at)}
+                                        ✉ {__n('Emailed :count time, last :date|Emailed :count times, last :date', req.emails_sent, { date: formatDate(req.last_emailed_at) })}
                                         {req.last_email_subject ? ` — "${req.last_email_subject}"` : ''}
                                     </p>
                                 )}
@@ -248,7 +251,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                             disabled={busyId === req.id}
                                             className="px-3 py-1.5 text-sm font-medium rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50"
                                         >
-                                            Create account
+                                            {__('Create account')}
                                         </button>
                                     )}
                                     {req.status !== 'processing' && req.status !== 'approved' && req.status !== 'rejected' && (
@@ -257,7 +260,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                             disabled={busyId === req.id}
                                             className="px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 disabled:opacity-50"
                                         >
-                                            Mark processing
+                                            {__('Mark processing')}
                                         </button>
                                     )}
                                     {req.status !== 'rejected' && !req.member_id && (
@@ -266,7 +269,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                             disabled={busyId === req.id}
                                             className="px-3 py-1.5 text-sm font-medium rounded-lg bg-red-50 text-red-700 hover:bg-red-100 disabled:opacity-50"
                                         >
-                                            Reject
+                                            {__('Reject')}
                                         </button>
                                     )}
                                     {req.status === 'rejected' && (
@@ -275,21 +278,21 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                             disabled={busyId === req.id}
                                             className="px-3 py-1.5 text-sm font-medium rounded-lg bg-yellow-50 text-yellow-700 hover:bg-yellow-100 disabled:opacity-50"
                                         >
-                                            Reopen
+                                            {__('Reopen')}
                                         </button>
                                     )}
                                     <button
                                         onClick={() => openEmail(req)}
                                         className="px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200"
                                     >
-                                        Email
+                                        {__('Email')}
                                     </button>
                                     <button
                                         onClick={() => destroy(req)}
                                         disabled={busyId === req.id}
                                         className="px-3 py-1.5 text-sm font-medium rounded-lg text-gray-400 hover:text-red-600 ml-auto disabled:opacity-50"
                                     >
-                                        Delete
+                                        {__('Delete')}
                                     </button>
                                 </div>
                             </div>
@@ -310,31 +313,31 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                     >
                         <h3 className="text-lg font-semibold text-gray-800 mb-1">
                             {modalMode === 'reject'
-                                ? `Reject & notify ${emailFor.name}`
+                                ? __('Reject & notify :name', { name: emailFor.name })
                                 : modalMode === 'approve'
-                                    ? `Approve & welcome ${emailFor.name}`
-                                    : `Email ${emailFor.name}`}
+                                    ? __('Approve & welcome :name', { name: emailFor.name })
+                                    : __('Email :name', { name: emailFor.name })}
                         </h3>
                         {modalMode === 'reject' && (
                             <p className="text-sm text-gray-500 mb-1">
-                                This will mark the request as <span className="font-medium text-red-600">rejected</span> and email the applicant. Edit the message below.
+                                {__x('This will :action and email the applicant. Edit the message below.', { action: <span className="font-medium text-red-600">{__('reject the request')}</span> })}
                             </p>
                         )}
                         {modalMode === 'approve' && (
                             <p className="text-sm text-gray-500 mb-1">
-                                This will <span className="font-medium text-green-700">create a member account</span> and email a welcome message. Edit the message below.
+                                {__x('This will :action and email a welcome message. Edit the message below.', { action: <span className="font-medium text-green-700">{__('create a member account')}</span> })}
                             </p>
                         )}
-                        <p className="text-sm text-gray-500 mb-1">To: {emailFor.email}</p>
+                        <p className="text-sm text-gray-500 mb-1">{__('To: :email', { email: emailFor.email })}</p>
                         {emailFor.emails_sent > 0 && (
                             <p className="text-xs text-gray-400 mb-4">
-                                Already emailed {emailFor.emails_sent} time{emailFor.emails_sent > 1 ? 's' : ''}, last {formatDate(emailFor.last_emailed_at)}.
+                                {__n('Already emailed :count time, last :date.|Already emailed :count times, last :date.', emailFor.emails_sent, { date: formatDate(emailFor.last_emailed_at) })}
                             </p>
                         )}
                         {!emailFor.emails_sent && <div className="mb-4" />}
                         <form onSubmit={sendEmail} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">{__('Subject')}</label>
                                 <input
                                     type="text"
                                     value={emailData.subject}
@@ -344,7 +347,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">{__('Message')}</label>
                                 <textarea
                                     rows={7}
                                     value={emailData.body}
@@ -359,7 +362,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                     onClick={closeModal}
                                     className="px-4 py-2 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100"
                                 >
-                                    Cancel
+                                    {__('Cancel')}
                                 </button>
                                 {modalMode === 'reject' && (
                                     <button
@@ -367,7 +370,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                         onClick={rejectWithoutEmail}
                                         className="px-4 py-2 text-sm font-medium rounded-lg text-red-700 hover:bg-red-50 mr-auto"
                                     >
-                                        Reject without email
+                                        {__('Reject without email')}
                                     </button>
                                 )}
                                 {modalMode === 'approve' && (
@@ -376,7 +379,7 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                         onClick={approveWithoutEmail}
                                         className="px-4 py-2 text-sm font-medium rounded-lg text-green-700 hover:bg-green-50 mr-auto"
                                     >
-                                        Create without email
+                                        {__('Create without email')}
                                     </button>
                                 )}
                                 <button
@@ -390,10 +393,10 @@ export default function JoinRequestsIndex({ requests, filter, counts }) {
                                     }`}
                                 >
                                     {modalMode === 'reject'
-                                        ? 'Reject & send email'
+                                        ? __('Reject & send email')
                                         : modalMode === 'approve'
-                                            ? 'Create account & send email'
-                                            : 'Send email'}
+                                            ? __('Create account & send email')
+                                            : __('Send email')}
                                 </button>
                             </div>
                         </form>

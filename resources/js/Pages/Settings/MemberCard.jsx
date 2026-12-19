@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import MemberCard, { DESIGN_LABELS } from '../../Components/MemberCard';
+import { __, __x } from '../../i18n';
 
 // Shown in previews when the admin has no member profile of their own.
 const EXAMPLE = {
@@ -42,17 +43,17 @@ export default function MemberCardSettings({ card, designs, sample }) {
 
     return (
         <Layout>
-            <Head title="Member card settings" />
+            <Head title={__('Member card settings')} />
             <form onSubmit={submit} className="max-w-5xl mx-auto py-6 space-y-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Member card</h1>
+                    <h1 className="text-2xl font-bold text-gray-900">{__('Member card')}</h1>
                     <p className="text-sm text-gray-600">
-                        Digital card members open from <strong>Show Card</strong> in their menu. Pick a layout, and optionally upload your own background.
+                        {__x('Digital card members open from :menu in their menu. Pick a layout, and optionally upload your own background.', { menu: <strong>{__('Show Card')}</strong> })}
                     </p>
                 </div>
 
                 <section className="bg-white rounded-lg shadow p-4 sm:p-6">
-                    <h2 className="font-semibold text-gray-900 mb-3">1. Layout</h2>
+                    <h2 className="font-semibold text-gray-900 mb-3">{__('1. Layout')}</h2>
                     <div className="grid gap-4 grid-cols-2 md:grid-cols-3">
                         {designs.map((d) => (
                             <label
@@ -72,10 +73,9 @@ export default function MemberCardSettings({ card, designs, sample }) {
 
                 <section className="bg-white rounded-lg shadow p-4 sm:p-6 space-y-4">
                     <div>
-                        <h2 className="font-semibold text-gray-900">2. Custom background (optional)</h2>
+                        <h2 className="font-semibold text-gray-900">{__('2. Custom background (optional)')}</h2>
                         <p className="text-sm text-gray-600">
-                            Portrait (vertical) image, credit-card ratio (about 638 × 1012 px or larger), JPG/PNG/WebP up to 4 MB.
-                            It replaces the layout's own colors and logo; member data is drawn on top, so keep the photo and text areas fairly plain.
+                            {__('Portrait (vertical) image, credit-card ratio (about 638 × 1012 px or larger), JPG/PNG/WebP up to 4 MB. It replaces the layout\'s own colors and logo; member data is drawn on top, so keep the photo and text areas fairly plain.')}
                         </p>
                     </div>
 
@@ -89,7 +89,7 @@ export default function MemberCardSettings({ card, designs, sample }) {
                         {card.backgroundUrl && !data.background && (
                             <label className="inline-flex items-center gap-2 text-sm text-red-700">
                                 <input type="checkbox" checked={data.remove_background} onChange={(e) => setData('remove_background', e.target.checked)} />
-                                Remove uploaded background
+                                {__('Remove uploaded background')}
                             </label>
                         )}
                     </div>
@@ -97,9 +97,9 @@ export default function MemberCardSettings({ card, designs, sample }) {
 
                     {bg && (
                         <div>
-                            <span className="block text-sm font-medium text-gray-700 mb-1">Text color on the background</span>
+                            <span className="block text-sm font-medium text-gray-700 mb-1">{__('Text color on the background')}</span>
                             <div className="flex gap-2">
-                                {[['light', 'Light text'], ['dark', 'Dark text']].map(([v, label]) => (
+                                {[['light', __('Light text')], ['dark', __('Dark text')]].map(([v, label]) => (
                                     <button
                                         key={v}
                                         type="button"
@@ -115,7 +115,7 @@ export default function MemberCardSettings({ card, designs, sample }) {
                 </section>
 
                 <section className="bg-white rounded-lg shadow p-4 sm:p-6">
-                    <h2 className="font-semibold text-gray-900 mb-3">Preview{sample ? ' (your card)' : ' (example member)'}</h2>
+                    <h2 className="font-semibold text-gray-900 mb-3">{sample ? __('Preview (your card)') : __('Preview (example member)')}</h2>
                     <div className="max-w-xs">
                         <MemberCard member={member} card={previewCard} backgroundOverride={bg} />
                     </div>
@@ -123,7 +123,7 @@ export default function MemberCardSettings({ card, designs, sample }) {
 
                 <div className="flex justify-end">
                     <button type="submit" disabled={processing} className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
-                        {processing ? 'Saving…' : 'Save'}
+                        {processing ? __('Saving…') : __('Save')}
                     </button>
                 </div>
             </form>

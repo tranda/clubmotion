@@ -44,7 +44,7 @@ class LocaleTest extends TestCase
 
     public function test_english_is_the_default(): void
     {
-        $this->get('/login')->assertOk()->assertSee('<html lang="en">', false)->assertDontSee('/i18n/', false)
+        $this->get('/login')->assertOk()->assertSee('<html lang="en" translate="no" class="notranslate">', false)->assertSee('<meta name="google" content="notranslate">', false)->assertDontSee('/i18n/', false)
             ->assertInertia(fn ($p) => $p->where('locale', 'en'));
         $this->post('/login', ['email' => 'no@example.com', 'password' => 'x'])
             ->assertSessionHasErrors(['email' => 'No account found with this email address.']);
@@ -54,7 +54,7 @@ class LocaleTest extends TestCase
     {
         $this->from('/login')->post('/locale', ['locale' => 'sr'])->assertRedirect('/login')->assertCookie('locale', 'sr');
 
-        $this->withCookie('locale', 'sr')->get('/login')->assertSee('<html lang="sr">', false)->assertSee('/i18n/sr?v=', false);
+        $this->withCookie('locale', 'sr')->get('/login')->assertSee('<html lang="sr" translate="no"', false)->assertSee('/i18n/sr?v=', false);
         $this->withCookie('locale', 'sr')->post('/login', ['email' => 'no@example.com', 'password' => 'x'])
             ->assertSessionHasErrors(['email' => 'Nema naloga sa ovom email adresom.']);
         $this->withCookie('locale', 'sr')->post('/login', ['email' => 'no@example.com'])

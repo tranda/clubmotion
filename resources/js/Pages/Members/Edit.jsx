@@ -2,6 +2,7 @@ import { Link, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Layout from '../../Components/Layout';
 import { resizeImageIfNeeded, formatBytes } from '../../utils/resizeImage';
+import { __ } from '../../i18n';
 
 export default function Edit({ member, categories, roles = [], linkedUser = null }) {
     const { auth } = usePage().props;
@@ -45,10 +46,10 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
             const result = await resizeImageIfNeeded(file);
             finalFile = result.file;
             if (result.resized) {
-                setImageInfo(`Image resized from ${formatBytes(result.originalSize)} to ${formatBytes(result.newSize)}.`);
+                setImageInfo(__('Image resized from :from to :to.', { from: formatBytes(result.originalSize), to: formatBytes(result.newSize) }));
             }
         } catch (err) {
-            setImageError('Could not process the selected image. Please try a different file.');
+            setImageError(__('Could not process the selected image. Please try a different file.'));
             e.target.value = '';
             return;
         }
@@ -71,7 +72,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
             <div className="py-4">
                 {/* Header */}
                 <div className="mb-6">
-                    <h1 className="text-2xl font-bold text-gray-800">Edit Member Details</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__('Edit Member Details')}</h1>
                 </div>
 
                 {/* Form */}
@@ -80,13 +81,13 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Image Upload */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Profile Picture
+                                {__('Profile Picture')}
                             </label>
                             <div className="flex flex-col items-center">
                                 {imagePreview ? (
                                     <img
                                         src={imagePreview}
-                                        alt="Preview"
+                                        alt={__('Preview')}
                                         className="h-32 w-32 rounded-full object-cover mb-4"
                                     />
                                 ) : (
@@ -102,7 +103,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                                     onChange={handleImageChange}
                                     className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                                 />
-                                <p className="mt-2 text-xs text-gray-500">Large images will be resized automatically (max 1200px, 2 MB).</p>
+                                <p className="mt-2 text-xs text-gray-500">{__('Large images will be resized automatically (max 1200px, 2 MB).')}</p>
                             </div>
                             {imageInfo && (
                                 <p className="mt-1 text-sm text-blue-600">{imageInfo}</p>
@@ -114,8 +115,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
 
                         {/* Name */}
                         <div>
-                            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                                Name <span className="text-red-500">*</span>
+                            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2"> {__('Name')} <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
@@ -130,8 +130,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
 
                         {/* Membership Number */}
                         <div>
-                            <label htmlFor="membership_number" className="block text-sm font-medium text-gray-700 mb-2">
-                                Membership ID <span className="text-red-500">*</span>
+                            <label htmlFor="membership_number" className="block text-sm font-medium text-gray-700 mb-2"> {__('Membership ID')} <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
@@ -147,7 +146,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Date of Birth */}
                         <div>
                             <label htmlFor="date_of_birth" className="block text-sm font-medium text-gray-700 mb-2">
-                                Date of Birth
+                                {__('Date of Birth')}
                             </label>
                             <input
                                 type="date"
@@ -162,7 +161,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Gender */}
                         <div>
                             <label htmlFor="gender" className="block text-sm font-medium text-gray-700 mb-2">
-                                Gender
+                                {__('Gender')}
                             </label>
                             <select
                                 id="gender"
@@ -170,9 +169,9 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                                 onChange={(e) => setData('gender', e.target.value)}
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             >
-                                <option value="">Not set</option>
-                                <option value="M">Male</option>
-                                <option value="F">Female</option>
+                                <option value="">{__('Not set')}</option>
+                                <option value="M">{__('Male')}</option>
+                                <option value="F">{__('Female')}</option>
                             </select>
                             {errors.gender && <p className="mt-1 text-sm text-red-600">{errors.gender}</p>}
                         </div>
@@ -180,7 +179,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* EDBF ID */}
                         <div>
                             <label htmlFor="edbf_id" className="block text-sm font-medium text-gray-700 mb-2">
-                                EDBF ID
+                                {__('EDBF ID')}
                             </label>
                             <input
                                 type="text"
@@ -196,7 +195,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Address */}
                         <div>
                             <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
-                                Address
+                                {__('Address')}
                             </label>
                             <input
                                 type="text"
@@ -211,7 +210,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Phone */}
                         <div>
                             <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-                                Phone
+                                {__('Phone')}
                             </label>
                             <input
                                 type="tel"
@@ -226,7 +225,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Email */}
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                Email
+                                {__('Email')}
                             </label>
                             <input
                                 type="email"
@@ -241,7 +240,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Category */}
                         <div>
                             <label htmlFor="category_id" className="block text-sm font-medium text-gray-700 mb-2">
-                                Category
+                                {__('Category')}
                             </label>
                             <select
                                 id="category_id"
@@ -249,7 +248,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                                 onChange={(e) => setData('category_id', e.target.value)}
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             >
-                                <option value="">Select Category</option>
+                                <option value="">{__('Select Category')}</option>
                                 {categories.map((category) => (
                                     <option key={category.id} value={category.id}>
                                         {category.category_name}
@@ -262,7 +261,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Medical Validity */}
                         <div>
                             <label htmlFor="medical_validity" className="block text-sm font-medium text-gray-700 mb-2">
-                                Medical Validity
+                                {__('Medical Validity')}
                             </label>
                             <input
                                 type="date"
@@ -277,7 +276,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Registration Date */}
                         <div>
                             <label htmlFor="registration_date" className="block text-sm font-medium text-gray-700 mb-2">
-                                Registration Date
+                                {__('Registration Date')}
                             </label>
                             <input
                                 type="date"
@@ -293,7 +292,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {viewerIsAdmin && (
                             <div>
                                 <label htmlFor="role_id" className="block text-sm font-medium text-gray-700 mb-2">
-                                    Login Role
+                                    {__('Login Role')}
                                 </label>
                                 {linkedUser ? (
                                     <>
@@ -305,17 +304,17 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                                             className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                                         >
                                             {roles.map((r) => (
-                                                <option key={r.id} value={r.id}>{r.name}</option>
+                                                <option key={r.id} value={r.id}>{__(r.name)}</option>
                                             ))}
                                         </select>
                                         {isSelf && (
-                                            <p className="mt-1 text-xs text-gray-500">You cannot change your own role.</p>
+                                            <p className="mt-1 text-xs text-gray-500">{__('You cannot change your own role.')}</p>
                                         )}
                                         {errors.role_id && <p className="mt-1 text-sm text-red-600">{errors.role_id}</p>}
                                     </>
                                 ) : (
                                     <p className="text-sm text-gray-500 italic">
-                                        Member has no login account yet. Set a password from the member page first to create one.
+                                        {__('Member has no login account yet. Set a password from the member page first to create one.')}
                                     </p>
                                 )}
                             </div>
@@ -324,7 +323,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {/* Active Status */}
                         <div>
                             <label htmlFor="is_active" className="block text-sm font-medium text-gray-700 mb-2">
-                                Active Status
+                                {__('Active Status')}
                             </label>
                             <select
                                 id="is_active"
@@ -332,8 +331,8 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                                 onChange={(e) => setData('is_active', e.target.value === '1')}
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             >
-                                <option value="1">Active</option>
-                                <option value="0">Inactive</option>
+                                <option value="1">{__('Active [member]')}</option>
+                                <option value="0">{__('Inactive')}</option>
                             </select>
                         </div>
 
@@ -341,7 +340,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                         {!data.is_active && (
                             <div>
                                 <label htmlFor="deactivation_date" className="block text-sm font-medium text-gray-700 mb-2">
-                                    Deactivation Date
+                                    {__('Deactivation Date')}
                                 </label>
                                 <input
                                     type="date"
@@ -350,7 +349,7 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                                     onChange={(e) => setData('deactivation_date', e.target.value)}
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 />
-                                <p className="mt-1 text-xs text-gray-500">Leave empty to use today's date.</p>
+                                <p className="mt-1 text-xs text-gray-500">{__('Leave empty to use today\'s date.')}</p>
                                 {errors.deactivation_date && <p className="mt-1 text-sm text-red-600">{errors.deactivation_date}</p>}
                             </div>
                         )}
@@ -362,13 +361,13 @@ export default function Edit({ member, categories, roles = [], linkedUser = null
                                 disabled={processing}
                                 className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
                             >
-                                {processing ? 'Saving...' : 'Save Changes'}
+                                {processing ? __('Saving...') : __('Save Changes')}
                             </button>
                             <Link
                                 href={`/members/${member.id}`}
                                 className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors text-center"
                             >
-                                Cancel
+                                {__('Cancel')}
                             </Link>
                         </div>
                     </form>

@@ -3,10 +3,11 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import { TYPE_LABELS } from '../../Components/Trainings/shared';
 import { CancelTraining } from '../../Components/Trainings/occurrence';
+import { __, dateLocale, sessionTypeName } from '../../i18n';
 
 const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent';
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const WEEKDAYS = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 7: 'Sunday' };
+const MONTHS = [__('Jan'), __('Feb'), __('Mar'), __('Apr'), __('May'), __('Jun'), __('Jul'), __('Aug'), __('Sep'), __('Oct'), __('Nov'), __('Dec')];
+const WEEKDAYS = { 1: __('Monday'), 2: __('Tuesday'), 3: __('Wednesday'), 4: __('Thursday'), 5: __('Friday'), 6: __('Saturday'), 7: __('Sunday') };
 
 // "10-01" → "1 Oct"
 export function formatMonthDay(md) {
@@ -43,10 +44,10 @@ function Modal({ title, onClose, onSubmit, processing, children }) {
                 {children}
                 <div className="flex gap-3 pt-2">
                     <button type="submit" disabled={processing} className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-400">
-                        Save
+                        {__('Save')}
                     </button>
                     <button type="button" onClick={onClose} className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300">
-                        Cancel
+                        {__('Cancel')}
                     </button>
                 </div>
             </form>
@@ -89,19 +90,18 @@ function PeriodForm({ period, onClose }) {
     };
 
     return (
-        <Modal title={period ? 'Edit period' : 'Add period'} onClose={onClose} onSubmit={submit} processing={processing}>
+        <Modal title={period ? __('Edit period') : __('Add period')} onClose={onClose} onSubmit={submit} processing={processing}>
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                <input value={data.name} onChange={(e) => setData('name', e.target.value)} placeholder="e.g. Winter" required className={inputClass} />
+                <label className="block text-sm font-medium text-gray-700 mb-1">{__('Name [thing]')}</label>
+                <input value={data.name} onChange={(e) => setData('name', e.target.value)} placeholder={__('e.g. Winter')} required className={inputClass} />
                 <FieldError message={errors.name} />
             </div>
             <div className="grid grid-cols-2 gap-3">
-                <MonthDayInput label="From" value={data.start_md} onChange={(v) => setData('start_md', v)} error={errors.start_md} />
-                <MonthDayInput label="To (inclusive)" value={data.end_md} onChange={(v) => setData('end_md', v)} error={errors.end_md} />
+                <MonthDayInput label={__('From')} value={data.start_md} onChange={(v) => setData('start_md', v)} error={errors.start_md} />
+                <MonthDayInput label={__('To (inclusive)')} value={data.end_md} onChange={(v) => setData('end_md', v)} error={errors.end_md} />
             </div>
             <p className="text-xs text-gray-500">
-                Repeats every year and may run over New Year (e.g. 1 Oct → 31 Mar). Periods may overlap: on shared days the shorter one applies,
-                so a break (a period with no trainings) can be put inside a longer one.
+                {__('Repeats every year and may run over New Year (e.g. 1 Oct → 31 Mar). Periods may overlap: on shared days the shorter one applies, so a break (a period with no trainings) can be put inside a longer one.')}
             </p>
         </Modal>
     );
@@ -127,55 +127,55 @@ function SlotForm({ period, slot, sessionTypes, onClose }) {
     };
 
     return (
-        <Modal title={`${slot ? 'Edit' : 'Add'} training · ${period.name}`} onClose={onClose} onSubmit={submit} processing={processing}>
+        <Modal title={`${slot ? __('Edit training') : __('Add training')} · ${period.name}`} onClose={onClose} onSubmit={submit} processing={processing}>
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Day</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{__('Day')}</label>
                 <select value={data.weekday} onChange={(e) => setData('weekday', Number(e.target.value))} className={inputClass}>
                     {Object.entries(WEEKDAYS).map(([n, name]) => <option key={n} value={n}>{name}</option>)}
                 </select>
                 {days && (
                     <p className="mt-1 text-xs text-gray-600">
-                        {days.map((d) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })).join(' · ')}
+                        {days.map((d) => d.toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })).join(' · ')}
                     </p>
                 )}
                 {days && !days.some((d) => isoWeekday(d) === Number(data.weekday)) && (
                     <p className="mt-1 text-xs font-medium text-red-600">
-                        This period has no {WEEKDAYS[data.weekday]}, so the training would not take place.
+                        {__('This period has no :weekday, so the training would not take place.', { weekday: WEEKDAYS[data.weekday] })}
                     </p>
                 )}
                 <FieldError message={errors.weekday} />
             </div>
             <div className="grid grid-cols-2 gap-3">
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">From</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{__('From')}</label>
                     <input type="time" value={data.start_time} onChange={(e) => setData('start_time', e.target.value)} required className={inputClass} />
                     <FieldError message={errors.start_time} />
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">To</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{__('To')}</label>
                     <input type="time" value={data.end_time || ''} onChange={(e) => setData('end_time', e.target.value)} className={inputClass} />
                     <FieldError message={errors.end_time} />
                 </div>
             </div>
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Attendance session type</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{__('Attendance session type')}</label>
                 <select value={data.session_type_id} onChange={(e) => setData('session_type_id', Number(e.target.value))} className={inputClass}>
-                    {sessionTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                    {sessionTypes.map((t) => <option key={t.id} value={t.id}>{sessionTypeName(t.name)}</option>)}
                 </select>
                 <FieldError message={errors.session_type_id} />
             </div>
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Training content</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{__('Training content')}</label>
                 <select value={data.training_type || ''} onChange={(e) => setData('training_type', e.target.value || null)} className={inputClass}>
                     {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                    <option value="">None</option>
+                    <option value="">{__('None [content]')}</option>
                 </select>
-                <p className="mt-1 text-xs text-gray-500">Links the next training to that day's training in Trainings.</p>
+                <p className="mt-1 text-xs text-gray-500">{__('Links the next training to that day\'s training in Trainings.')}</p>
                 <FieldError message={errors.training_type} />
             </div>
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Label (optional)</label>
-                <input value={data.label || ''} onChange={(e) => setData('label', e.target.value)} placeholder="e.g. Morning water" className={inputClass} />
+                <label className="block text-sm font-medium text-gray-700 mb-1">{__('Label (optional)')}</label>
+                <input value={data.label || ''} onChange={(e) => setData('label', e.target.value)} placeholder={__('e.g. Morning water')} className={inputClass} />
                 <FieldError message={errors.label} />
             </div>
         </Modal>
@@ -190,11 +190,11 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
     const [editingSlot, setEditingSlot] = useState(null); // { period, slot|null }
 
     const removePeriod = (p) => {
-        if (!confirm(`Delete period "${p.name}" and its trainings?`)) return;
+        if (!confirm(__('Delete period ":name" and its trainings?', { name: p.name }))) return;
         router.delete(`/settings/training-schedule/periods/${p.id}`, { preserveScroll: true });
     };
     const removeSlot = (s) => {
-        if (!confirm(`Delete ${WEEKDAYS[s.weekday]} ${s.start_time}?`)) return;
+        if (!confirm(__('Delete :weekday :time?', { weekday: WEEKDAYS[s.weekday], time: s.start_time }))) return;
         router.delete(`/settings/training-schedule/slots/${s.id}`, { preserveScroll: true });
     };
 
@@ -202,10 +202,10 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
         return (
             <Layout>
                 <div className="max-w-3xl mx-auto py-6">
-                    <h1 className="text-2xl font-bold text-gray-900 mb-4">Training schedule</h1>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-4">{__('Training schedule')}</h1>
                     <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
-                        The training schedule needs a database update first.{' '}
-                        {isAdmin ? <Link href="/settings/app" className="underline">Open App settings → Database updates</Link> : 'Ask an admin to run the database updates.'}
+                        {__('The training schedule needs a database update first.')}{' '}
+                        {isAdmin ? <Link href="/settings/app" className="underline">{__('Open App settings → Database updates')}</Link> : __('Ask an admin to run the database updates.')}
                     </div>
                 </div>
             </Layout>
@@ -217,27 +217,27 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
             <div className="max-w-3xl mx-auto py-6 space-y-4">
                 <div className="flex items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Training schedule</h1>
+                        <h1 className="text-2xl font-bold text-gray-900">{__('Training schedule')}</h1>
                         <p className="text-sm text-gray-600">
-                            Weekly trainings for each part of the year. Where periods overlap, the shorter one applies. Members sign up for the next training on the Home page.
+                            {__('Weekly trainings for each part of the year. Where periods overlap, the shorter one applies. Members sign up for the next training on the Home page.')}
                         </p>
                     </div>
                     {isAdmin && (
                         <button type="button" onClick={() => setEditingPeriod('new')} className="shrink-0 px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700">
-                            + Add period
+                            {__('+ Add period')}
                         </button>
                     )}
                 </div>
 
                 <div className="bg-white rounded-lg shadow px-4 py-3 text-sm">
-                    <span className="text-gray-500">Next training: </span>
+                    <span className="text-gray-500">{__('Next training:')} </span>
                     {next ? (
                         <span className="font-medium text-gray-900">
-                            {new Date(`${next.date}T00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}, {next.start}{next.end ? `–${next.end}` : ''} · {next.session_type.name}
+                            {new Date(`${next.date}T00:00`).toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'short' })}, {next.start}{next.end ? `–${next.end}` : ''} · {sessionTypeName(next.session_type.name)}
                             {next.label ? ` · ${next.label}` : ''}
                         </span>
                     ) : (
-                        <span className="text-gray-500">none in the next two weeks</span>
+                        <span className="text-gray-500">{__('none in the next two weeks')}</span>
                     )}
                 </div>
 
@@ -245,13 +245,13 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
 
                 {periods.length > 0 && uncovered.length > 0 && (
                     <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-3 text-sm text-yellow-800">
-                        No period covers: {uncovered.map((r) => r.split(' → ').map(formatMonthDay).join(' → ')).join(', ')}.
+                        {__('No period covers: :days.', { days: uncovered.map((r) => r.split(' → ').map(formatMonthDay).join(' → ')).join(', ') })}
                     </div>
                 )}
 
                 {periods.length === 0 && (
                     <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">
-                        No periods yet.{isAdmin && ' Add one (e.g. Winter 1 Oct → 31 Mar), then its weekly trainings.'}
+                        {__('No periods yet.')}{isAdmin && ` ${__('Add one (e.g. Winter 1 Oct → 31 Mar), then its weekly trainings.')}`}
                     </div>
                 )}
 
@@ -262,20 +262,20 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
                                 <span className="font-semibold text-gray-900">{p.name}</span>
                                 <span className="ml-2 text-sm text-gray-500">{formatMonthDay(p.start_md)} → {formatMonthDay(p.end_md)}</span>
                                 {p.overrides?.length > 0 && (
-                                    <div className="text-xs text-amber-700">Applies instead of {p.overrides.join(', ')} on the days they share.</div>
+                                    <div className="text-xs text-amber-700">{__('Applies instead of :periods on the days they share.', { periods: p.overrides.join(', ') })}</div>
                                 )}
                             </div>
                             {isAdmin && (
                                 <div className="flex items-center gap-3 text-sm">
-                                    <button type="button" onClick={() => setEditingSlot({ period: p, slot: null })} className="text-blue-600 hover:text-blue-800">+ Training</button>
-                                    <button type="button" onClick={() => setEditingPeriod(p)} className="text-blue-600 hover:text-blue-800">Edit</button>
-                                    <button type="button" onClick={() => removePeriod(p)} className="text-red-600 hover:text-red-800">Delete</button>
+                                    <button type="button" onClick={() => setEditingSlot({ period: p, slot: null })} className="text-blue-600 hover:text-blue-800">{__('+ Training')}</button>
+                                    <button type="button" onClick={() => setEditingPeriod(p)} className="text-blue-600 hover:text-blue-800">{__('Edit')}</button>
+                                    <button type="button" onClick={() => removePeriod(p)} className="text-red-600 hover:text-red-800">{__('Delete')}</button>
                                 </div>
                             )}
                         </div>
                         <div className="divide-y divide-gray-100">
                             {p.slots.length === 0 && (
-                                <div className="px-4 py-3 text-sm text-gray-500">No trainings in this period{p.overrides?.length > 0 ? ' — a break.' : '.'}</div>
+                                <div className="px-4 py-3 text-sm text-gray-500">{p.overrides?.length > 0 ? __('No trainings in this period — a break.') : __('No trainings in this period.')}</div>
                             )}
                             {p.slots.map((s) => (
                                 <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5">
@@ -285,7 +285,7 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
                                         {s.session_type && (
                                             <span className="inline-flex items-center gap-1.5 text-gray-700">
                                                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.session_type.color }} />
-                                                {s.session_type.name}
+                                                {sessionTypeName(s.session_type.name)}
                                             </span>
                                         )}
                                         {s.training_type && <span className="text-gray-500">{TYPE_LABELS[s.training_type]}</span>}
@@ -293,14 +293,14 @@ export default function TrainingSchedule({ ready, periods = [], sessionTypes = [
                                         {(() => {
                                             const days = shortPeriodDays(p);
                                             return days && !days.some((d) => isoWeekday(d) === s.weekday)
-                                                ? <span className="text-xs font-medium text-red-600">No {WEEKDAYS[s.weekday]} in this period – pick the right day</span>
+                                                ? <span className="text-xs font-medium text-red-600">{__('No :weekday in this period – pick the right day', { weekday: WEEKDAYS[s.weekday] })}</span>
                                                 : null;
                                         })()}
                                     </div>
                                     {isAdmin && (
                                         <div className="flex items-center gap-3 text-sm">
-                                            <button type="button" onClick={() => setEditingSlot({ period: p, slot: s })} className="text-blue-600 hover:text-blue-800">Edit</button>
-                                            <button type="button" onClick={() => removeSlot(s)} className="text-red-600 hover:text-red-800">Delete</button>
+                                            <button type="button" onClick={() => setEditingSlot({ period: p, slot: s })} className="text-blue-600 hover:text-blue-800">{__('Edit')}</button>
+                                            <button type="button" onClick={() => removeSlot(s)} className="text-red-600 hover:text-red-800">{__('Delete')}</button>
                                         </div>
                                     )}
                                 </div>
@@ -324,25 +324,25 @@ function Upcoming({ list, canCancel }) {
         <div className="bg-white rounded-lg shadow">
             <div className="px-4 py-3 border-b border-gray-200">
                 <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-semibold text-gray-900">Upcoming trainings</h2>
-                    <Link href="/schedule/history" className="text-sm text-blue-600 hover:text-blue-800">Sign-up history →</Link>
+                    <h2 className="font-semibold text-gray-900">{__('Upcoming trainings')}</h2>
+                    <Link href="/schedule/history" className="text-sm text-blue-600 hover:text-blue-800">{__('Sign-up history →')}</Link>
                 </div>
-                <p className="text-xs text-gray-500">The next four weeks.{canCancel ? ' Cancel one (bad weather, competition…) or put it back; the weekly schedule stays as it is.' : ''}</p>
+                <p className="text-xs text-gray-500">{__('The next four weeks.')}{canCancel && ` ${__('Cancel one (bad weather, competition…) or put it back; the weekly schedule stays as it is.')}`}</p>
             </div>
             <ul className="divide-y divide-gray-100">
                 {shown.map((o) => (
                     <li key={`${o.date}-${o.session_type.id}-${o.start}`} className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 ${o.cancelled ? 'bg-red-50' : ''}`}>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                             <span className={`w-28 font-medium ${o.cancelled ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
-                                {new Date(`${o.date}T00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
+                                {new Date(`${o.date}T00:00`).toLocaleDateString(dateLocale, { weekday: 'short', day: 'numeric', month: 'short' })}
                             </span>
                             <span className={`tabular-nums ${o.cancelled ? 'text-gray-500 line-through' : 'text-gray-700'}`}>{o.start}{o.end ? `–${o.end}` : ''}</span>
                             <span className="inline-flex items-center gap-1.5 text-gray-700">
                                 <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: o.session_type.color }} />
-                                {o.label || o.session_type.name}
+                                {o.label || sessionTypeName(o.session_type.name)}
                             </span>
                             {o.cancelled && (
-                                <span className="text-red-700 font-medium">Cancelled{o.cancelled.reason ? ` – ${o.cancelled.reason}` : ''}</span>
+                                <span className="text-red-700 font-medium">{__('Cancelled [training]')}{o.cancelled.reason ? ` – ${o.cancelled.reason}` : ''}</span>
                             )}
                         </div>
                         {canCancel && <CancelTraining occurrence={o} compact />}
@@ -351,7 +351,7 @@ function Upcoming({ list, canCancel }) {
             </ul>
             {list.length > shown.length && (
                 <button type="button" onClick={() => setShowAll(true)} className="w-full px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 border-t border-gray-100">
-                    Show all {list.length}
+                    {__('Show all (:count)', { count: list.length })}
                 </button>
             )}
         </div>
