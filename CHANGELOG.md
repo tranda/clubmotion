@@ -2,6 +2,15 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.16] - 2026-12-19
+
+### Added
+- **Passkeys**: sign in with Face ID, a fingerprint or the device PIN instead of a password. "Sign in with a passkey" is on the login page; email and password keep working as before.
+- My Profile → Passkeys: add, see and remove your passkeys (up to 10). Adding one asks for the password if you signed in more than 15 minutes ago.
+- After signing in with a password, Home offers to add a passkey ("Not now" hides it on that device).
+
+**Needs `composer install` on the server** (new library `lbuchs/webauthn`) **and a database update:** Settings → App settings → Database updates. Until both are done the passkey parts stay hidden.
+
 ## [1.2.15] - 2026-12-15
 
 ### Changed

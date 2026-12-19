@@ -1,7 +1,8 @@
 import { useForm, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { passkeyError, passkeysSupported, signInWithPasskey, wasCancelled } from '../../utils/passkeys';
 
-export default function Login({ status }) {
+export default function Login({ status, passkeys = false }) {
     const { expired } = usePage().props;
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
@@ -11,6 +12,22 @@ export default function Login({ status }) {
 
     const [showPassword, setShowPassword] = useState(false);
     const [csrfError, setCsrfError] = useState(false);
+
+    const [passkeyBusy, setPasskeyBusy] = useState(false);
+    const [passkeyMessage, setPasskeyMessage] = useState(null);
+
+    const passkeySignIn = async () => {
+        setPasskeyBusy(true);
+        setPasskeyMessage(null);
+        try {
+            window.location.assign(await signInWithPasskey(data.remember));
+        } catch (error) {
+            setPasskeyMessage(wasCancelled(error)
+                ? 'No passkey was used. If you haven\'t added one yet, sign in with your password and add it in My Profile.'
+                : passkeyError(error));
+            setPasskeyBusy(false);
+        }
+    };
 
     const submit = (e) => {
         e.preventDefault();
@@ -163,6 +180,26 @@ export default function Login({ status }) {
                             {processing ? 'Signing in...' : 'Sign In'}
                         </button>
                     </form>
+
+                    {passkeys && passkeysSupported() && (
+                        <div className="mt-6">
+                            <div className="mb-6 flex items-center gap-3 text-sm text-gray-500">
+                                <span className="h-px flex-1 bg-gray-200" />or<span className="h-px flex-1 bg-gray-200" />
+                            </div>
+                            <button
+                                type="button"
+                                onClick={passkeySignIn}
+                                disabled={passkeyBusy || processing}
+                                className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 font-medium text-gray-800 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <svg className="h-5 w-5" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
+                                    <path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                                </svg>
+                                {passkeyBusy ? 'Waiting…' : 'Sign in with a passkey'}
+                            </button>
+                            {passkeyMessage && <p role="alert" className="mt-3 text-sm text-red-600">{passkeyMessage}</p>}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

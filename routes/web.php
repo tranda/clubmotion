@@ -12,6 +12,9 @@ use Carbon\Carbon;
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    // Sign in with a passkey (counted apart from password attempts)
+    Route::post('/passkeys/login/options', [App\Http\Controllers\PasskeyController::class, 'loginOptions'])->middleware('throttle:30,1,passkey-options')->name('passkeys.login.options');
+    Route::post('/passkeys/login', [App\Http\Controllers\PasskeyController::class, 'login'])->middleware('throttle:20,1,passkey-login')->name('passkeys.login');
 });
 
 // Password reset routes (accessible whether logged in or not)
@@ -51,8 +54,14 @@ Route::middleware('auth')->group(function () {
             'nextSession' => App\Http\Controllers\TrainingScheduleController::homeCard(auth()->user()),
             'latestNews' => App\Http\Controllers\NewsController::homeCard(),
             'openPolls' => App\Http\Controllers\PollController::homeCard(auth()->user()),
+            'offerPasskey' => App\Http\Controllers\PasskeyController::offerOnHome(request()),
         ]);
     })->name('home');
+
+    // The signed-in user's own passkeys (added and removed on My Profile)
+    Route::post('/passkeys/options', [App\Http\Controllers\PasskeyController::class, 'registerOptions'])->middleware('throttle:10,1,passkey-add')->name('passkeys.options');
+    Route::post('/passkeys', [App\Http\Controllers\PasskeyController::class, 'store'])->middleware('throttle:10,1,passkey-store')->name('passkeys.store');
+    Route::delete('/passkeys/{passkey}', [App\Http\Controllers\PasskeyController::class, 'destroy'])->whereNumber('passkey')->name('passkeys.destroy');
 
     // The app reports that this user has an active push subscription (at most once a day).
     Route::post('/push/seen', function (Illuminate\Http\Request $request) {

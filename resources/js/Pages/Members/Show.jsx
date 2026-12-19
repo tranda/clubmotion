@@ -1,9 +1,10 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Layout from '../../Components/Layout';
+import PasskeySection from '../../Components/PasskeySection';
 import { resizeImageIfNeeded } from '../../utils/resizeImage';
 
-export default function Show({ member, recentPayments = [], currentYear, imageHistory = [] }) {
+export default function Show({ member, recentPayments = [], currentYear, imageHistory = [], passkeys = null }) {
     const { auth } = usePage().props;
     const userRole = auth.user?.role?.name || 'user';
     const canManage = userRole === 'admin' || userRole === 'superuser';
@@ -413,6 +414,8 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                         </div>
                     )}
                 </div>
+
+                {passkeys && <PasskeySection passkeys={passkeys} />}
 
                 {/* Payment History Section */}
                 {recentPayments && recentPayments.length > 0 && (

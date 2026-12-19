@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Passkey;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -20,6 +21,7 @@ class AuthController extends Controller
     {
         return Inertia::render('Auth/Login', [
             'status' => session('status'),
+            'passkeys' => Passkey::available(),
         ]);
     }
 
@@ -44,6 +46,7 @@ class AuthController extends Controller
             }
 
             $request->session()->regenerate();
+            PasskeyController::passwordConfirmed($request);
 
             // Back to the page the user opened before signing in (e.g. a link shared on WhatsApp).
             // A full page load keeps a #fragment such as /#next-training.
@@ -84,6 +87,7 @@ class AuthController extends Controller
                 // Log them in immediately
                 Auth::login($newUser, $request->boolean('remember'));
                 $request->session()->regenerate();
+                PasskeyController::passwordConfirmed($request);
 
                 return redirect('/');
             }

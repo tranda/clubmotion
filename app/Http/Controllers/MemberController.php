@@ -262,6 +262,8 @@ class MemberController extends Controller
             'recentPayments' => $seesPayments ? $allPayments : [],
             'currentYear' => $currentYear,
             'imageHistory' => $imageHistory,
+            // Only on the user's own profile; null hides the section.
+            'passkeys' => $member->user_id && $member->user_id === $user->id ? PasskeyController::forProfile(request()) : null,
         ]);
     }
 

@@ -7,8 +7,9 @@ import { newsDate } from '../Components/News/format';
 import { pollTime } from '../Components/Polls/format';
 import useRefreshOnReturn from '../Components/useRefreshOnReturn';
 import PushPrompt from '../Components/PushPrompt';
+import PasskeyPrompt from '../Components/PasskeyPrompt';
 
-export default function Home({ nextTrainings = [], nextSession = null, latestNews = [], openPolls = [] }) {
+export default function Home({ nextTrainings = [], nextSession = null, latestNews = [], openPolls = [], offerPasskey = false }) {
     const { auth, appVersion, clubName } = usePage().props;
     const userRole = auth.user?.role?.name || 'user';
     const canManage = userRole === 'admin' || userRole === 'superuser';
@@ -47,6 +48,7 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
 
                 <div className="flex-1">
                     <PushPrompt />
+                    <PasskeyPrompt offer={offerPasskey} />
 
                     {/* Open polls the member hasn't answered yet */}
                     {openPolls.length > 0 && (
