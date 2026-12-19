@@ -87,7 +87,7 @@ class DocumentController extends Controller
         $this->putFile($document, $request);
         $document->save();
 
-        return back()->with('success', 'Document added.');
+        return back()->with('success', __('Document added.'));
     }
 
     public function update(Request $request, Document $document)
@@ -103,13 +103,13 @@ class DocumentController extends Controller
         }
         $document->save();
 
-        return back()->with('success', 'Document saved.');
+        return back()->with('success', __('Document saved.'));
     }
 
     public function destroy(Document $document)
     {
         $document->delete();
-        return back()->with('success', 'Document deleted.');
+        return back()->with('success', __('Document deleted.'));
     }
 
     // Move one place up or down in the list.
@@ -145,7 +145,7 @@ class DocumentController extends Controller
         $upload = $request->file('file');
         $ext = preg_replace('/[^a-z0-9]/', '', strtolower($upload->getClientOriginalExtension() ?: $upload->extension() ?: 'bin')) ?: 'bin';
         $path = $upload->storeAs('documents', Str::random(40) . '.' . $ext, Document::DISK);
-        abort_unless($path, 500, 'The file could not be saved on the server.');
+        abort_unless($path, 500, __('The file could not be saved on the server.'));
 
         $document->path = $path;
         $document->original_name = Str::limit($upload->getClientOriginalName() ?: 'document.' . $ext, 250, '');

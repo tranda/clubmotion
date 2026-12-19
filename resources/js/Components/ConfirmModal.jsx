@@ -1,3 +1,5 @@
+import { __ } from '../i18n';
+
 /**
  * In-page confirmation modal. Use anywhere we'd otherwise call
  * window.confirm() — mobile Chrome can suppress or off-screen the
@@ -20,8 +22,8 @@ export default function ConfirmModal({
     open,
     title,
     message = null,
-    confirmLabel = 'Confirm',
-    cancelLabel = 'Cancel',
+    confirmLabel = __('Confirm'),
+    cancelLabel = __('Cancel'),
     danger = false,
     onConfirm,
     onCancel,

@@ -19,6 +19,6 @@ class CheckRole
             return $next($request);
         }
 
-        abort(403, 'Unauthorized access');
+        abort(403, __('Unauthorized access'));
     }
 }

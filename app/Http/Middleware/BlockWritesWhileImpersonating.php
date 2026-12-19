@@ -19,7 +19,7 @@ class BlockWritesWhileImpersonating
             && !$request->isMethodSafe()
             && !$request->routeIs('impersonate.stop', 'logout')
         ) {
-            $message = 'Changes are disabled while viewing as a member.';
+            $message = __('Changes are disabled while viewing as a member.');
 
             if ($request->expectsJson() && !$request->header('X-Inertia')) {
                 return response()->json(['message' => $message], 403);

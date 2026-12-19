@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { router, usePage, Link } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import { __ } from '../../i18n';
 
 export default function AchievementsIndex({ myAchievementsByEvent, clubAchievementsByEvent, myAchievementKeys, achievementYears = [] }) {
     const { auth } = usePage().props;
@@ -54,7 +55,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
 
     // Delete all achievements for an event (admin/superuser)
     const handleDeleteEvent = (eventName) => {
-        if (!confirm(`Delete ALL achievements for "${eventName}"? This removes every member's records for this event and cannot be undone.`)) {
+        if (!confirm(__('Delete ALL achievements for ":event"? This removes every member\'s records for this event and cannot be undone.', { event: eventName }))) {
             return;
         }
         router.delete(`/achievements/event?event=${encodeURIComponent(eventName)}`, {
@@ -113,9 +114,9 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
             <div className="py-6">
                 <div className="mb-6 flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">Achievements</h1>
+                        <h1 className="text-3xl font-bold text-gray-900">{__('Achievements')}</h1>
                         <p className="text-gray-600 mt-1">
-                            {view === 'my' ? 'Track your personal achievements and milestones' : 'All unique achievements earned by club members'}
+                            {view === 'my' ? __('Track your personal achievements and milestones') : __('All unique achievements earned by club members')}
                         </p>
                     </div>
                     {canManage && (
@@ -124,7 +125,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                 onClick={() => setShowExportModal(true)}
                                 className="inline-flex items-center px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors shadow-md"
                             >
-                                📤 Export
+                                {__('📤 Export')}
                             </button>
                             <Link
                                 href="/achievements/pull"
@@ -133,7 +134,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                 <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                     <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                 </svg>
-                                Pull from dbcrews
+                                {__('Pull from dbcrews')}
                             </Link>
                             <Link
                                 href="/achievements/import"
@@ -142,7 +143,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                 <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                     <path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                                 </svg>
-                                Import
+                                {__('Import')}
                             </Link>
                         </div>
                     )}
@@ -158,7 +159,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                 : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
                         }`}
                     >
-                        My Achievements
+                        {__('My Achievements')}
                     </button>
                     <button
                         onClick={() => setView('club')}
@@ -168,7 +169,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                 : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
                         }`}
                     >
-                        Club Achievements
+                        {__('Club Achievements')}
                     </button>
                 </div>
 
@@ -179,9 +180,9 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                             <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                 <path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                             </svg>
-                            <h3 className="text-lg font-semibold text-gray-900 mb-2">No Achievements Yet</h3>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-2">{__('No Achievements Yet')}</h3>
                             <p className="text-gray-600">
-                                {view === 'my' ? 'Your achievements will appear here once they are added' : 'Club achievements will appear here once they are added'}
+                                {view === 'my' ? __('Your achievements will appear here once they are added') : __('Club achievements will appear here once they are added')}
                             </p>
                         </div>
                     </div>
@@ -206,7 +207,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                             <svg className="w-4 h-4 mr-1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                             </svg>
-                                            Delete event
+                                            {__('Delete event')}
                                         </button>
                                     )}
                                 </div>
@@ -233,7 +234,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                                 </div>
                                                 <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border ${getMedalColor(achievement.medal)}`}>
                                                     <span className="text-lg">{getMedalIcon(achievement.medal)}</span>
-                                                    <span className="font-semibold text-sm">{achievement.medal}</span>
+                                                    <span className="font-semibold text-sm">{__(achievement.medal || '')}</span>
                                                 </div>
                                             </div>
                                         );
@@ -248,12 +249,12 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                 {showExportModal && (
                     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                         <div className="bg-white rounded-lg max-w-md w-full p-6">
-                            <h2 className="text-2xl font-bold text-gray-900 mb-4">Export Achievements</h2>
+                            <h2 className="text-2xl font-bold text-gray-900 mb-4">{__('Export Achievements')}</h2>
                             <form onSubmit={handleExport}>
                                 <div className="space-y-4">
                                     <div className="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">From year</label>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">{__('From year')}</label>
                                             <select
                                                 value={exportParams.from}
                                                 onChange={(e) => {
@@ -268,7 +269,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                             </select>
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">To year</label>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">{__('To year')}</label>
                                             <select
                                                 value={exportParams.to}
                                                 onChange={(e) => {
@@ -284,7 +285,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Format</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{__('Format')}</label>
                                         <div className="flex gap-4">
                                             {['xlsx', 'csv', 'pdf'].map((f) => (
                                                 <label key={f} className="flex items-center gap-2 text-sm">
@@ -301,7 +302,7 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                         </div>
                                     </div>
                                     <p className="text-xs text-gray-500">
-                                        Exports all club achievements in the selected years.
+                                        {__('Exports all club achievements in the selected years.')}
                                     </p>
                                 </div>
                                 <div className="flex gap-3 mt-6">
@@ -310,14 +311,14 @@ export default function AchievementsIndex({ myAchievementsByEvent, clubAchieveme
                                         disabled={achievementYears.length === 0}
                                         className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-400"
                                     >
-                                        Download
+                                        {__('Download')}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setShowExportModal(false)}
                                         className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300"
                                     >
-                                        Cancel
+                                        {__('Cancel')}
                                     </button>
                                 </div>
                             </form>

@@ -1,7 +1,8 @@
 // Shared formatting for the Competition Fees pages.
+import { __, __n, numberLocale } from '../../i18n';
 
 export const formatMoney = (amount, currency) =>
-    `${Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+    `${Number(amount || 0).toLocaleString(numberLocale('en-US'), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
 
 // 2026-10-05 -> 05.10.2026
 export const formatDate = (iso) => {
@@ -19,7 +20,7 @@ export const todayIso = () => {
 export const stayLabel = ({ check_in, check_out, nights }) => {
     if (!check_in && !check_out) return '';
     const range = `${formatDate(check_in)} – ${formatDate(check_out)}`;
-    return nights != null ? `${range} · ${nights} night${nights === 1 ? '' : 's'}` : range;
+    return nights != null ? `${range} · ${__n(':count night|:count nights', nights)}` : range;
 };
 
 const nightsBetween = (a, b) => (a && b ? Math.max(0, Math.round((new Date(b) - new Date(a)) / 86400000)) : null);
@@ -56,7 +57,7 @@ export const paidLabel = (pay, competitionCurrency) =>
         ? `${formatMoney(pay.currency_amount, pay.currency)} (= ${formatMoney(pay.amount, competitionCurrency)})`
         : formatMoney(pay.amount, competitionCurrency);
 
-export const METHOD_LABELS = { cash: 'Cash', bank_transfer: 'Bank transfer', other: 'Other' };
+export const METHOD_LABELS = { cash: __('Cash'), bank_transfer: __('Bank transfer'), other: __('Other [method]') };
 
 const STATUS_STYLES = {
     paid: 'bg-green-100 text-green-800',
@@ -79,7 +80,7 @@ const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 export function StatusBadge({ status }) {
     return (
         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[status] || ''}`}>
-            {status === 'no_fee' ? 'No fee yet' : capitalize(status)}
+            {status === 'no_fee' ? __('No fee yet') : __(capitalize(status))}
         </span>
     );
 }
@@ -100,12 +101,12 @@ export const extrasLabel = (p) => {
         return [name, age].filter((x) => x !== '').join(' ');
     }).filter(Boolean);
     return [
-        [p.extra_athletes, 'athlete', 'athletes', adults('athlete', p.extra_athletes)],
-        [p.extra_supporters, 'supporter', 'supporters', adults('supporter', p.extra_supporters)],
-        [p.extra_children, 'child', 'children', kids.length ? ` (${kids.join(', ')})` : ''],
+        [p.extra_athletes, ':count athlete|:count athletes', adults('athlete', p.extra_athletes)],
+        [p.extra_supporters, ':count supporter|:count supporters', adults('supporter', p.extra_supporters)],
+        [p.extra_children, ':count child|:count children', kids.length ? ` (${kids.join(', ')})` : ''],
     ]
         .filter(([n]) => n > 0)
-        .map(([n, one, many, suffix]) => `+${n} ${n === 1 ? one : many}${suffix}`)
+        .map(([n, forms, suffix]) => `+${__n(forms, n)}${suffix}`)
         .join(', ');
 };
 
@@ -150,14 +151,14 @@ export const BED_COLORS = {
 export const bedColor = (beds) => BED_COLORS[beds] || 'bg-white border-gray-200';
 
 // "2-bed room" for a participant's preferred room, or ''.
-export const roomLabel = (p) => (p.preferred_room ? `${p.preferred_room}-bed room` : '');
+export const roomLabel = (p) => (p.preferred_room ? __(':beds-bed room', { beds: p.preferred_room }) : '');
 
 // Only supporters get a badge; athletes are the default.
 export function RoleBadge({ role }) {
     if (role !== 'supporter') return null;
     return (
         <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-            Supporter
+            {__('Supporter')}
         </span>
     );
 }
@@ -165,7 +166,7 @@ export function RoleBadge({ role }) {
 export function CompetitionStatusBadge({ status }) {
     return (
         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${COMPETITION_STATUS_STYLES[status] || ''}`}>
-            {capitalize(status)}
+            {__(`${capitalize(status)} [competition]`)}
         </span>
     );
 }

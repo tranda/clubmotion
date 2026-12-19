@@ -155,7 +155,7 @@ class TrainingController extends Controller
             $this->syncExercises($training, $data['exercises']);
         }
 
-        return redirect()->route('trainings.show', $training)->with('success', 'Training saved.');
+        return redirect()->route('trainings.show', $training)->with('success', __('Training saved.'));
     }
 
     public function update(Request $request, Training $training)
@@ -181,7 +181,7 @@ class TrainingController extends Controller
             $this->syncExercises($training, $data['exercises']);
         }
 
-        return redirect()->route('trainings.show', $training)->with('success', 'Training saved.');
+        return redirect()->route('trainings.show', $training)->with('success', __('Training saved.'));
     }
 
     public function destroy(Training $training)
@@ -190,7 +190,7 @@ class TrainingController extends Controller
         $training->save();
         $training->delete();
 
-        return redirect()->route('trainings.index')->with('success', 'Training deleted.');
+        return redirect()->route('trainings.index')->with('success', __('Training deleted.'));
     }
 
     // ─── Import ──────────────────────────────────────────────────────────────
@@ -212,7 +212,7 @@ class TrainingController extends Controller
     // Which of the given trainings already exist (same type, date and title).
     public function importCheck(Request $request)
     {
-        abort_unless(self::ready(), 409, 'Run the database updates first.');
+        abort_unless(self::ready(), 409, __('Run the database updates first.'));
         $data = $request->validate([
             'items' => 'required|array|max:2000',
             'items.*.type' => 'required|string',
@@ -243,7 +243,7 @@ class TrainingController extends Controller
     // Never overwrites what was already entered or edited in the app.
     public function importExercise(Request $request)
     {
-        abort_unless(self::ready(), 409, 'Run the database updates first.');
+        abort_unless(self::ready(), 409, __('Run the database updates first.'));
         $data = $request->validate([
             'name' => 'required|string|max:150',
             'muscles' => 'nullable|string|max:2000',
@@ -276,7 +276,7 @@ class TrainingController extends Controller
     // (description, exercises, and removes the listed files), so an import can be re-run.
     public function importItem(Request $request)
     {
-        abort_unless(self::ready(), 409, 'Run the database updates first.');
+        abort_unless(self::ready(), 409, __('Run the database updates first.'));
         $data = $this->validateTraining($request);
         $extra = $request->validate([
             'copy_file_ids' => 'nullable|array|max:20',
@@ -439,15 +439,15 @@ class TrainingController extends Controller
             'links.*.url' => ['required', 'string', 'max:500', 'url', 'regex:#^https?://#i'],
             'links.*.label' => 'nullable|string|max:100',
         ], [
-            'exercises.*.name.required' => 'Choose or type the exercise name.',
-            'links.*.url.required' => 'Enter the video address or remove the empty link.',
+            'exercises.*.name.required' => __('Choose or type the exercise name.'),
+            'links.*.url.required' => __('Enter the video address or remove the empty link.'),
             'links.*.url.url' => 'Enter a full address, e.g. https://youtu.be/…',
-            'links.*.url.regex' => 'The address must start with http:// or https://.',
+            'links.*.url.regex' => __('The address must start with http:// or https://.'),
             'files.*.max' => 'Each file can be at most ' . (self::MAX_FILE_KB / 1024) . ' MB.',
-            'files.*.uploaded' => 'A file could not be uploaded (it may be larger than the server allows).',
+            'files.*.uploaded' => __('A file could not be uploaded (it may be larger than the server allows).'),
             'images.*.max' => 'Each image can be at most ' . (self::MAX_FILE_KB / 1024) . ' MB.',
-            'images.*.mimes' => 'Images must be JPG, PNG, GIF or WebP.',
-            'images.*.uploaded' => 'An image could not be uploaded (it may be larger than the server allows).',
+            'images.*.mimes' => __('Images must be JPG, PNG, GIF or WebP.'),
+            'images.*.uploaded' => __('An image could not be uploaded (it may be larger than the server allows).'),
         ]);
 
         $description = isset($data['description']) ? trim($data['description']) : '';

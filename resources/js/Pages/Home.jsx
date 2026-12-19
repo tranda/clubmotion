@@ -8,6 +8,7 @@ import { pollTime } from '../Components/Polls/format';
 import useRefreshOnReturn from '../Components/useRefreshOnReturn';
 import PushPrompt from '../Components/PushPrompt';
 import PasskeyPrompt from '../Components/PasskeyPrompt';
+import { __ } from '../i18n';
 
 export default function Home({ nextTrainings = [], nextSession = null, latestNews = [], openPolls = [], offerPasskey = false }) {
     const { auth, appVersion, clubName } = usePage().props;
@@ -39,11 +40,11 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                             <svg className="w-5 h-5" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                 <path d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
                             </svg>
-                            Show Card
+                            {__('Show Card')}
                         </Link>
                     )}
-                    <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Welcome to {clubName || 'ClubMotion'}</h1>
-                    <p className="text-sm sm:text-base text-gray-600">{canManage ? 'Manage your club members and payments efficiently' : 'Your club member portal'}</p>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{__('Welcome to :club', { club: clubName || 'ClubMotion' })}</h1>
+                    <p className="text-sm sm:text-base text-gray-600">{canManage ? __('Manage your club members and payments efficiently') : __('Your club member portal')}</p>
                 </div>
 
                 <div className="flex-1">
@@ -53,15 +54,15 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                     {/* Open polls the member hasn't answered yet */}
                     {openPolls.length > 0 && (
                         <section className="mb-8">
-                            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Your vote is needed</h2>
+                            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">{__('Your vote is needed')}</h2>
                             <div className="grid gap-3 sm:grid-cols-2">
                                 {openPolls.map((p) => (
                                     <Link key={p.id} href={`/polls/${p.id}`} className="flex items-center justify-between gap-3 bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow border-l-4 border-amber-500">
                                         <div className="min-w-0">
                                             <h3 className="font-semibold text-gray-900 leading-snug">{p.question}</h3>
-                                            {p.closes_at && <p className="mt-0.5 text-xs text-gray-500">Open until {pollTime(p.closes_at)}</p>}
+                                            {p.closes_at && <p className="mt-0.5 text-xs text-gray-500">{__('Open until :time', { time: pollTime(p.closes_at) })}</p>}
                                         </div>
-                                        <span className="shrink-0 px-3 py-1.5 text-sm font-medium text-white bg-amber-500 rounded-lg">Vote</span>
+                                        <span className="shrink-0 px-3 py-1.5 text-sm font-medium text-white bg-amber-500 rounded-lg">{__('Vote')}</span>
                                     </Link>
                                 ))}
                             </div>
@@ -72,8 +73,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                     {latestNews.length > 0 && (
                         <section className="mb-8">
                             <div className="mb-2 flex items-baseline justify-between">
-                                <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">News</h2>
-                                <Link href="/news" className="text-xs text-blue-600 hover:underline">All news →</Link>
+                                <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">{__('News')}</h2>
+                                <Link href="/news" className="text-xs text-blue-600 hover:underline">{__('All news →')}</Link>
                             </div>
                             <div className="grid gap-3 sm:grid-cols-2">
                                 {latestNews.map((n) => (
@@ -89,7 +90,7 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
 
                     {/* Next trainings: a light reminder row, set apart from the menu cards */}
                     <section id="next-training" className="mb-8 scroll-mt-20">
-                        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Next trainings</h2>
+                        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">{__('Next trainings')}</h2>
                         {nextSession && (
                             <div className={`mb-3 rounded-lg transition-shadow duration-700 ${highlight ? 'ring-4 ring-blue-300' : ''}`}>
                                 <NextSessionCard session={nextSession} />
@@ -116,8 +117,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Members</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">View and manage club members</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Members')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('View and manage club members')}</p>
                             </Link>
 
                             {/* Attendance Card - Admin/Superuser only */}
@@ -132,8 +133,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Attendance</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Track member attendance</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Attendance')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Track member attendance')}</p>
                             </Link>
 
                             {/* Trainings Card */}
@@ -148,8 +149,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Trainings</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Water and gym trainings and exercises</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Trainings')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Water and gym trainings and exercises')}</p>
                             </Link>
 
                             {/* Payments Card - Admin/Superuser only */}
@@ -164,8 +165,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Payments</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Track membership payments</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Payments')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Track membership payments')}</p>
                             </Link>
 
                             {/* My Payments Card - staff who are also members (own fees, QR code) */}
@@ -181,8 +182,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                             </svg>
                                         </div>
                                     </div>
-                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">My Payments</h2>
-                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Your fees and the QR code to pay</p>
+                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('My Payments')}</h2>
+                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Your fees and the QR code to pay')}</p>
                                 </Link>
                             )}
 
@@ -198,8 +199,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Achievements</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">View personal and club achievements</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Achievements')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('View personal and club achievements')}</p>
                             </Link>
 
                             {/* Ledger Card - Admin/Superuser */}
@@ -215,8 +216,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                             </svg>
                                         </div>
                                     </div>
-                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Ledger</h2>
-                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Daily cash-book: income, expenses, balances</p>
+                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Ledger')}</h2>
+                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Daily cash-book: income, expenses, balances')}</p>
                                 </Link>
                             )}
 
@@ -233,8 +234,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                             </svg>
                                         </div>
                                     </div>
-                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Custom payments</h2>
-                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Per-member payments, not counted into the Ledger</p>
+                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Custom payments')}</h2>
+                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Per-member payments, not counted into the Ledger')}</p>
                                 </Link>
                             )}
 
@@ -251,8 +252,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                             </svg>
                                         </div>
                                     </div>
-                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Notes</h2>
-                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Shared staff notes with images and attachments</p>
+                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Notes')}</h2>
+                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Shared staff notes with images and attachments')}</p>
                                 </Link>
                             )}
 
@@ -269,8 +270,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                             </svg>
                                         </div>
                                     </div>
-                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Tools</h2>
-                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Admin utilities (time calculator, ...)</p>
+                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Tools')}</h2>
+                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Admin utilities (time calculator, ...)')}</p>
                                 </Link>
                             )}
                         </>
@@ -289,8 +290,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                             </svg>
                                         </div>
                                     </div>
-                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Members</h2>
-                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Members of the club (view)</p>
+                                    <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Members')}</h2>
+                                    <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Members of the club (view)')}</p>
                                 </Link>
                             )}
 
@@ -306,8 +307,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">My Profile</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">View your member information</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('My Profile')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('View your member information')}</p>
                             </Link>
 
                             {/* Attendance Card - Regular users */}
@@ -322,8 +323,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Attendance</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">View attendance records</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Attendance')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('View attendance records')}</p>
                             </Link>
 
                             {/* Trainings Card */}
@@ -338,8 +339,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Trainings</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Water and gym trainings and exercises</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Trainings')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Water and gym trainings and exercises')}</p>
                             </Link>
 
                             {/* My Payments Card - Regular users */}
@@ -354,8 +355,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">My Payments</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">View your payment obligations</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('My Payments')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('View your payment obligations')}</p>
                             </Link>
 
                             {/* News Card - Regular users */}
@@ -370,8 +371,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">News</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Club news</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('News')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Club news')}</p>
                             </Link>
 
                             {/* Documents Card - Regular users */}
@@ -386,8 +387,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Documents</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Forms and the statute</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Documents')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Forms and the statute')}</p>
                             </Link>
 
                             {/* Members directory Card - Regular users */}
@@ -402,8 +403,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Members directory</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">Contacts of club members</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Members directory')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('Contacts of club members')}</p>
                             </Link>
 
                             {/* Achievements Card - Regular users */}
@@ -418,8 +419,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                                         </svg>
                                     </div>
                                 </div>
-                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">Achievements</h2>
-                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">View personal and club achievements</p>
+                                <h2 className="text-sm sm:text-base font-semibold leading-tight text-gray-900">{__('Achievements')}</h2>
+                                <p className="mt-1 hidden sm:block text-xs text-gray-500 line-clamp-2">{__('View personal and club achievements')}</p>
                             </Link>
                         </>
                     )}
@@ -429,8 +430,8 @@ export default function Home({ nextTrainings = [], nextSession = null, latestNew
                 {/* Footer - Only on Home page, aligned to bottom */}
                 <div className="mt-auto pt-8 border-t border-gray-200">
                     <div className="flex justify-between items-center text-sm text-gray-600">
-                        <span>Made by Zoran Trandafilovic</span>
-                        <span>Version {appVersion}</span>
+                        <span>{__('Made by Zoran Trandafilovic')}</span>
+                        <span>{__('Version :version', { version: appVersion })}</span>
                     </div>
                 </div>
             </div>

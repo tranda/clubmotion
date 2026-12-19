@@ -59,24 +59,24 @@ class ExerciseController extends Controller
         $exercise = new Exercise(['created_by' => auth()->id()]);
         $this->save($request, $exercise);
 
-        return redirect()->route('trainings.exercises.index')->with('success', 'Exercise saved.');
+        return redirect()->route('trainings.exercises.index')->with('success', __('Exercise saved.'));
     }
 
     public function update(Request $request, Exercise $exercise)
     {
         $this->save($request, $exercise);
 
-        return redirect()->route('trainings.exercises.index')->with('success', 'Exercise saved.');
+        return redirect()->route('trainings.exercises.index')->with('success', __('Exercise saved.'));
     }
 
     public function destroy(Exercise $exercise)
     {
         if ($exercise->trainingExercises()->exists()) {
-            return back()->with('error', 'This exercise is used in trainings and cannot be deleted.');
+            return back()->with('error', __('This exercise is used in trainings and cannot be deleted.'));
         }
         $exercise->delete();
 
-        return redirect()->route('trainings.exercises.index')->with('success', 'Exercise deleted.');
+        return redirect()->route('trainings.exercises.index')->with('success', __('Exercise deleted.'));
     }
 
     private function save(Request $request, Exercise $exercise): void

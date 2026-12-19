@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { __ } from '../i18n';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = [__('January'), __('February'), __('March'), __('April'), __('May'), __('June'),
+    __('July'), __('August'), __('September'), __('October'), __('November'), __('December')];
 
 const pad = (n) => String(n).padStart(2, '0');
 const daysIn = (year, month) => new Date(year || 2000, month, 0).getDate();
@@ -30,20 +31,20 @@ export default function BirthDateSelect({ id, value, onChange, className }) {
 
     return (
         <div className="grid grid-cols-3 gap-2">
-            <select id={id} aria-label="Day" value={parts.day} onChange={(e) => update('day', e.target.value)} className={className}>
-                <option value="">Day</option>
+            <select id={id} aria-label={__('Day')} value={parts.day} onChange={(e) => update('day', e.target.value)} className={className}>
+                <option value="">{__('Day')}</option>
                 {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
                     <option key={d} value={d}>{d}</option>
                 ))}
             </select>
-            <select aria-label="Month" value={parts.month} onChange={(e) => update('month', e.target.value)} className={className}>
-                <option value="">Month</option>
+            <select aria-label={__('Month')} value={parts.month} onChange={(e) => update('month', e.target.value)} className={className}>
+                <option value="">{__('Month')}</option>
                 {MONTHS.map((m, i) => (
                     <option key={m} value={i + 1}>{m}</option>
                 ))}
             </select>
-            <select aria-label="Year" value={parts.year} onChange={(e) => update('year', e.target.value)} className={className}>
-                <option value="">Year</option>
+            <select aria-label={__('Year')} value={parts.year} onChange={(e) => update('year', e.target.value)} className={className}>
+                <option value="">{__('Year')}</option>
                 {years.map((y) => (
                     <option key={y} value={y}>{y}</option>
                 ))}

@@ -73,7 +73,7 @@ class MemberCardController extends Controller
             ToolSetting::set('card_background', '');
         }
 
-        return back()->with('success', 'Member card settings saved.');
+        return back()->with('success', __('Member card settings saved.'));
     }
 
     public static function config(): array

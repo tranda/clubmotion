@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
+import { __ } from '../i18n';
 
 // Lowercase without diacritics, so "zivko" finds "Živko" and "dorde" finds "Đorđe".
 const fold = (s) => (s || '')
@@ -21,7 +22,7 @@ export default function ViewAsMemberModal({ onClose }) {
         fetch('/impersonate/candidates', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
             .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
             .then(setMembers)
-            .catch(() => setError('Could not load members.'));
+            .catch(() => setError(__('Could not load members.')));
     }, []);
 
     const results = useMemo(() => {
@@ -49,21 +50,21 @@ export default function ViewAsMemberModal({ onClose }) {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-center z-[60] p-4 pt-24" onClick={onClose}>
             <div className="bg-white rounded-lg w-full max-w-md shadow-xl" onClick={(e) => e.stopPropagation()}>
                 <div className="p-4 border-b border-gray-200">
-                    <h2 className="text-lg font-bold text-gray-900 mb-2">View as member</h2>
+                    <h2 className="text-lg font-bold text-gray-900 mb-2">{__('View as member')}</h2>
                     <input
                         ref={inputRef}
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={onKeyDown}
-                        placeholder="Search by name or ID…"
+                        placeholder={__('Search by name or ID…')}
                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                 </div>
                 <ul className="max-h-[50vh] overflow-y-auto py-1">
                     {error && <li className="px-4 py-3 text-sm text-red-600">{error}</li>}
-                    {!error && members === null && <li className="px-4 py-3 text-sm text-gray-500">Loading…</li>}
-                    {members && results.length === 0 && <li className="px-4 py-3 text-sm text-gray-500">No members found.</li>}
+                    {!error && members === null && <li className="px-4 py-3 text-sm text-gray-500">{__('Loading…')}</li>}
+                    {members && results.length === 0 && <li className="px-4 py-3 text-sm text-gray-500">{__('No members found.')}</li>}
                     {results.map((m, i) => (
                         <li key={m.id}>
                             <button
@@ -82,8 +83,8 @@ export default function ViewAsMemberModal({ onClose }) {
                     ))}
                 </ul>
                 <div className="p-3 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500">
-                    <span>Read-only while viewing. Only members with a login.</span>
-                    <button type="button" onClick={onClose} className="px-3 py-1.5 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 text-sm">Close</button>
+                    <span>{__('Read-only while viewing. Only members with a login.')}</span>
+                    <button type="button" onClick={onClose} className="px-3 py-1.5 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 text-sm">{__('Close')}</button>
                 </div>
             </div>
         </div>

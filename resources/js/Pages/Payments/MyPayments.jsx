@@ -3,12 +3,15 @@ import { Link } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import PaymentSlipCard from '../../Components/Payments/PaymentSlipCard';
 import { StatusBadge, METHOD_LABELS, formatDate, formatMoney, extrasLabel, stayLabel, paidLabel } from '../../Components/CompetitionFees/format';
+import { __, numberLocale } from '../../i18n';
+
+const methodLabel = (method) => ({ cash: __('Cash'), card: __('Card'), bank_transfer: __('Bank transfer') }[method] || method);
 
 export default function MyPayments({ member, year, payments, availableYears, competitionFees = [], slip = null }) {
     const monthNames = {
-        1: 'January', 2: 'February', 3: 'March', 4: 'April',
-        5: 'May', 6: 'June', 7: 'July', 8: 'August',
-        9: 'September', 10: 'October', 11: 'November', 12: 'December'
+        1: __('January'), 2: __('February'), 3: __('March'), 4: __('April'),
+        5: __('May'), 6: __('June'), 7: __('July'), 8: __('August'),
+        9: __('September'), 10: __('October'), 11: __('November'), 12: __('December')
     };
 
     const getStatusBadge = (status) => {
@@ -23,10 +26,10 @@ export default function MyPayments({ member, year, payments, availableYears, com
         };
 
         const labels = {
-            paid: '✓ Paid',
-            pending: '○ Pending',
-            overdue: '! Overdue',
-            exempt: '− Exempt',
+            paid: __('✓ Paid'),
+            pending: __('○ Pending'),
+            overdue: __('! Overdue'),
+            exempt: __('− Exempt'),
         };
 
         return (
@@ -83,11 +86,11 @@ export default function MyPayments({ member, year, payments, availableYears, com
     return (
         <Layout>
             <div className="py-4 max-w-4xl mx-auto">
-                <h1 className="text-2xl font-bold text-gray-800 mb-4">My Payments</h1>
+                <h1 className="text-2xl font-bold text-gray-800 mb-4">{__('My Payments')}</h1>
 
                 <div className="flex gap-2 border-b border-gray-200 mb-6">
-                    {tabButton('membership', 'Membership Fees')}
-                    {tabButton('competition', `Competition Fees${competitionFees.length ? ` (${competitionFees.length})` : ''}`)}
+                    {tabButton('membership', __('Membership Fees'))}
+                    {tabButton('competition', `${__('Competition Fees')}${competitionFees.length ? ` (${competitionFees.length})` : ''}`)}
                 </div>
 
                 {tab === 'membership' && (<>
@@ -98,12 +101,12 @@ export default function MyPayments({ member, year, payments, availableYears, com
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
                         <div>
                             <h2 className="text-lg sm:text-xl font-semibold">{member.name}</h2>
-                            <p className="text-gray-600 text-sm sm:text-base">Membership #{member.membership_number}</p>
+                            <p className="text-gray-600 text-sm sm:text-base">{__('Membership #:number', { number: member.membership_number })}</p>
                         </div>
                         <div className="sm:text-right">
-                            <div className="text-sm text-gray-600">Total Paid ({year})</div>
+                            <div className="text-sm text-gray-600">{__('Total Paid (:year)', { year })}</div>
                             <div className="text-xl sm:text-2xl font-bold text-green-600">
-                                {totalPaid.toLocaleString()} RSD
+                                {totalPaid.toLocaleString(numberLocale())} RSD
                             </div>
                         </div>
                     </div>
@@ -128,19 +131,19 @@ export default function MyPayments({ member, year, payments, availableYears, com
                         <thead className="bg-gray-50">
                             <tr>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Month
+                                    {__('Month')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Amount
+                                    {__('Amount')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Status
+                                    {__('Status')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Date
+                                    {__('Date')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Method
+                                    {__('Method')}
                                 </th>
                             </tr>
                         </thead>
@@ -152,7 +155,7 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                             {monthNames[payment.payment_month]}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                            {payment.paid_amount ? `${parseFloat(payment.paid_amount).toLocaleString()} RSD` : '−'}
+                                            {payment.paid_amount ? `${parseFloat(payment.paid_amount).toLocaleString(numberLocale())} RSD` : '−'}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             {getStatusBadge(payment.payment_status)}
@@ -160,15 +163,15 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                             {payment.payment_date || '−'}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
-                                            {payment.payment_method ? payment.payment_method.replace('_', ' ') : '−'}
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {methodLabel(payment.payment_method) || '−'}
                                         </td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
                                     <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
-                                        No payment records found for {year}
+                                        {__('No payment records found for :year', { year })}
                                     </td>
                                 </tr>
                             )}
@@ -188,19 +191,19 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                     {getStatusBadge(payment.payment_status)}
                                 </div>
                                 <div className="text-lg font-semibold text-gray-900 mb-1">
-                                    {payment.paid_amount ? `${parseFloat(payment.paid_amount).toLocaleString()} RSD` : '−'}
+                                    {payment.paid_amount ? `${parseFloat(payment.paid_amount).toLocaleString(numberLocale())} RSD` : '−'}
                                 </div>
                                 <div className="text-sm text-gray-500">
-                                    {payment.payment_date || 'No date'}
+                                    {payment.payment_date || __('No date')}
                                     {payment.payment_method && (
-                                        <span className="ml-2 capitalize">• {payment.payment_method.replace('_', ' ')}</span>
+                                        <span className="ml-2">• {methodLabel(payment.payment_method)}</span>
                                     )}
                                 </div>
                             </div>
                         ))
                     ) : (
                         <div className="px-6 py-12 text-center text-gray-500">
-                            No payment records found for {year}
+                            {__('No payment records found for :year', { year })}
                         </div>
                     )}
                 </div>
@@ -208,7 +211,7 @@ export default function MyPayments({ member, year, payments, availableYears, com
 
                 {/* Competition Fees (all years) */}
                 {tab === 'competition' && competitionFees.length === 0 && (
-                    <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">No competition fees yet.</div>
+                    <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">{__('No competition fees yet.')}</div>
                 )}
                 {tab === 'competition' && competitionFees.length > 0 && (
                     <div>
@@ -219,7 +222,7 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                     onChange={(e) => setCompYear(e.target.value)}
                                     className="px-3 py-2 border border-gray-300 rounded-lg bg-white"
                                 >
-                                    <option value="">All years</option>
+                                    <option value="">{__('All years')}</option>
                                     {competitionYears.map((y) => <option key={y} value={y}>{y}</option>)}
                                 </select>
                             </div>
@@ -237,26 +240,26 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                                     {cf.competition.location && ` • ${cf.competition.location}`}
                                                 </div>
                                                 <div className="text-sm text-gray-700 mt-1">
-                                                    Registered as {cf.role === 'supporter' ? 'Supporter' : 'Athlete'}
+                                                    {cf.role === 'supporter' ? __('Registered as Supporter') : __('Registered as Athlete')}
                                                     {extrasLabel(cf) && <span className="text-gray-500"> · {extrasLabel(cf)}</span>}
                                                 </div>
                                                 {cf.stay && cf.stay.check_in && (
-                                                    <div className="text-sm text-gray-700">Stay: {stayLabel(cf.stay)}</div>
+                                                    <div className="text-sm text-gray-700">{__('Stay: :dates', { dates: stayLabel(cf.stay) })}</div>
                                                 )}
                                             </div>
                                             <StatusBadge status={cf.payment_status} />
                                         </div>
                                         <div className="grid grid-cols-3 gap-2 text-sm">
                                             <div>
-                                                <div className="text-gray-500">Fee</div>
+                                                <div className="text-gray-500">{__('Fee')}</div>
                                                 <div className="font-medium text-gray-900">{formatMoney(cf.fee_amount, cur)}</div>
                                             </div>
                                             <div>
-                                                <div className="text-gray-500">Paid</div>
+                                                <div className="text-gray-500">{__('Paid')}</div>
                                                 <div className="font-medium text-green-700">{formatMoney(cf.paid_amount, cur)}</div>
                                             </div>
                                             <div>
-                                                <div className="text-gray-500">{cf.overpaid_amount > 0 ? 'Overpaid' : 'Remaining'}</div>
+                                                <div className="text-gray-500">{cf.overpaid_amount > 0 ? __('Overpaid') : __('Remaining')}</div>
                                                 <div className={`font-medium ${cf.overpaid_amount > 0 ? 'text-blue-700' : cf.remaining_amount > 0 ? 'text-red-700' : 'text-gray-900'}`}>
                                                     {formatMoney(cf.overpaid_amount > 0 ? cf.overpaid_amount : cf.remaining_amount, cur)}
                                                 </div>
@@ -269,7 +272,7 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                                         <span>
                                                             {formatDate(pay.paid_at)} • {METHOD_LABELS[pay.payment_method] || pay.payment_method}
                                                             {(pay.paid_by || pay.for) && (
-                                                                <span className="block text-xs text-gray-500">{[pay.paid_by && `paid by ${pay.paid_by}`, pay.for && `for ${pay.for}`].filter(Boolean).join(' · ')}</span>
+                                                                <span className="block text-xs text-gray-500">{[pay.paid_by && __('paid by :name', { name: pay.paid_by }), pay.for && __('for :name', { name: pay.for })].filter(Boolean).join(' · ')}</span>
                                                             )}
                                                         </span>
                                                         <span className="font-medium text-gray-900 whitespace-nowrap">{paidLabel(pay, cur)}</span>
@@ -279,7 +282,7 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                         )}
                                         {cf.rooms && cf.rooms.length > 0 && (
                                             <div className="mt-3 pt-3 border-t border-gray-100">
-                                                <div className="text-sm font-medium text-gray-700 mb-2">Room plan</div>
+                                                <div className="text-sm font-medium text-gray-700 mb-2">{__('Room plan')}</div>
                                                 <div className="space-y-3">
                                                     {cf.rooms.map((room) => {
                                                         const left = Math.round((room.fee - room.paid) * 100) / 100;
@@ -287,19 +290,19 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                                         <div key={room.id} className={`rounded-lg border overflow-hidden bg-white ${room.is_mine ? 'border-indigo-500 border-2' : 'border-gray-200'}`}>
                                                             <div className="px-3 py-2 bg-indigo-50 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                                                                 <span className="inline-flex items-center px-2 py-0.5 rounded-md font-semibold bg-indigo-600 text-white">{room.title}</span>
-                                                                <span className={room.used > room.beds ? 'text-red-600 font-medium' : 'text-gray-600'}>{room.beds}-bed · {room.used}/{room.beds} beds</span>
+                                                                <span className={room.used > room.beds ? 'text-red-600 font-medium' : 'text-gray-600'}>{__(':beds-bed · :used/:beds beds', { beds: room.beds, used: room.used })}</span>
                                                                 {(room.fee > 0 || room.paid > 0) && (
                                                                     <span>
-                                                                        · paid <strong className="text-green-700">{formatMoney(room.paid, cur)}</strong> / <strong className="text-gray-800">{formatMoney(room.fee, cur)}</strong>
-                                                                        {left > 0 && <span className="text-red-700"> · {formatMoney(left, cur)} left</span>}
+                                                                        · {__('paid')} <strong className="text-green-700">{formatMoney(room.paid, cur)}</strong> / <strong className="text-gray-800">{formatMoney(room.fee, cur)}</strong>
+                                                                        {left > 0 && <span className="text-red-700"> · {__(':amount left', { amount: formatMoney(left, cur) })}</span>}
                                                                         {left < 0 && <span className="text-blue-700"> · +{formatMoney(-left, cur)}</span>}
                                                                     </span>
                                                                 )}
                                                                 {stayLabel(room) && <span className="text-gray-500">· {stayLabel(room)}</span>}
-                                                                {room.is_mine && <span className="ml-auto font-medium text-indigo-700">Your room</span>}
+                                                                {room.is_mine && <span className="ml-auto font-medium text-indigo-700">{__('Your room')}</span>}
                                                             </div>
                                                             {room.occupants.length === 0 ? (
-                                                                <div className="px-3 py-2 text-xs text-gray-400">Empty</div>
+                                                                <div className="px-3 py-2 text-xs text-gray-400">{__('Empty')}</div>
                                                             ) : (
                                                                 <ul className="divide-y divide-gray-100">
                                                                     {room.occupants.map((o) => (
@@ -307,10 +310,10 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                                                             <div className="flex items-start justify-between gap-2">
                                                                                 <div className="text-sm font-medium text-gray-900">
                                                                                     {o.name}
-                                                                                    {o.kind === 'guest' && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">Guest</span>}
-                                                                                    {o.role === 'supporter' && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Supporter</span>}
+                                                                                    {o.kind === 'guest' && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">{__('Guest')}</span>}
+                                                                                    {o.role === 'supporter' && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">{__('Supporter')}</span>}
                                                                                     <div className="text-xs text-gray-600 font-normal">
-                                                                                        {[o.extras, o.accommodation != null && `accommodation ${formatMoney(o.accommodation, cur)}`, o.kind === 'guest' && `counts towards ${o.guest_of}'s fee`].filter(Boolean).join(' · ')}
+                                                                                        {[o.extras, o.accommodation != null && __('accommodation :amount', { amount: formatMoney(o.accommodation, cur) }), o.kind === 'guest' && __('counts towards :name\'s fee', { name: o.guest_of })].filter(Boolean).join(' · ')}
                                                                                     </div>
                                                                                 </div>
                                                                                 <StatusBadge status={o.status} />
@@ -318,8 +321,8 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                                                             <div className="mt-0.5 text-sm text-gray-600">
                                                                                 {formatMoney(o.paid, cur)} / {formatMoney(o.fee, cur)}
                                                                                 {o.overpaid > 0
-                                                                                    ? <span className="text-blue-700"> · +{formatMoney(o.overpaid, cur)} overpaid</span>
-                                                                                    : o.remaining > 0 && <span className="text-red-700"> · {formatMoney(o.remaining, cur)} left</span>}
+                                                                                    ? <span className="text-blue-700"> · {__('+:amount overpaid', { amount: formatMoney(o.overpaid, cur) })}</span>
+                                                                                    : o.remaining > 0 && <span className="text-red-700"> · {__(':amount left', { amount: formatMoney(o.remaining, cur) })}</span>}
                                                                             </div>
                                                                             {o.payments?.length > 0 && (
                                                                                 <ul className="mt-1 space-y-0.5 text-xs text-gray-600">
@@ -327,7 +330,7 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                                                                         <li key={pay.id} className="flex justify-between gap-3">
                                                                                             <span>
                                                                                                 {formatDate(pay.paid_at)} • {METHOD_LABELS[pay.payment_method] || pay.payment_method}
-                                                                                                {pay.paid_by && <span className="text-gray-500"> · paid by {pay.paid_by}</span>}
+                                                                                                {pay.paid_by && <span className="text-gray-500"> · {__('paid by :name', { name: pay.paid_by })}</span>}
                                                                                             </span>
                                                                                             <span className="font-medium text-gray-800 whitespace-nowrap">{paidLabel(pay, cur)}</span>
                                                                                         </li>
@@ -350,7 +353,7 @@ export default function MyPayments({ member, year, payments, availableYears, com
                                                     href={`/payments/competition-fees/${cf.competition_id}/room-planner`}
                                                     className="inline-flex items-center px-3 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700"
                                                 >
-                                                    Trip planner (rooms &amp; fees)
+                                                    {__('Trip planner (rooms & fees)')}
                                                 </Link>
                                             </div>
                                         )}

@@ -132,18 +132,18 @@ class PollController extends Controller
     public function vote(Request $request, Poll $poll)
     {
         $member = self::voter($request->user());
-        abort_unless($member, 403, 'Only active members can vote.');
+        abort_unless($member, 403, __('Only active members can vote.'));
         if (!$poll->isOpen()) {
-            throw ValidationException::withMessages(['vote' => 'This poll is closed.']);
+            throw ValidationException::withMessages(['vote' => __('This poll is closed.')]);
         }
 
         $ids = array_values(array_unique(array_map('intval', (array) $request->input('options', []))));
         $valid = $poll->options()->pluck('id')->all();
         if (!$ids || array_diff($ids, $valid)) {
-            throw ValidationException::withMessages(['vote' => 'Choose an answer.']);
+            throw ValidationException::withMessages(['vote' => __('Choose an answer.')]);
         }
         if (!$poll->multiple && count($ids) > 1) {
-            throw ValidationException::withMessages(['vote' => 'Choose only one answer.']);
+            throw ValidationException::withMessages(['vote' => __('Choose only one answer.')]);
         }
 
         try {
@@ -153,7 +153,7 @@ class PollController extends Controller
 
                 if ($poll->anonymous) {
                     if ($already) {
-                        throw ValidationException::withMessages(['vote' => 'You have already voted. Anonymous votes can\'t be changed.']);
+                        throw ValidationException::withMessages(['vote' => __('You have already voted. Anonymous votes can\'t be changed.')]);
                     }
                     DB::table('poll_voters')->insert(['poll_id' => $poll->id, 'member_id' => $member->id]);
                     PollOption::whereIn('id', $ids)->increment('votes_count');
@@ -176,10 +176,10 @@ class PollController extends Controller
             });
         } catch (QueryException $e) {
             // Two votes at the same moment: the unique index keeps only one.
-            throw ValidationException::withMessages(['vote' => 'You have already voted.']);
+            throw ValidationException::withMessages(['vote' => __('You have already voted.')]);
         }
 
-        return back()->with('success', 'Thank you for voting.');
+        return back()->with('success', __('Thank you for voting.'));
     }
 
     // ─── Admin ───────────────────────────────────────────────────────────────
@@ -229,13 +229,13 @@ class PollController extends Controller
 
         if ($request->boolean('notify')) {
             try {
-                (new OneSignalPush)->toEveryone('New poll', $poll->question, url('/polls/' . $poll->id));
+                (new OneSignalPush)->toEveryone(OneSignalPush::inEachLanguage(fn () => __('New poll')), $poll->question, url('/polls/' . $poll->id));
             } catch (\Throwable $e) {
                 Log::warning('Poll push failed', ['poll' => $poll->id, 'message' => $e->getMessage()]);
             }
         }
 
-        return redirect('/polls/' . $poll->id)->with('success', 'The poll is open for voting.');
+        return redirect('/polls/' . $poll->id)->with('success', __('The poll is open for voting.'));
     }
 
     public function update(Request $request, Poll $poll)
@@ -258,13 +258,13 @@ class PollController extends Controller
             }
         });
 
-        return redirect('/polls/' . $poll->id)->with('success', 'Poll saved.');
+        return redirect('/polls/' . $poll->id)->with('success', __('Poll saved.'));
     }
 
     public function close(Poll $poll)
     {
         $poll->update(['closed_at' => now()]);
-        return back()->with('success', 'The poll is closed.');
+        return back()->with('success', __('The poll is closed.'));
     }
 
     public function reopen(Poll $poll)
@@ -273,13 +273,13 @@ class PollController extends Controller
             'closed_at' => null,
             'closes_at' => $poll->closes_at && $poll->closes_at->isPast() ? null : $poll->closes_at,
         ]);
-        return back()->with('success', 'The poll is open again.');
+        return back()->with('success', __('The poll is open again.'));
     }
 
     public function destroy(Poll $poll)
     {
         $poll->delete(); // options, voters and votes go with it
-        return redirect('/polls')->with('success', 'The poll was deleted.');
+        return redirect('/polls')->with('success', __('The poll was deleted.'));
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
@@ -310,7 +310,7 @@ class PollController extends Controller
         if (!empty($data['closes_at'])) {
             $closes = Carbon::createFromFormat('Y-m-d\TH:i', $data['closes_at'], self::TZ)->utc();
             if ($closes->isPast()) {
-                throw ValidationException::withMessages(['closes_at' => 'Pick a time in the future, or leave it empty.']);
+                throw ValidationException::withMessages(['closes_at' => __('Pick a time in the future, or leave it empty.')]);
             }
         }
 
@@ -323,10 +323,10 @@ class PollController extends Controller
         if ($withOptions) {
             $options = array_values(array_filter(array_map(fn ($o) => (string) Utf8Text::plain((string) $o), $data['options']), fn ($o) => $o !== ''));
             if (count($options) < 2) {
-                throw ValidationException::withMessages(['options' => 'Give at least two answers.']);
+                throw ValidationException::withMessages(['options' => __('Give at least two answers.')]);
             }
             if (count(array_unique(array_map('mb_strtolower', $options))) !== count($options)) {
-                throw ValidationException::withMessages(['options' => 'Two answers are the same.']);
+                throw ValidationException::withMessages(['options' => __('Two answers are the same.')]);
             }
             $out += ['anonymous' => (bool) $data['anonymous'], 'multiple' => (bool) $data['multiple'], 'options' => $options];
         }

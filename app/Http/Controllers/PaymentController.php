@@ -148,7 +148,7 @@ class PaymentController extends Controller
         $user = auth()->user();
 
         if (!$user->member) {
-            abort(404, 'Member profile not found');
+            abort(404, __('Member profile not found'));
         }
 
         $year = $request->input('year', date('Y'));

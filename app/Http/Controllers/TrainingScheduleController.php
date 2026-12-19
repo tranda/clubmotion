@@ -183,8 +183,8 @@ class TrainingScheduleController extends Controller
 
         $coming = TrainingSignup::where('date', $o['date'])->where('session_type_id', $o['session_type']['id'])
             ->where('start_time', self::dbTime($o['start']))->count();
-        $title = $member->name . ($action === 'in' ? ' is coming' : " can't come");
-        $message = self::pushWhen($o) . ' · ' . $coming . ' coming';
+        $title = OneSignalPush::inEachLanguage(fn () => __($action === 'in' ? ':name is coming' : ":name can't come", ['name' => $member->name]));
+        $message = OneSignalPush::inEachLanguage(fn () => self::pushWhen($o) . ' · ' . trans_choice(':count coming|:count coming', $coming));
         try {
             (new OneSignalPush)->toExternalIds($staff, $title, $message, url('/schedule/history'));
         } catch (\Throwable $e) {
@@ -263,15 +263,15 @@ class TrainingScheduleController extends Controller
 
         $member = $request->user()->member;
         if (!$member || !$member->is_active) {
-            abort(403, 'Only active members can sign up for trainings.');
+            abort(403, __('Only active members can sign up for trainings.'));
         }
 
         $next = self::nextOccurrence();
         if (!$next || $next['date'] !== $data['date'] || $next['session_type']['id'] !== (int) $data['session_type_id'] || $next['start'] !== $data['start']) {
-            throw ValidationException::withMessages(['signup' => 'The next training has changed. Please refresh the page.']);
+            throw ValidationException::withMessages(['signup' => __('The next training has changed. Please refresh the page.')]);
         }
         if ($next['cancelled'] && $request->isMethod('post')) {
-            throw ValidationException::withMessages(['signup' => 'This training is cancelled.']);
+            throw ValidationException::withMessages(['signup' => __('This training is cancelled.')]);
         }
 
         return [$member, $next];
@@ -299,13 +299,14 @@ class TrainingScheduleController extends Controller
             'reason' => $reason, 'cancelled_by' => $request->user()->id, 'created_at' => now(), 'updated_at' => now(),
         ]);
         if (!$added) {
-            return back()->with('error', 'This training was already cancelled, so no new notification was sent.');
+            return back()->with('error', __('This training was already cancelled, so no new notification was sent.'));
         }
 
-        $message = self::pushWhen($occurrence) . ($reason ? ' – ' . $reason : '');
-        $this->notifyMembers($occurrence, 'Training cancelled', $message, (bool) ($data['notify_all'] ?? false));
+        $title = OneSignalPush::inEachLanguage(fn () => __('Training cancelled'));
+        $message = OneSignalPush::inEachLanguage(fn () => self::pushWhen($occurrence) . ($reason ? ' – ' . $reason : ''));
+        $this->notifyMembers($occurrence, $title, $message, (bool) ($data['notify_all'] ?? false));
 
-        return back()->with('success', 'The training is cancelled.');
+        return back()->with('success', __('The training is cancelled.'));
     }
 
     public function restoreOccurrence(Request $request)
@@ -329,11 +330,13 @@ class TrainingScheduleController extends Controller
             $occurrence = collect(self::occurrences(null, 56))->first(fn ($o) => $o['date'] === $data['date']
                 && $o['session_type']['id'] === (int) $data['session_type_id'] && $o['start'] === $data['start']);
             if ($occurrence) {
-                $this->notifyMembers($occurrence, 'Training is back on', self::pushWhen($occurrence) . ' – the training is on after all.', (bool) ($data['notify_all'] ?? false));
+                $title = OneSignalPush::inEachLanguage(fn () => __('Training is back on'));
+                $message = OneSignalPush::inEachLanguage(fn () => self::pushWhen($occurrence) . ' – ' . __('the training is on after all.'));
+                $this->notifyMembers($occurrence, $title, $message, (bool) ($data['notify_all'] ?? false));
             }
         }
 
-        return back()->with('success', 'The training is back on.');
+        return back()->with('success', __('The training is back on.'));
     }
 
     // A training of the schedule in the next 8 weeks that hasn't ended yet.
@@ -344,16 +347,18 @@ class TrainingScheduleController extends Controller
                 return $o;
             }
         }
-        throw ValidationException::withMessages(['cancel' => 'This training is not in the schedule any more. Please refresh the page.']);
+        throw ValidationException::withMessages(['cancel' => __('This training is not in the schedule any more. Please refresh the page.')]);
     }
 
     // Push to the members who signed up, or to everyone who allowed notifications.
     private static function pushWhen(array $o): string
     {
-        return Carbon::parse($o['date'], self::TZ)->format('D j M') . ', ' . $o['start'];
+        $date = Carbon::parse($o['date'], self::TZ);
+        $day = app()->getLocale() === 'sr' ? $date->locale('sr_Latn')->translatedFormat('D j. M') : $date->format('D j M');
+        return $day . ', ' . $o['start'];
     }
 
-    private function notifyMembers(array $o, string $title, string $message, bool $everyone): void
+    private function notifyMembers(array $o, array $title, array $message, bool $everyone): void
     {
         if (!OneSignalPush::isConfigured()) return;
         $url = url('/next-training');
@@ -414,37 +419,37 @@ class TrainingScheduleController extends Controller
     public function storePeriod(Request $request)
     {
         SchedulePeriod::create($this->validatePeriod($request));
-        return back()->with('success', 'Period added.');
+        return back()->with('success', __('Period added.'));
     }
 
     public function updatePeriod(Request $request, SchedulePeriod $period)
     {
         $period->update($this->validatePeriod($request, $period));
-        return back()->with('success', 'Period saved.');
+        return back()->with('success', __('Period saved.'));
     }
 
     public function destroyPeriod(SchedulePeriod $period)
     {
         $period->delete();
-        return back()->with('success', 'Period deleted.');
+        return back()->with('success', __('Period deleted.'));
     }
 
     public function storeSlot(Request $request, SchedulePeriod $period)
     {
         $period->slots()->create($this->validateSlot($request, $period));
-        return back()->with('success', 'Training added.');
+        return back()->with('success', __('Training added.'));
     }
 
     public function updateSlot(Request $request, ScheduleSlot $slot)
     {
         $slot->update($this->validateSlot($request, $slot->period, $slot));
-        return back()->with('success', 'Training saved.');
+        return back()->with('success', __('Training saved.'));
     }
 
     public function destroySlot(ScheduleSlot $slot)
     {
         $slot->delete();
-        return back()->with('success', 'Training deleted.');
+        return back()->with('success', __('Training deleted.'));
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
@@ -460,7 +465,7 @@ class TrainingScheduleController extends Controller
         foreach (['start_md', 'end_md'] as $field) {
             [$m, $d] = array_map('intval', explode('-', $data[$field]));
             if (!checkdate($m, $d, 2024)) {
-                throw ValidationException::withMessages([$field => 'Not a valid day of the year.']);
+                throw ValidationException::withMessages([$field => __('Not a valid day of the year.')]);
             }
         }
 
@@ -486,7 +491,7 @@ class TrainingScheduleController extends Controller
             ->when($current, fn ($q) => $q->where('id', '!=', $current->id))
             ->exists();
         if ($clash) {
-            throw ValidationException::withMessages(['start_time' => 'This day already has a training of this type starting at this time.']);
+            throw ValidationException::withMessages(['start_time' => __('This day already has a training of this type starting at this time.')]);
         }
 
         $data['start_time'] = self::dbTime($data['start_time']);

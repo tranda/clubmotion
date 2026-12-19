@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { TYPE_LABELS, isToday, todayIso } from './shared';
 import ShareWhatsApp from '../ShareWhatsApp';
 import { CancelTraining, signupMessage } from './occurrence';
+import { __, __n, dateLocale, sessionTypeName } from '../../i18n';
 
 const SHOWN_NAMES = 12;
 
@@ -30,7 +31,7 @@ export default function NextSessionCard({ session }) {
         >
             {cancelled && (
                 <div className="mb-2">
-                    <span className="inline-block rounded bg-red-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Cancelled</span>
+                    <span className="inline-block rounded bg-red-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">{__('Cancelled [training]')}</span>
                     {cancelled.reason && <span className="ml-2 text-sm font-medium text-red-800">{cancelled.reason}</span>}
                 </div>
             )}
@@ -40,13 +41,13 @@ export default function NextSessionCard({ session }) {
                     <div className={`text-lg font-semibold ${cancelled ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
                         {session.start}{session.end ? `–${session.end}` : ''}
                         <span className="ml-2 text-base font-normal text-gray-600">
-                            {session.label || session.session_type.name}
+                            {session.label || sessionTypeName(session.session_type.name)}
                             {session.training_type && !session.label ? ` · ${TYPE_LABELS[session.training_type]}` : ''}
                         </span>
                     </div>
                     {session.training_id && (
                         <Link href={`/trainings/${session.training_id}`} className="text-sm text-blue-600 hover:text-blue-800">
-                            What's in the training →
+                            {__('What\'s in the training →')}
                         </Link>
                     )}
                 </div>
@@ -56,10 +57,10 @@ export default function NextSessionCard({ session }) {
                 session.mine ? (
                     <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
                         <div className="w-full sm:w-auto sm:min-w-[16rem] rounded-xl bg-green-100 px-6 py-3.5 text-center text-lg font-bold text-green-800">
-                            ✓ You're coming
+                            {__('✓ You\'re coming')}
                         </div>
                         <button type="button" onClick={cancel} disabled={disabled} className="self-center text-sm text-gray-500 underline hover:text-gray-700 disabled:opacity-50">
-                            Cancel
+                            {__('Cancel')}
                         </button>
                     </div>
                 ) : (
@@ -69,7 +70,7 @@ export default function NextSessionCard({ session }) {
                         disabled={disabled}
                         className="mt-4 w-full sm:w-auto sm:min-w-[16rem] rounded-xl bg-blue-600 px-8 py-4 text-lg font-bold text-white shadow-md hover:bg-blue-700 active:bg-blue-800 disabled:bg-gray-400"
                     >
-                        I'm coming
+                        {__('I\'m coming')}
                     </button>
                 )
             )}
@@ -78,13 +79,13 @@ export default function NextSessionCard({ session }) {
 
             {cancelled && session.following && (
                 <p className="mt-2 text-sm text-gray-700">
-                    Next training after that: <span className="font-medium">{dayLabel(session.following.date)}, {session.following.start}</span>
+                    {__('Next training after that:')} <span className="font-medium">{dayLabel(session.following.date)}, {session.following.start}</span>
                 </p>
             )}
 
             {(canManage || session.can_cancel) && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {!cancelled && canManage && <ShareWhatsApp text={signupMessage(session)} label="Ask on WhatsApp who's coming" />}
+                    {!cancelled && canManage && <ShareWhatsApp text={signupMessage(session)} label={__('Ask on WhatsApp who\'s coming')} />}
                     {session.can_cancel && <CancelTraining occurrence={session} />}
                 </div>
             )}
@@ -92,10 +93,10 @@ export default function NextSessionCard({ session }) {
             <div className="mt-3 border-t border-gray-100 pt-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        {session.coming.length === 0 ? 'Nobody signed up yet' : `${session.coming.length} coming`}
+                        {session.coming.length === 0 ? __('Nobody signed up yet') : __n(':count coming|:count coming', session.coming.length)}
                     </span>
                     {session.history_url && (
-                        <Link href={session.history_url} className="rounded-lg bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">Sign-up history</Link>
+                        <Link href={session.history_url} className="rounded-lg bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200">{__('Sign-up history')}</Link>
                     )}
                 </div>
                 {session.coming.length > 0 && (
@@ -111,7 +112,7 @@ export default function NextSessionCard({ session }) {
                         </ol>
                         {hidden > 0 && (
                             <button type="button" onClick={() => setShowAll(true)} className="mt-2 text-sm text-blue-600 hover:text-blue-800">
-                                Show all {session.coming.length}
+                                {__('Show all :count', { count: session.coming.length })}
                             </button>
                         )}
                     </>
@@ -123,9 +124,9 @@ export default function NextSessionCard({ session }) {
 
 function dayLabel(iso) {
     const date = new Date(`${iso}T00:00`);
-    const long = date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
-    if (isToday(iso)) return `Today · ${long}`;
+    const long = date.toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'short' });
+    if (isToday(iso)) return `${__('Today')} · ${long}`;
     const [y, m, d] = todayIso().split('-').map(Number);
     const tomorrow = new Date(y, m - 1, d + 1);
-    return tomorrow.toDateString() === date.toDateString() ? `Tomorrow · ${long}` : long;
+    return tomorrow.toDateString() === date.toDateString() ? `${__('Tomorrow')} · ${long}` : long;
 }

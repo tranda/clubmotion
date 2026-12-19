@@ -43,14 +43,14 @@ class MemberDirectoryController extends Controller
     public function updateOwnContact(Request $request)
     {
         $member = $request->user()->member;
-        if (!$member) abort(404, 'Member profile not found');
-        if (!self::ready()) abort(503, 'Run the database updates first.');
+        if (!$member) abort(404, __('Member profile not found'));
+        if (!self::ready()) abort(503, __('Run the database updates first.'));
 
         $data = $request->validate([
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\/\-\s]*$/'],
             'directory_consent' => 'required|boolean',
         ], [
-            'phone.regex' => 'Use only digits, spaces and + ( ) - /.',
+            'phone.regex' => __('Use only digits, spaces and + ( ) - /.'),
         ]);
 
         $consent = (bool) $data['directory_consent'];
@@ -61,7 +61,7 @@ class MemberDirectoryController extends Controller
         }
         $member->save();
 
-        return back()->with('success', 'Your contact details were saved.');
+        return back()->with('success', __('Your contact details were saved.'));
     }
 
     // False until the directory database update has run on this server.

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Layout from '../../Components/Layout';
 import ExerciseModal, { GroupChip } from '../../Components/Trainings/ExerciseModal';
 import { TypeBadge, formatDate, formatSize, isImageMime, isToday, linkLabel, videoEmbedUrl } from '../../Components/Trainings/shared';
+import { __ } from '../../i18n';
 
 const isImage = (f) => isImageMime(f.mime);
 const isPdf = (f) => f.mime === 'application/pdf';
@@ -28,7 +29,7 @@ export default function TrainingShow({ training: t }) {
                     <h1 className="text-2xl font-bold text-gray-800">{t.title}</h1>
                     {canManage && (
                         <Link href={`/trainings/${t.id}/edit`} className="px-3 py-2 text-sm bg-gray-100 rounded-lg hover:bg-gray-200">
-                            Edit
+                            {__('Edit')}
                         </Link>
                     )}
                 </div>
@@ -38,7 +39,7 @@ export default function TrainingShow({ training: t }) {
                         <TypeBadge type={t.type} />
                         {t.date && <span className="text-gray-600">{formatDate(t.date)}</span>}
                         {isToday(t.date) && (
-                            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-600 text-white">Today</span>
+                            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-600 text-white">{__('Today')}</span>
                         )}
                     </div>
 
@@ -88,7 +89,7 @@ export default function TrainingShow({ training: t }) {
                                     <figcaption className="mt-1 flex items-center justify-between gap-2 text-sm text-gray-600">
                                         <span className="truncate">{l.label || ''}</span>
                                         <a href={l.url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-blue-600 hover:underline">
-                                            Open in app ↗
+                                            {__('Open in app ↗')}
                                         </a>
                                     </figcaption>
                                 </figure>
@@ -111,7 +112,7 @@ export default function TrainingShow({ training: t }) {
                                             <span className="block truncate text-sm font-medium text-gray-900">{linkLabel(l)}</span>
                                             <span className="block truncate text-xs text-gray-500">{l.url}</span>
                                         </span>
-                                        <span className="text-sm text-blue-600">Open ↗</span>
+                                        <span className="text-sm text-blue-600">{__('Open ↗')}</span>
                                     </a>
                                 </li>
                             ))}
@@ -134,14 +135,14 @@ export default function TrainingShow({ training: t }) {
                                             rel="noopener"
                                             className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                                         >
-                                            Open
+                                            {__('Open')}
                                         </a>
                                     )}
                                     <a
                                         href={`${f.url}?download=1`}
                                         className="px-3 py-1.5 text-sm bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200"
                                     >
-                                        Download
+                                        {__('Download')}
                                     </a>
                                 </li>
                             ))}
@@ -149,12 +150,12 @@ export default function TrainingShow({ training: t }) {
                     )}
 
                     {!t.description && t.files.length === 0 && links.length === 0 && exercises.length === 0 && (
-                        <p className="mt-4 text-sm text-gray-500">No details added yet.</p>
+                        <p className="mt-4 text-sm text-gray-500">{__('No details added yet.')}</p>
                     )}
 
                     {t.updated_at && (
                         <p className="mt-5 text-xs text-gray-400">
-                            Updated {t.updated_at}{t.updated_by ? ` by ${t.updated_by}` : ''}
+                            {t.updated_by ? __('Updated :time by :name', { time: t.updated_at, name: t.updated_by }) : __('Updated :time', { time: t.updated_at })}
                         </p>
                     )}
                 </div>
@@ -210,8 +211,8 @@ function ImageViewer({ images, index, onChange, onClose }) {
             <div className="flex items-center justify-between gap-2 p-3 text-sm text-white/80" onClick={(e) => e.stopPropagation()}>
                 <span className="truncate">{count > 1 ? `${index + 1} / ${count} · ` : ''}{img.name}</span>
                 <div className="flex shrink-0 items-center gap-2">
-                    <a href={`${img.url}?download=1`} className="rounded px-2 py-1 hover:bg-white/10">Download</a>
-                    <button type="button" onClick={onClose} aria-label="Close" className="h-8 w-8 rounded-full text-xl hover:bg-white/10">✕</button>
+                    <a href={`${img.url}?download=1`} className="rounded px-2 py-1 hover:bg-white/10">{__('Download')}</a>
+                    <button type="button" onClick={onClose} aria-label={__('Close')} className="h-8 w-8 rounded-full text-xl hover:bg-white/10">✕</button>
                 </div>
             </div>
             <div className="relative flex min-h-0 flex-1 items-center justify-center p-2">
@@ -226,7 +227,7 @@ function ImageViewer({ images, index, onChange, onClose }) {
                         <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); go(-1); }}
-                            aria-label="Previous image"
+                            aria-label={__('Previous image')}
                             className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
                         >
                             ‹
@@ -234,7 +235,7 @@ function ImageViewer({ images, index, onChange, onClose }) {
                         <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); go(1); }}
-                            aria-label="Next image"
+                            aria-label={__('Next image')}
                             className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/10 text-2xl text-white hover:bg-white/20"
                         >
                             ›
@@ -258,7 +259,7 @@ function ExerciseList({ exercises, onOpen }) {
     return (
         <section className="mt-5">
             <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
-                Exercises <span className="font-normal normal-case tracking-normal text-gray-400">· tap one for details</span>
+                {__('Exercises')} <span className="font-normal normal-case tracking-normal text-gray-400">{__('· tap one for details')}</span>
             </h2>
             <ol className="space-y-2">
                 {rows.map((row) => (
@@ -278,7 +279,7 @@ function ExerciseCard({ item, onClick }) {
     const ex = item.exercise || {};
     const loads = item.load_women && item.load_women === item.load_men
         ? item.load_women
-        : [item.load_women && `Ž ${item.load_women}`, item.load_men && `M ${item.load_men}`].filter(Boolean).join(' · ');
+        : [item.load_women && `${__('W')} ${item.load_women}`, item.load_men && `${__('M [men]')} ${item.load_men}`].filter(Boolean).join(' · ');
     return (
         <button
             type="button"
@@ -297,7 +298,7 @@ function ExerciseCard({ item, onClick }) {
                 </span>
                 {(item.sets || item.rest) && (
                     <span className="block text-sm text-gray-700">
-                        {item.sets}{item.sets && item.rest ? ' · ' : ''}{item.rest && `pauza ${item.rest}`}
+                        {item.sets}{item.sets && item.rest ? ' · ' : ''}{item.rest && `${__('rest')} ${item.rest}`}
                     </span>
                 )}
                 {loads && <span className="block truncate text-xs text-gray-500">{loads}</span>}

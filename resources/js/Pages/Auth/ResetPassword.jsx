@@ -1,5 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import LanguageSwitch from '../../Components/LanguageSwitch';
+import { __ } from '../../i18n';
 
 export default function ResetPassword({ token, email }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -25,7 +27,7 @@ export default function ResetPassword({ token, email }) {
                 {/* Logo/Title */}
                 <div className="text-center mb-8">
                     <h1 className="text-4xl font-bold text-gray-900 mb-2">ClubMotion</h1>
-                    <p className="text-gray-600">Set your new password</p>
+                    <p className="text-gray-600">{__('Set your new password')}</p>
                 </div>
 
                 {/* Card */}
@@ -34,7 +36,7 @@ export default function ResetPassword({ token, email }) {
                         {/* Email (readonly) */}
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                Email Address
+                                {__('Email Address')}
                             </label>
                             <input
                                 id="email"
@@ -50,7 +52,7 @@ export default function ResetPassword({ token, email }) {
                         {/* Password */}
                         <div>
                             <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                                New Password
+                                {__('New Password')}
                             </label>
                             <div className="relative">
                                 <input
@@ -86,7 +88,7 @@ export default function ResetPassword({ token, email }) {
                         {/* Confirm Password */}
                         <div>
                             <label htmlFor="password_confirmation" className="block text-sm font-medium text-gray-700 mb-2">
-                                Confirm Password
+                                {__('Confirm Password')}
                             </label>
                             <div className="relative">
                                 <input
@@ -124,10 +126,12 @@ export default function ResetPassword({ token, email }) {
                             disabled={processing}
                             className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-lg hover:shadow-xl disabled:bg-gray-400 disabled:cursor-not-allowed"
                         >
-                            {processing ? 'Resetting...' : 'Reset Password'}
+                            {processing ? __('Resetting...') : __('Reset Password')}
                         </button>
                     </form>
                 </div>
+
+                <LanguageSwitch className="mt-6" />
             </div>
         </div>
     );

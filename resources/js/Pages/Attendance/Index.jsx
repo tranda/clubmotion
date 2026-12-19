@@ -3,6 +3,7 @@ import { router, usePage, Link } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import ConfirmModal from '../../Components/ConfirmModal';
 import axios from 'axios';
+import { __, __n, dateLocale, locale, sessionTypeName } from '../../i18n';
 
 export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions, sessionTotals: initialTotals, sessionTypes, year, month, sessionTypeFilter, filter, stats, userMonthlyData, yearlyData }) {
     const { auth, errors = {} } = usePage().props;
@@ -78,8 +79,8 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
     }, []);
 
     const monthNames = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
+        __('January'), __('February'), __('March'), __('April'), __('May'), __('June'),
+        __('July'), __('August'), __('September'), __('October'), __('November'), __('December')
     ];
 
     const handleAttendanceToggle = (memberId, sessionId, currentValue) => {
@@ -320,7 +321,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                 <div className="mb-6 flex items-center justify-between">
                     <div>
                         <div className="flex items-center gap-3">
-                            <h1 className="text-3xl font-bold text-gray-900">Attendance Tracking</h1>
+                            <h1 className="text-3xl font-bold text-gray-900">{__('Attendance Tracking')}</h1>
                             <Link
                                 href={`/attendance/yearly?year=${selectedYear}`}
                                 className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-blue-600 text-white rounded-lg shadow-sm hover:bg-blue-700 transition-colors"
@@ -328,10 +329,10 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                 <svg className="w-4 h-4" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                     <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
-                                Yearly view
+                                {__('Yearly view')}
                             </Link>
                         </div>
-                        <p className="text-gray-600 mt-1">Track member attendance for training sessions</p>
+                        <p className="text-gray-600 mt-1">{__('Track member attendance for training sessions')}</p>
                     </div>
 
                     {/* View Toggle */}
@@ -379,7 +380,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                 <div className="bg-white rounded-lg shadow p-4 mb-6">
                     <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Members</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">{__('Members')}</label>
                             <select
                                 value={selectedFilter}
                                 onChange={(e) => {
@@ -397,13 +398,13 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                 }}
                                 className="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
                             >
-                                <option value="active">Active</option>
-                                <option value="all">All</option>
+                                <option value="active">{__('Active')}</option>
+                                <option value="all">{__('All')}</option>
                             </select>
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Month</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">{__('Month')}</label>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => {
@@ -426,7 +427,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                         });
                                     }}
                                     className="p-2 rounded-md border border-gray-300 hover:bg-gray-50 transition-colors"
-                                    title="Previous month"
+                                    title={__('Previous month')}
                                 >
                                     <svg className="w-5 h-5 text-gray-600" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                         <path d="M15 19l-7-7 7-7" />
@@ -456,7 +457,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                         });
                                     }}
                                     className="p-2 rounded-md border border-gray-300 hover:bg-gray-50 transition-colors"
-                                    title="Next month"
+                                    title={__('Next month')}
                                 >
                                     <svg className="w-5 h-5 text-gray-600" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                         <path d="M9 5l7 7-7 7" />
@@ -466,7 +467,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Session Type</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">{__('Session Type')}</label>
                             <select
                                 value={selectedSessionType || ''}
                                 onChange={(e) => {
@@ -484,9 +485,9 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                 }}
                                 className="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
                             >
-                                <option value="">All Types</option>
+                                <option value="">{__('All Types')}</option>
                                 {sessionTypes.map(type => (
-                                    <option key={type.id} value={type.id}>{type.name}</option>
+                                    <option key={type.id} value={type.id}>{sessionTypeName(type.name)}</option>
                                 ))}
                             </select>
                         </div>
@@ -502,7 +503,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                     }}
                                     className="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
                                 >
-                                    + Add Session
+                                    {__('+ Add Session')}
                                 </button>
                             </div>
                         )}
@@ -512,20 +513,20 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                 {/* Session Type Legend and Import */}
                 <div className="bg-white rounded-lg shadow p-4 mb-6">
                     <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-medium text-gray-700">Session Types:</h3>
+                        <h3 className="text-sm font-medium text-gray-700">{__('Session Types:')}</h3>
                         {canManage && (
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => setShowExportModal(true)}
                                     className="text-sm bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition-colors"
                                 >
-                                    📤 Export
+                                    {__('📤 Export')}
                                 </button>
                                 <Link
                                     href="/attendance/import"
                                     className="text-sm bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors"
                                 >
-                                    📥 Import CSV
+                                    {__('📥 Import CSV')}
                                 </Link>
                             </div>
                         )}
@@ -537,7 +538,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                     className="w-4 h-4 rounded"
                                     style={{ backgroundColor: type.color }}
                                 />
-                                <span className="text-sm text-gray-600">{type.name}</span>
+                                <span className="text-sm text-gray-600">{sessionTypeName(type.name)}</span>
                             </div>
                         ))}
                     </div>
@@ -551,7 +552,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                 <thead className="bg-gray-50">
                                     <tr>
                                         <th className="sticky left-0 z-10 bg-gray-50 px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Member
+                                            {__('Member')}
                                         </th>
                                         <th className="sticky left-0 z-10 bg-gray-50 px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style={{ left: '200px' }}>
                                             #
@@ -573,21 +574,21 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                 onClick={(e) => e.stopPropagation()}
                                                             >
                                                                 {sessionTypes.map(type => (
-                                                                    <option key={type.id} value={type.id}>{type.name}</option>
+                                                                    <option key={type.id} value={type.id}>{sessionTypeName(type.name)}</option>
                                                                 ))}
                                                             </select>
                                                             <div className="flex gap-1 justify-center">
                                                                 <button
                                                                     onClick={() => handleUpdateSession(session.id)}
                                                                     className="bg-green-500 text-white rounded px-2 py-0.5 text-xs hover:bg-green-600"
-                                                                    title="Save"
+                                                                    title={__('Save')}
                                                                 >
                                                                     ✓
                                                                 </button>
                                                                 <button
                                                                     onClick={() => setEditingSession(null)}
                                                                     className="bg-gray-500 text-white rounded px-2 py-0.5 text-xs hover:bg-gray-600"
-                                                                    title="Cancel"
+                                                                    title={__('Cancel')}
                                                                 >
                                                                     ✗
                                                                 </button>
@@ -606,9 +607,9 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                     type="button"
                                                                     onClick={() => applySignups(session.id)}
                                                                     className="mt-1 block mx-auto rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-semibold normal-case text-amber-950 hover:bg-amber-300"
-                                                                    title="Mark members who said “I'm coming” as present"
+                                                                    title={__('Mark members who said “I\'m coming” as present')}
                                                                 >
-                                                                    +{pendingSignups(session.id).length} coming
+                                                                    +{__n(':count coming|:count coming', pendingSignups(session.id).length)}
                                                                 </button>
                                                             )}
                                                         </div>
@@ -618,14 +619,14 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                             <button
                                                                 onClick={() => setEditingSession({ id: session.id, session_type_id: session.session_type_id, start_time: hhmm(session.start_time), notes: session.notes || '' })}
                                                                 className="bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-blue-600 transition-opacity"
-                                                                title="Edit session type"
+                                                                title={__('Edit session type')}
                                                             >
                                                                 ✎
                                                             </button>
                                                             <button
                                                                 onClick={() => handleDeleteSession(session.id)}
                                                                 className="bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600 transition-opacity"
-                                                                title="Delete session"
+                                                                title={__('Delete session')}
                                                             >
                                                                 ×
                                                             </button>
@@ -635,7 +636,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                             );
                                         })}
                                         <th className="bg-gray-50 px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Total
+                                            {__('Total')}
                                         </th>
                                     </tr>
                                 </thead>
@@ -655,7 +656,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                         checked={session.present}
                                                         onChange={() => handleAttendanceToggle(member.id, session.session_id, session.present)}
                                                         disabled={!canManage}
-                                                        title={canManage && session.signed_up ? 'Said “I\'m coming”' : undefined}
+                                                        title={canManage && session.signed_up ? __('Said “I\'m coming”') : undefined}
                                                         className={`w-5 h-5 rounded ${canManage ? 'cursor-pointer' : 'cursor-not-allowed'} text-blue-600 focus:ring-blue-500 ${
                                                             canManage && session.signed_up && !session.present ? 'ring-2 ring-amber-400 ring-offset-1 bg-amber-50' : ''
                                                         }`}
@@ -675,7 +676,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
 
                 {viewMode === 'grid' && sessions.length === 0 && (
                     <div className="bg-white rounded-lg shadow p-12 text-center">
-                        <p className="text-gray-500">No sessions found for {monthNames[selectedMonth - 1]} {selectedYear}</p>
+                        <p className="text-gray-500">{__('No sessions found for :month :year', { month: monthNames[selectedMonth - 1], year: selectedYear })}</p>
                         {canManage && (
                             <button
                                 onClick={() => {
@@ -686,7 +687,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                 }}
                                 className="mt-4 bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition-colors"
                             >
-                                Create First Session
+                                {__('Create First Session')}
                             </button>
                         )}
                     </div>
@@ -697,7 +698,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                     <div className="bg-white rounded-lg shadow p-6">
                         <div className="grid grid-cols-7 gap-2">
                             {/* Week day headers - Monday first */}
-                            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+                            {[__('Mon'), __('Tue'), __('Wed'), __('Thu'), __('Fri'), __('Sat'), __('Sun')].map(day => (
                                 <div key={day} className="text-center font-semibold text-gray-600 py-2">
                                     {day}
                                 </div>
@@ -734,7 +735,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                 key={session.id}
                                                                 className="w-2 h-2 rounded-full"
                                                                 style={{ backgroundColor: getSessionTypeColor(session.session_type_id) }}
-                                                                title={`${sessionTypes.find(t => t.id === session.session_type_id)?.name || ''}${session.start_time ? ' ' + hhmm(session.start_time) : ''}`}
+                                                                title={`${sessionTypeName(sessionTypes.find(t => t.id === session.session_type_id)?.name) || ''}${session.start_time ? ' ' + hhmm(session.start_time) : ''}`}
                                                             />
                                                         ))}
                                                     </div>
@@ -758,23 +759,23 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                         {/* Overview Cards */}
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                             <div className="bg-white rounded-lg shadow p-6">
-                                <div className="text-sm text-gray-600 mb-1">Total Sessions</div>
+                                <div className="text-sm text-gray-600 mb-1">{__('Total Sessions')}</div>
                                 <div className="text-3xl font-bold text-blue-600">{stats.total_sessions}</div>
                             </div>
                             <div className="bg-white rounded-lg shadow p-6">
-                                <div className="text-sm text-gray-600 mb-1">Active Members</div>
+                                <div className="text-sm text-gray-600 mb-1">{__('Active Members')}</div>
                                 <div className="text-3xl font-bold text-green-600">{stats.total_members}</div>
                             </div>
                             <div className="bg-white rounded-lg shadow p-6">
-                                <div className="text-sm text-gray-600 mb-1">Total Attendance</div>
+                                <div className="text-sm text-gray-600 mb-1">{__('Total Attendance')}</div>
                                 <div className="text-3xl font-bold text-purple-600">{stats.total_attendance}</div>
                             </div>
                             <div className="bg-white rounded-lg shadow p-6">
-                                <div className="text-sm text-gray-600 mb-1">Attendance Rate</div>
+                                <div className="text-sm text-gray-600 mb-1">{__('Attendance Rate')}</div>
                                 <div className="text-3xl font-bold text-orange-600">{stats.attendance_rate}%</div>
                                 {stats.rate_change !== 0 && (
                                     <div className={`text-sm mt-1 ${stats.rate_change > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                        {stats.rate_change > 0 ? '↑' : '↓'} {Math.abs(stats.rate_change)}% vs last month
+                                        {stats.rate_change > 0 ? '↑' : '↓'} {__(':percent% vs last month', { percent: Math.abs(stats.rate_change) })}
                                     </div>
                                 )}
                             </div>
@@ -782,7 +783,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
 
                         {/* Member Rankings - Full Width */}
                         <div className="bg-white rounded-lg shadow p-6">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-4">Member Rankings</h3>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-4">{__('Member Rankings')}</h3>
                             {stats.all_attendees_ranked && stats.all_attendees_ranked.length > 0 ? (
                                 <div className="max-h-96 overflow-y-auto">
                                     <div className="space-y-2">
@@ -794,7 +795,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                     </div>
                                                     <div>
                                                         <div className="font-medium text-gray-900">{member.name}</div>
-                                                        <div className="text-sm text-gray-500">{member.total} sessions</div>
+                                                        <div className="text-sm text-gray-500">{__n(':count sessions|:count sessions', member.total)}</div>
                                                     </div>
                                                 </div>
                                                 <div className={`text-lg font-semibold ${
@@ -807,13 +808,13 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                     </div>
                                 </div>
                             ) : (
-                                <p className="text-gray-500">No attendance data available</p>
+                                <p className="text-gray-500">{__('No attendance data available')}</p>
                             )}
                         </div>
 
                         {/* Session Type Breakdown */}
                         <div className="bg-white rounded-lg shadow p-6">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-4">Session Type Breakdown</h3>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-4">{__('Session Type Breakdown')}</h3>
                             {stats.session_type_stats && stats.session_type_stats.length > 0 ? (
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {stats.session_type_stats.map((type, idx) => (
@@ -824,9 +825,9 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                         className="w-3 h-3 rounded-full"
                                                         style={{ backgroundColor: type.color }}
                                                     />
-                                                    <span className="font-medium text-gray-900">{type.type_name}</span>
+                                                    <span className="font-medium text-gray-900">{sessionTypeName(type.type_name)}</span>
                                                 </div>
-                                                <span className="text-sm text-gray-600">{type.count} sessions</span>
+                                                <span className="text-sm text-gray-600">{__n(':count sessions|:count sessions', type.count)}</span>
                                             </div>
                                             <div className="flex items-center gap-2">
                                                 <div className="flex-1 bg-gray-200 rounded-full h-2">
@@ -839,25 +840,25 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                     />
                                                 </div>
                                                 <span className="text-sm text-gray-600 w-16 text-right">
-                                                    Avg: {type.avg_attendance}
+                                                    {__('Avg: :count', { count: type.avg_attendance })}
                                                 </span>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
-                                <p className="text-gray-500">No session data available</p>
+                                <p className="text-gray-500">{__('No session data available')}</p>
                             )}
                         </div>
 
                         {/* Most Attended Session */}
                         {stats.most_attended_session && (
                             <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg shadow p-6 text-white">
-                                <h3 className="text-lg font-semibold mb-2">Most Attended Session</h3>
+                                <h3 className="text-lg font-semibold mb-2">{__('Most Attended Session')}</h3>
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <div className="text-2xl font-bold">
-                                            {new Date(stats.most_attended_session.date).toLocaleDateString('en-US', {
+                                            {new Date(stats.most_attended_session.date).toLocaleDateString(locale === 'en' ? 'en-US' : dateLocale, {
                                                 month: 'long',
                                                 day: 'numeric',
                                                 year: 'numeric'
@@ -867,7 +868,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                     </div>
                                     <div className="text-right">
                                         <div className="text-4xl font-bold">{stats.most_attended_session.attendance}</div>
-                                        <div className="text-blue-100">attendees</div>
+                                        <div className="text-blue-100">{__('attendees')}</div>
                                     </div>
                                 </div>
                             </div>
@@ -876,7 +877,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                         {/* My Monthly Attendance Chart - For logged-in user */}
                         {userMonthlyData && userMonthlyData.length > 0 && (
                             <div className="bg-white rounded-lg shadow p-6">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-6">My Monthly Attendance - {selectedYear}</h3>
+                                <h3 className="text-lg font-semibold text-gray-900 mb-6">{__('My Monthly Attendance - :year', { year: selectedYear })}</h3>
                                 <div className="relative">
                                     {(() => {
                                         const maxAttendance = Math.max(...userMonthlyData.map(d => d.attendance), 1);
@@ -902,13 +903,13 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                     isCurrentMonth ? 'bg-green-600' : 'bg-green-400'
                                                                 }`}
                                                                 style={{ height: `${barHeight}px`, minHeight: data.attendance > 0 ? '20px' : '0' }}
-                                                                title={`${data.month_name}: ${data.attendance}/${data.sessions} sessions attended`}
+                                                                title={__(':month: :attended/:sessions sessions attended', { month: __(data.month_name), attended: data.attendance, sessions: data.sessions })}
                                                             />
                                                             {/* Month label */}
                                                             <div className={`text-xs mt-2 font-medium ${
                                                                 isCurrentMonth ? 'text-green-600' : 'text-gray-600'
                                                             }`}>
-                                                                {data.month_name}
+                                                                {__(data.month_name)}
                                                             </div>
                                                         </div>
                                                     );
@@ -918,7 +919,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                     })()}
                                 </div>
                                 <div className="mt-4 text-sm text-gray-500 text-center">
-                                    Your personal attendance throughout the year • Current month highlighted in darker green
+                                    {__('Your personal attendance throughout the year • Current month highlighted in darker green')}
                                 </div>
                             </div>
                         )}
@@ -926,7 +927,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                         {/* Monthly Attendance Bar Chart - All members */}
                         {stats.monthly_data && stats.monthly_data.length > 0 && (
                             <div className="bg-white rounded-lg shadow p-6">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-6">Monthly Attendance Trend - {selectedYear}</h3>
+                                <h3 className="text-lg font-semibold text-gray-900 mb-6">{__('Monthly Attendance Trend - :year', { year: selectedYear })}</h3>
                                 <div className="relative">
                                     {/* Find max value for scaling */}
                                     {(() => {
@@ -953,13 +954,13 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                     isCurrentMonth ? 'bg-blue-600' : 'bg-blue-400'
                                                                 }`}
                                                                 style={{ height: `${barHeight}px` }}
-                                                                title={`${data.month_name}: ${data.attendance} attendees (${data.sessions} sessions)`}
+                                                                title={__(':month: :attended attendees (:sessions sessions)', { month: __(data.month_name), attended: data.attendance, sessions: data.sessions })}
                                                             />
                                                             {/* Month label */}
                                                             <div className={`text-xs mt-2 font-medium ${
                                                                 isCurrentMonth ? 'text-blue-600' : 'text-gray-600'
                                                             }`}>
-                                                                {data.month_name}
+                                                                {__(data.month_name)}
                                                             </div>
                                                         </div>
                                                     );
@@ -969,7 +970,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                     })()}
                                 </div>
                                 <div className="mt-4 text-sm text-gray-500 text-center">
-                                    Hover over bars to see details • Current month highlighted in darker blue
+                                    {__('Hover over bars to see details • Current month highlighted in darker blue')}
                                 </div>
                             </div>
                         )}
@@ -977,7 +978,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                         {/* Yearly Attendance Trend Chart */}
                         {yearlyData && yearlyData.length > 0 && (
                             <div className="bg-white rounded-lg shadow p-6">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-6">Yearly Attendance Trend</h3>
+                                <h3 className="text-lg font-semibold text-gray-900 mb-6">{__('Yearly Attendance Trend')}</h3>
                                 <div className="relative">
                                     {(() => {
                                         const maxAttendance = Math.max(...yearlyData.map(d => d.attendance));
@@ -1003,7 +1004,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                     isCurrentYear ? 'bg-green-600' : 'bg-green-400'
                                                                 }`}
                                                                 style={{ height: `${barHeight}px`, minHeight: data.attendance > 0 ? '20px' : '0' }}
-                                                                title={`${data.year}: ${data.attendance} total attendances (${data.sessions} sessions)`}
+                                                                title={__(':year: :attended total attendances (:sessions sessions)', { year: data.year, attended: data.attendance, sessions: data.sessions })}
                                                             />
                                                             {/* Year label */}
                                                             <div className={`text-sm mt-2 font-medium ${
@@ -1019,7 +1020,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                     })()}
                                 </div>
                                 <div className="mt-4 text-sm text-gray-500 text-center">
-                                    Total attendance records per year • Current year highlighted in darker green
+                                    {__('Total attendance records per year • Current year highlighted in darker green')}
                                 </div>
                             </div>
                         )}
@@ -1031,12 +1032,12 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                 {showExportModal && (
                     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                         <div className="bg-white rounded-lg max-w-md w-full p-6">
-                            <h2 className="text-2xl font-bold text-gray-900 mb-4">Export Attendance</h2>
+                            <h2 className="text-2xl font-bold text-gray-900 mb-4">{__('Export Attendance')}</h2>
                             <form onSubmit={handleExport}>
                                 <div className="space-y-4">
                                     <div className="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">From</label>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">{__('From')}</label>
                                             <input
                                                 type="date"
                                                 required
@@ -1046,7 +1047,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">To</label>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">{__('To')}</label>
                                             <input
                                                 type="date"
                                                 required
@@ -1058,7 +1059,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Format</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{__('Format')}</label>
                                         <div className="flex gap-4">
                                             {['xlsx', 'csv', 'pdf'].map((f) => (
                                                 <label key={f} className="flex items-center gap-2 text-sm">
@@ -1075,8 +1076,8 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                         </div>
                                     </div>
                                     <p className="text-xs text-gray-500">
-                                        Uses the current filters: {selectedFilter === 'all' ? 'all members' : 'active members'}
-                                        {selectedSessionType ? `, ${sessionTypes.find(t => t.id === Number(selectedSessionType))?.name || 'selected session type'}` : ', all session types'}.
+                                        {selectedFilter === 'all' ? __('Uses the current filters: all members') : __('Uses the current filters: active members')}
+                                        {selectedSessionType ? `, ${sessionTypes.find(t => t.id === Number(selectedSessionType))?.name || __('selected session type')}` : __(', all session types')}.
                                     </p>
                                 </div>
                                 <div className="flex gap-3 mt-6">
@@ -1084,14 +1085,14 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                         type="submit"
                                         className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
                                     >
-                                        Download
+                                        {__('Download')}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setShowExportModal(false)}
                                         className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300"
                                     >
-                                        Cancel
+                                        {__('Cancel')}
                                     </button>
                                 </div>
                             </form>
@@ -1102,11 +1103,11 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                 {showNewSessionModal && (
                     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                         <div className="bg-white rounded-lg max-w-md w-full p-6">
-                            <h2 className="text-2xl font-bold text-gray-900 mb-4">Add New Session</h2>
+                            <h2 className="text-2xl font-bold text-gray-900 mb-4">{__('Add New Session')}</h2>
                             <form onSubmit={handleCreateSession}>
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{__('Date')}</label>
                                         <input
                                             type="date"
                                             value={newSession.date}
@@ -1117,32 +1118,32 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                     </div>
 
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Start time (optional)</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{__('Start time (optional)')}</label>
                                         <input
                                             type="time"
                                             value={newSession.start_time}
                                             onChange={(e) => setNewSession({ ...newSession, start_time: e.target.value })}
                                             className="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
                                         />
-                                        <p className="mt-1 text-xs text-gray-500">Needed when a day has more than one session of the same type.</p>
+                                        <p className="mt-1 text-xs text-gray-500">{__('Needed when a day has more than one session of the same type.')}</p>
                                         {errors.start_time && <p className="mt-1 text-sm text-red-600">{errors.start_time}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Session Type</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{__('Session Type')}</label>
                                         <select
                                             value={newSession.session_type_id}
                                             onChange={(e) => setNewSession({ ...newSession, session_type_id: parseInt(e.target.value) })}
                                             className="w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
                                         >
                                             {sessionTypes.map(type => (
-                                                <option key={type.id} value={type.id}>{type.name}</option>
+                                                <option key={type.id} value={type.id}>{sessionTypeName(type.name)}</option>
                                             ))}
                                         </select>
                                     </div>
 
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Notes (optional)</label>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{__('Notes (optional)')}</label>
                                         <textarea
                                             value={newSession.notes}
                                             onChange={(e) => setNewSession({ ...newSession, notes: e.target.value })}
@@ -1158,13 +1159,13 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                         onClick={() => setShowNewSessionModal(false)}
                                         className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
                                     >
-                                        Cancel
+                                        {__('Cancel')}
                                     </button>
                                     <button
                                         type="submit"
                                         className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
                                     >
-                                        Create Session
+                                        {__('Create Session')}
                                     </button>
                                 </div>
                             </form>
@@ -1181,7 +1182,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <h2 className="text-2xl font-bold text-gray-900">
-                                            {new Date(selectedDate.date).toLocaleDateString('en-US', {
+                                            {new Date(selectedDate.date).toLocaleDateString(locale === 'en' ? 'en-US' : dateLocale, {
                                                 weekday: 'long',
                                                 year: 'numeric',
                                                 month: 'long',
@@ -1229,12 +1230,12 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                             className="text-lg font-semibold border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
                                                         >
                                                             {sessionTypes.map(type => (
-                                                                <option key={type.id} value={type.id}>{type.name}</option>
+                                                                <option key={type.id} value={type.id}>{sessionTypeName(type.name)}</option>
                                                             ))}
                                                         </select>
                                                     ) : (
                                                         <h3 className="text-lg font-semibold text-gray-900">
-                                                            {sessionType?.name}
+                                                            {sessionTypeName(sessionType?.name)}
                                                             {session.start_time && <span className="ml-2 font-normal text-gray-600">{hhmm(session.start_time)}</span>}
                                                         </h3>
                                                     )}
@@ -1244,11 +1245,11 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                             value={editingSession.start_time || ''}
                                                             onChange={(e) => setEditingSession({ ...editingSession, start_time: e.target.value })}
                                                             className="text-sm border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                                                            title="Start time (optional)"
+                                                            title={__('Start time (optional)')}
                                                         />
                                                     )}
                                                     <span className="text-sm text-gray-600">
-                                                        {attendedCount}/{selectedDate.totalMembers} attended
+                                                        {__(':attended/:total attended', { attended: attendedCount, total: selectedDate.totalMembers })}
                                                     </span>
                                                 </div>
                                                 {canManage && (
@@ -1259,13 +1260,13 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                     onClick={() => handleUpdateSession(session.id)}
                                                                     className="text-blue-600 hover:text-blue-700 text-sm"
                                                                 >
-                                                                    Save
+                                                                    {__('Save')}
                                                                 </button>
                                                                 <button
                                                                     onClick={() => setEditingSession(null)}
                                                                     className="text-gray-600 hover:text-gray-700 text-sm"
                                                                 >
-                                                                    Cancel
+                                                                    {__('Cancel')}
                                                                 </button>
                                                             </>
                                                         ) : (
@@ -1274,13 +1275,13 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                     onClick={() => setEditingSession({ id: session.id, session_type_id: session.session_type_id, start_time: hhmm(session.start_time), notes: session.notes || '' })}
                                                                     className="text-blue-600 hover:text-blue-700 text-sm"
                                                                 >
-                                                                    Edit
+                                                                    {__('Edit')}
                                                                 </button>
                                                                 <button
                                                                     onClick={() => handleDeleteSession(session.id)}
                                                                     className="text-red-600 hover:text-red-700 text-sm"
                                                                 >
-                                                                    Delete
+                                                                    {__('Delete')}
                                                                 </button>
                                                             </>
                                                         )}
@@ -1293,7 +1294,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                 <textarea
                                                     value={editingSession.notes}
                                                     onChange={(e) => setEditingSession({ ...editingSession, notes: e.target.value })}
-                                                    placeholder="Notes (optional)"
+                                                    placeholder={__('Notes (optional)')}
                                                     rows={2}
                                                     className="w-full text-sm border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 mb-4"
                                                 />
@@ -1305,13 +1306,13 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
 
                                             {canManage && pendingSignups(session.id).length > 0 && (
                                                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                                                    <span>{pendingSignups(session.id).length} said “I'm coming” and are not marked yet.</span>
+                                                    <span>{__n(':count said “I\'m coming” and are not marked yet.|:count said “I\'m coming” and are not marked yet.', pendingSignups(session.id).length)}</span>
                                                     <button
                                                         type="button"
                                                         onClick={() => applySignups(session.id)}
                                                         className="rounded-md bg-amber-500 px-3 py-1 font-semibold text-white hover:bg-amber-600"
                                                     >
-                                                        Mark them present
+                                                        {__('Mark them present')}
                                                     </button>
                                                 </div>
                                             )}
@@ -1345,7 +1346,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                                                     <span className="text-sm text-gray-700">{member.name}</span>
                                                                     {signedUp && (
                                                                         <span className={`text-xs px-2 py-0.5 rounded ${isPresent ? 'bg-green-200 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
-                                                                            coming
+                                                                            {__('coming')}
                                                                         </span>
                                                                     )}
                                                                     {member.exempt_display && (
@@ -1371,7 +1372,7 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
                                         onClick={() => setShowDayModal(false)}
                                         className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
                                     >
-                                        Close
+                                        {__('Close')}
                                     </button>
                                 </div>
                             </div>
@@ -1382,10 +1383,10 @@ export default function AttendanceIndex({ attendanceGrid: initialGrid, sessions,
 
             <ConfirmModal
                 open={confirmDeleteSessionId !== null}
-                title="Delete session?"
+                title={__('Delete session?')}
                 danger
-                confirmLabel="Delete"
-                message="All attendance records for this session will be lost. This cannot be undone."
+                confirmLabel={__('Delete')}
+                message={__('All attendance records for this session will be lost. This cannot be undone.')}
                 onConfirm={confirmDeleteSession}
                 onCancel={() => setConfirmDeleteSessionId(null)}
             />

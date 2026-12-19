@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import MemberCard, { CARD_RATIO } from '../../Components/MemberCard';
+import { __ } from '../../i18n';
 
 // Keep the phone screen on while the card is shown (where supported).
 function useWakeLock(enabled) {
@@ -37,9 +38,9 @@ export default function MemberCardShow({ member, card, backHref }) {
     if (!member) {
         return (
             <Layout>
-                <Head title="Member card" />
+                <Head title={__('Member card')} />
                 <div className="max-w-md mx-auto py-10 text-center text-gray-600">
-                    No member profile is linked to your account, so there is no card to show.
+                    {__('No member profile is linked to your account, so there is no card to show.')}
                 </div>
             </Layout>
         );
@@ -50,7 +51,7 @@ export default function MemberCardShow({ member, card, backHref }) {
 
     return (
         <Layout>
-            <Head title="Member card" />
+            <Head title={__('Member card')} />
             {/* cursor-pointer: iOS Safari ignores taps on plain divs without it. */}
             <div className="min-h-[calc(100vh-6rem)] cursor-pointer" onClick={closeCard}>
                 <div className="max-w-sm mx-auto py-2 sm:py-6">
@@ -58,12 +59,12 @@ export default function MemberCardShow({ member, card, backHref }) {
                         type="button"
                         onClick={(e) => { keepOpen(e); setFull(true); }}
                         className="block w-full mt-3 text-left"
-                        aria-label="Show card full screen"
+                        aria-label={__('Show card full screen')}
                     >
                         <MemberCard member={member} card={card} />
                     </button>
                     <p className="mt-4 text-center text-sm text-gray-500">
-                        Tap the card for full screen, tap outside to close.
+                        {__('Tap the card for full screen, tap outside to close.')}
                     </p>
                 </div>
             </div>
@@ -76,7 +77,7 @@ export default function MemberCardShow({ member, card, backHref }) {
                     <div style={fullStyle} className="cursor-default" onClick={keepOpen}>
                         <MemberCard member={member} card={card} />
                     </div>
-                    <span className="absolute left-0 right-0 text-center text-xs text-gray-400" style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}>Tap outside the card to close</span>
+                    <span className="absolute left-0 right-0 text-center text-xs text-gray-400" style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}>{__('Tap outside the card to close')}</span>
                 </div>
             )}
         </Layout>

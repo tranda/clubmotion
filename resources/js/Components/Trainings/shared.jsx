@@ -1,13 +1,15 @@
+import { __ } from '../../i18n';
+
 // Small helpers shared by the Trainings pages.
 
-export const TYPE_LABELS = { water: 'Water', gym: 'Gym' };
+export const TYPE_LABELS = { water: __('Water'), gym: __('Gym') };
 
 // Images shown in the gallery (the browser can display these). Keep in sync with TrainingController.
 export const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 export const isImageMime = (mime) => IMAGE_MIMES.includes(mime);
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAYS = [__('Sun'), __('Mon'), __('Tue'), __('Wed'), __('Thu'), __('Fri'), __('Sat')];
 
 // "2026-11-15" → "Sun 15.11.2026" (read as a local date, no timezone shift).
 export function formatDate(iso) {

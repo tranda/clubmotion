@@ -4,6 +4,7 @@ import '../css/app.css';
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
+import { __ } from './i18n';
 
 const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Laravel';
 
@@ -11,7 +12,7 @@ const appName = window.document.getElementsByTagName('title')[0]?.innerText || '
 router.on('error', (event) => {
     if (event.detail.response?.status === 419) {
         // Clear any stale data and force a fresh login
-        alert('Your session has expired. Please login again.');
+        alert(__('Your session has expired. Please sign in again.'));
         window.location.href = '/login';
     }
 });
@@ -58,7 +59,14 @@ createInertiaApp({
 // Update CSRF token in meta tag after each Inertia page load
 router.on('success', (event) => {
     // Get the fresh CSRF token from Inertia page props
-    const csrfToken = event.detail.page.props.csrf_token;
+    const { csrf_token: csrfToken, locale } = event.detail.page.props;
+
+    // The language changed (picked, or a user with another one signed in): texts are read once
+    // per page load, so load the page again. <html lang> is the language it was loaded in.
+    if (locale && locale !== document.documentElement.lang) {
+        window.location.reload();
+        return;
+    }
 
     if (csrfToken) {
         // Update meta tag

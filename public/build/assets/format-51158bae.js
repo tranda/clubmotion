@@ -1,1 +1,0 @@
-function t(e){return e?new Date(e).toLocaleString("en-GB",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}function n(e){return e.open?e.closes_at?`Open until ${t(e.closes_at)}`:"Open":e.closed_on?`Closed ${t(e.closed_on)}`:"Closed"}export{n as a,t as p};

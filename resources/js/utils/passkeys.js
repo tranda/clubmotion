@@ -1,3 +1,5 @@
+import { __ } from '../i18n';
+
 // Passkeys (WebAuthn) in the browser. The server sends and receives binary values as base64url.
 
 const toBuffer = (base64url) => {
@@ -64,12 +66,12 @@ export const passwordRequired = (error) => error?.response?.status === 423;
 export const wasCancelled = (error) => error?.name === 'NotAllowedError' || error?.name === 'AbortError';
 
 export function passkeyError(error) {
-    if (error?.name === 'InvalidStateError') return 'This device already has a passkey for your account.';
+    if (error?.name === 'InvalidStateError') return __('This device already has a passkey for your account.');
     const status = error?.response?.status;
-    if (status === 419) return 'This page has expired. Reload it and try again.';
-    if (status === 429) return 'Too many attempts. Wait a minute and try again.';
+    if (status === 419) return __('This page has expired. Reload it and try again.');
+    if (status === 429) return __('Too many attempts. Wait a minute and try again.');
     const errors = error?.response?.data?.errors;
     if (errors) return Object.values(errors).flat()[0];
     if (status === 403 && error.response.data?.message) return error.response.data.message;
-    return 'Something went wrong. Please try again.';
+    return __('Something went wrong. Please try again.');
 }

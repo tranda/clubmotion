@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { TypeBadge, formatDate, isToday, todayIso } from './shared';
+import { __ } from '../../i18n';
 
 // Home page tiles: the next two trainings by date, so members can read them before they come.
 // Returns tiles only; the Home page puts them in its grid.
@@ -7,7 +8,7 @@ export default function NextTrainingsCard({ trainings = [] }) {
     if (trainings.length === 0) {
         return (
             <Link href="/trainings" className="flex flex-col justify-center rounded-lg border border-dashed border-gray-300 p-4 hover:bg-white transition-colors">
-                <span className="text-xs text-gray-500">No upcoming trainings yet. Calendar →</span>
+                <span className="text-xs text-gray-500">{__('No upcoming trainings yet. Calendar →')}</span>
             </Link>
         );
     }
@@ -33,9 +34,9 @@ export default function NextTrainingsCard({ trainings = [] }) {
 }
 
 function whenLabel(iso) {
-    if (isToday(iso)) return 'Today';
+    if (isToday(iso)) return __('Today');
     const [y, m, d] = todayIso().split('-').map(Number);
     const tomorrow = new Date(y, m - 1, d + 1);
     const tIso = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
-    return iso === tIso ? 'Tomorrow' : formatDate(iso);
+    return iso === tIso ? __('Tomorrow') : formatDate(iso);
 }

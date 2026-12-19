@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Layout from '../../Components/Layout';
 import PasskeySection from '../../Components/PasskeySection';
 import { resizeImageIfNeeded } from '../../utils/resizeImage';
+import { __, __x, dateLocale, locale, numberLocale } from '../../i18n';
 
 export default function Show({ member, recentPayments = [], currentYear, imageHistory = [], passkeys = null }) {
     const { auth } = usePage().props;
@@ -26,9 +27,9 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
     const [emailSending, setEmailSending] = useState(false);
 
     const monthNames = {
-        1: 'JAN', 2: 'FEB', 3: 'MAR', 4: 'APR',
-        5: 'MAY', 6: 'JUN', 7: 'JUL', 8: 'AUG',
-        9: 'SEP', 10: 'OCT', 11: 'NOV', 12: 'DEC'
+        1: __('JAN'), 2: __('FEB'), 3: __('MAR'), 4: __('APR'),
+        5: __('MAY'), 6: __('JUN'), 7: __('JUL'), 8: __('AUG'),
+        9: __('SEP'), 10: __('OCT'), 11: __('NOV'), 12: __('DEC')
     };
 
     const getStatusBadge = (status) => {
@@ -39,10 +40,10 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
             exempt: 'bg-gray-100 text-gray-800',
         };
         const labels = {
-            paid: '✓ Paid',
-            pending: '○ Pending',
-            overdue: '! Overdue',
-            exempt: '− Exempt',
+            paid: __('✓ Paid'),
+            pending: __('○ Pending'),
+            overdue: __('! Overdue'),
+            exempt: __('− Exempt'),
         };
         return (
             <span className={`px-2 py-1 rounded text-xs font-medium ${styles[status] || 'bg-gray-100 text-gray-800'}`}>
@@ -62,7 +63,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
     const fmtDate = (v) => {
         if (!v) return '';
         try {
-            return new Date(v).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+            return new Date(v).toLocaleDateString(locale === 'en' ? undefined : dateLocale, { year: 'numeric', month: 'short', day: 'numeric' });
         } catch {
             return v;
         }
@@ -78,7 +79,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
             const result = await resizeImageIfNeeded(file);
             finalFile = result.file;
         } catch (err) {
-            setPhotoError('Could not process the selected image. Please try a different file.');
+            setPhotoError(__('Could not process the selected image. Please try a different file.'));
             e.target.value = '';
             return;
         }
@@ -95,12 +96,12 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
     };
 
     const revertPhoto = (img) => {
-        if (!confirm('Set this photo as the current one?')) return;
+        if (!confirm(__('Set this photo as the current one?'))) return;
         router.post(`/members/${member.id}/image/${img.id}/revert`, {}, { preserveScroll: true });
     };
 
     const deletePhoto = (img) => {
-        if (!confirm('Permanently delete this photo? This cannot be undone.')) return;
+        if (!confirm(__('Permanently delete this photo? This cannot be undone.'))) return;
         router.delete(`/members/${member.id}/image/${img.id}`, { preserveScroll: true });
     };
 
@@ -150,7 +151,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
             <div className="py-4">
                 {/* Header */}
                 <div className="mb-6">
-                    <h1 className="text-2xl font-bold text-gray-800">{member.name}'s Details</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__(':name\'s Details', { name: member.name })}</h1>
                 </div>
 
                 {/* Member Card */}
@@ -175,7 +176,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                             {canEditPhoto && (
                                 <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
                                     <label className="cursor-pointer inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-lg bg-white border border-gray-300 text-gray-700 hover:bg-gray-50">
-                                        {photoUploading ? 'Uploading…' : (member.image ? 'Change photo' : 'Add photo')}
+                                        {photoUploading ? __('Uploading…') : (member.image ? __('Change photo') : __('Add photo'))}
                                         <input
                                             type="file"
                                             accept="image/*"
@@ -190,7 +191,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                             onClick={() => setShowHistory(!showHistory)}
                                             className="text-sm text-blue-600 hover:text-blue-800"
                                         >
-                                            {showHistory ? 'Hide history' : `Photo history (${imageHistory.length})`}
+                                            {showHistory ? __('Hide history') : __('Photo history (:count)', { count: imageHistory.length })}
                                         </button>
                                     )}
                                 </div>
@@ -213,14 +214,14 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                                         {fmtDate(img.created_at)}{img.uploader ? ` · ${img.uploader.name}` : ''}
                                                     </p>
                                                     {isCurrent ? (
-                                                        <span className="text-[11px] font-medium text-green-600">Current</span>
+                                                        <span className="text-[11px] font-medium text-green-600">{__('Current')}</span>
                                                     ) : (
                                                         <button
                                                             type="button"
                                                             onClick={() => revertPhoto(img)}
                                                             className="text-[11px] text-blue-600 hover:text-blue-800"
                                                         >
-                                                            Set current
+                                                            {__('Set current')}
                                                         </button>
                                                     )}
                                                     <button
@@ -228,7 +229,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                                         onClick={() => deletePhoto(img)}
                                                         className="block mx-auto text-[11px] text-gray-400 hover:text-red-600 mt-0.5"
                                                     >
-                                                        Delete
+                                                        {__('Delete')}
                                                     </button>
                                                 </div>
                                             );
@@ -243,23 +244,23 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                     <div className="p-6">
                         <dl className="divide-y divide-gray-200">
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Name</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Name')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{member.name}</dd>
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Membership ID</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Membership ID')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{member.membership_number}</dd>
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Date of Birth</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Date of Birth')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{member.date_of_birth || 'N/A'}</dd>
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Gender</dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ M: 'Male', F: 'Female' }[member.gender] || 'N/A'}</dd>
+                                <dt className="text-sm font-medium text-gray-500">{__('Gender')}</dt>
+                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ M: __('Male'), F: __('Female') }[member.gender] || 'N/A'}</dd>
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
@@ -268,19 +269,19 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Address</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Address')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{member.address || 'N/A'}</dd>
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Phone</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Phone')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 flex flex-wrap items-center gap-3">
                                     <a href={`tel:${member.phone}`} className="text-blue-600 hover:text-blue-800">
                                         {member.phone || 'N/A'}
                                     </a>
                                     {isSelf && (
                                         <button type="button" onClick={() => setShowContact(true)} className="text-sm text-gray-500 underline hover:text-gray-700">
-                                            Change
+                                            {__('Change')}
                                         </button>
                                     )}
                                 </dd>
@@ -288,25 +289,25 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
 
                             {(isSelf || canManage) && member.directory_consent !== undefined && (
                                 <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                    <dt className="text-sm font-medium text-gray-500">Members directory</dt>
+                                    <dt className="text-sm font-medium text-gray-500">{__('Members directory')}</dt>
                                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2 flex flex-wrap items-center gap-3">
                                         {member.directory_consent ? (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">Shown to members</span>
+                                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">{__('Shown to members')}</span>
                                         ) : (
-                                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700">Not shown</span>
+                                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700">{__('Not shown')}</span>
                                         )}
                                         {isSelf && (
                                             <button type="button" onClick={() => setShowContact(true)} className="text-sm text-gray-500 underline hover:text-gray-700">
-                                                Change
+                                                {__('Change')}
                                             </button>
                                         )}
-                                        <Link href="/directory" className="text-sm text-blue-600 hover:text-blue-800">Open directory →</Link>
+                                        <Link href="/directory" className="text-sm text-blue-600 hover:text-blue-800">{__('Open directory →')}</Link>
                                     </dd>
                                 </div>
                             )}
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Email</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Email')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                                     <a href={`mailto:${member.email}`} className="text-blue-600 hover:text-blue-800">
                                         {member.email || 'N/A'}
@@ -315,7 +316,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Category</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Category')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                                     <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                                         {member.category?.category_name || 'N/A'}
@@ -324,25 +325,25 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Medical Validity</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Medical Validity')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{member.medical_validity || 'N/A'}</dd>
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Registration Date</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Registration Date')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{member.registration_date || 'N/A'}</dd>
                             </div>
 
                             <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                <dt className="text-sm font-medium text-gray-500">Active Status</dt>
+                                <dt className="text-sm font-medium text-gray-500">{__('Active Status')}</dt>
                                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                                     {member.is_active ? (
                                         <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                                            ✅ Active
+                                            {__('✅ Active')}
                                         </span>
                                     ) : (
                                         <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
-                                            ❌ Inactive
+                                            {__('❌ Inactive')}
                                         </span>
                                     )}
                                 </dd>
@@ -350,7 +351,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
 
                             {!member.is_active && (
                                 <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                                    <dt className="text-sm font-medium text-gray-500">Deactivation Date</dt>
+                                    <dt className="text-sm font-medium text-gray-500">{__('Deactivation Date')}</dt>
                                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{member.deactivation_date || 'N/A'}</dd>
                                 </div>
                             )}
@@ -367,7 +368,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                 <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                     <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                 </svg>
-                                Edit Member
+                                {__('Edit Member')}
                             </Link>
 
                             <Link
@@ -377,7 +378,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                 <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                     <path d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
                                 </svg>
-                                Show Card
+                                {__('Show Card')}
                             </Link>
 
                             <button
@@ -387,7 +388,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                 <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                     <path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                                 </svg>
-                                Reset Password
+                                {__('Reset Password')}
                             </button>
 
                             <button
@@ -397,19 +398,19 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                 <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                     <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>
-                                Delete Member
+                                {__('Delete Member')}
                             </button>
 
                             <button
                                 onClick={openEmail}
                                 disabled={!member.email}
-                                title={member.email ? '' : 'No email address on file'}
+                                title={member.email ? '' : __('No email address on file')}
                                 className="inline-flex items-center justify-center px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed sm:ml-auto"
                             >
                                 <svg className="w-5 h-5 mr-2" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
                                     <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                 </svg>
-                                Send Message
+                                {__('Send Message')}
                             </button>
                         </div>
                     )}
@@ -421,20 +422,20 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                 {recentPayments && recentPayments.length > 0 && (
                     <div className="mt-6 bg-white rounded-lg shadow-md overflow-hidden">
                         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-                            <h2 className="text-lg font-semibold text-gray-900">Payments ({currentYear})</h2>
+                            <h2 className="text-lg font-semibold text-gray-900">{__('Payments (:year)', { year: currentYear })}</h2>
                             {canManage ? (
                                 <Link
                                     href={`/payments/member/${member.id}`}
                                     className="text-sm text-blue-600 hover:text-blue-800"
                                 >
-                                    View All →
+                                    {__('View All →')}
                                 </Link>
                             ) : (
                                 <Link
                                     href="/my-payments"
                                     className="text-sm text-blue-600 hover:text-blue-800"
                                 >
-                                    View All →
+                                    {__('View All →')}
                                 </Link>
                             )}
                         </div>
@@ -442,10 +443,10 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                             <table className="min-w-full">
                                 <thead>
                                     <tr className="border-b border-gray-200">
-                                        <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase">Month</th>
-                                        <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase">Amount</th>
-                                        <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase">Status</th>
-                                        <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase">Date</th>
+                                        <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase">{__('Month')}</th>
+                                        <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase">{__('Amount')}</th>
+                                        <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase">{__('Status')}</th>
+                                        <th className="text-left py-2 text-xs font-medium text-gray-500 uppercase">{__('Date')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
@@ -455,7 +456,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                                 {monthNames[payment.payment_month]}
                                             </td>
                                             <td className="py-3 text-sm text-gray-900">
-                                                {payment.paid_amount ? `${parseFloat(payment.paid_amount).toLocaleString()} RSD` : '−'}
+                                                {payment.paid_amount ? `${parseFloat(payment.paid_amount).toLocaleString(numberLocale())} RSD` : '−'}
                                             </td>
                                             <td className="py-3">
                                                 {getStatusBadge(payment.payment_status)}
@@ -475,22 +476,22 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                 {showDeleteConfirm && (
                     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                         <div className="bg-white rounded-lg p-6 max-w-sm w-full">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-2">Confirm Delete</h3>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-2">{__('Confirm Delete')}</h3>
                             <p className="text-gray-600 mb-6">
-                                Are you sure you want to delete <strong>{member.name}</strong>? This action cannot be undone.
+                                {__x('Are you sure you want to delete :name? This action cannot be undone.', { name: <strong>{member.name}</strong> })}
                             </p>
                             <div className="flex gap-3">
                                 <button
                                     onClick={handleDelete}
                                     className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                                 >
-                                    Delete
+                                    {__('Delete')}
                                 </button>
                                 <button
                                     onClick={() => setShowDeleteConfirm(false)}
                                     className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors"
                                 >
-                                    Cancel
+                                    {__('Cancel')}
                                 </button>
                             </div>
                         </div>
@@ -501,11 +502,11 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                 {showEmail && (
                     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                         <div className="bg-white rounded-lg p-6 max-w-lg w-full">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-1">Send message to {member.name}</h3>
-                            <p className="text-gray-500 text-sm mb-4">To: {member.email}</p>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-1">{__('Send message to :name', { name: member.name })}</h3>
+                            <p className="text-gray-500 text-sm mb-4">{__('To: :email', { email: member.email })}</p>
                             <form onSubmit={handleSendEmail} className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">{__('Subject')}</label>
                                     <input
                                         type="text"
                                         value={emailData.subject}
@@ -517,7 +518,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                     {emailErrors.subject && <p className="mt-1 text-sm text-red-600">{emailErrors.subject}</p>}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">{__('Message')}</label>
                                     <textarea
                                         rows={7}
                                         value={emailData.body}
@@ -533,14 +534,14 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                         disabled={emailSending}
                                         className="flex-1 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-gray-400"
                                     >
-                                        {emailSending ? 'Sending...' : 'Send message'}
+                                        {emailSending ? __('Sending...') : __('Send message')}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setShowEmail(false)}
                                         className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors"
                                     >
-                                        Cancel
+                                        {__('Cancel')}
                                     </button>
                                 </div>
                             </form>
@@ -552,13 +553,13 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                 {showResetPassword && (
                     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                         <div className="bg-white rounded-lg p-6 max-w-sm w-full">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-2">Reset Password</h3>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-2">{__('Reset Password')}</h3>
                             <p className="text-gray-600 mb-4 text-sm">
-                                Set a new password for <strong>{member.name}</strong>. Share it with the member securely — they can change it themselves after logging in.
+                                {__x('Set a new password for :name. Share it with the member securely — they can change it themselves after logging in.', { name: <strong>{member.name}</strong> })}
                             </p>
                             <form onSubmit={handleResetPassword} className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">New password</label>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">{__('New password')}</label>
                                     <input
                                         type="text"
                                         value={newPassword}
@@ -573,7 +574,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                     )}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Confirm password</label>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">{__('Confirm password')}</label>
                                     <input
                                         type="text"
                                         value={newPasswordConfirm}
@@ -589,7 +590,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                         disabled={resetting}
                                         className="flex-1 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:bg-gray-400"
                                     >
-                                        {resetting ? 'Saving...' : 'Set Password'}
+                                        {resetting ? __('Saving...') : __('Set Password')}
                                     </button>
                                     <button
                                         type="button"
@@ -601,7 +602,7 @@ export default function Show({ member, recentPayments = [], currentYear, imageHi
                                         }}
                                         className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors"
                                     >
-                                        Cancel
+                                        {__('Cancel')}
                                     </button>
                                 </div>
                             </form>
@@ -629,9 +630,9 @@ function ContactForm({ member, onClose }) {
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={onClose}>
             <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="bg-white rounded-lg w-full max-w-md p-6 space-y-4">
-                <h2 className="text-xl font-bold text-gray-900">My contact details</h2>
+                <h2 className="text-xl font-bold text-gray-900">{__('My contact details')}</h2>
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">{__('Phone')}</label>
                     <input
                         type="tel"
                         value={data.phone}
@@ -649,17 +650,16 @@ function ContactForm({ member, onClose }) {
                         className="mt-0.5 w-5 h-5 rounded text-blue-600"
                     />
                     <span>
-                        Show my photo, phone and email to other club members in the <strong>Members directory</strong>.
-                        You can turn this off at any time.
+                        {__x('Show my photo, phone and email to other club members in the :directory. You can turn this off at any time.', { directory: <strong>{__('Members directory')}</strong> })}
                     </span>
                 </label>
-                <p className="text-xs text-gray-500">Other details (name, email, date of birth, address…) are changed by the club. Contact a trainer or admin.</p>
+                <p className="text-xs text-gray-500">{__('Other details (name, email, date of birth, address…) are changed by the club. Contact a trainer or admin.')}</p>
                 <div className="flex gap-3 pt-2">
                     <button type="submit" disabled={processing} className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-400">
-                        Save
+                        {__('Save')}
                     </button>
                     <button type="button" onClick={onClose} className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300">
-                        Cancel
+                        {__('Cancel')}
                     </button>
                 </div>
             </form>

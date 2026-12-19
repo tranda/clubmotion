@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { __ } from '../../i18n';
 
-export const GROUP_LABELS = { all: '', women: 'Women', men: 'Men' };
+export const GROUP_LABELS = { all: '', women: __('Women'), men: __('Men') };
 
 // One exercise, full screen on phones: illustration, this training's dose (if any),
 // muscles and how to do it. `items` is the list to step through with ‹ › or a swipe;
@@ -51,13 +52,13 @@ export default function ExerciseModal({ items, index, onChange, onClose }) {
                     <div className="flex items-center gap-1">
                         {count > 1 && (
                             <>
-                                <NavButton label="Previous exercise" onClick={() => go(-1)}>‹</NavButton>
+                                <NavButton label={__('Previous exercise')} onClick={() => go(-1)}>‹</NavButton>
                                 <span className="min-w-[3rem] text-center text-xs text-gray-500">{index + 1} / {count}</span>
-                                <NavButton label="Next exercise" onClick={() => go(1)}>›</NavButton>
+                                <NavButton label={__('Next exercise')} onClick={() => go(1)}>›</NavButton>
                             </>
                         )}
                     </div>
-                    <button type="button" onClick={onClose} aria-label="Close" className="h-9 w-9 rounded-full text-xl text-gray-500 hover:bg-gray-100">
+                    <button type="button" onClick={onClose} aria-label={__('Close')} className="h-9 w-9 rounded-full text-xl text-gray-500 hover:bg-gray-100">
                         ✕
                     </button>
                 </div>
@@ -68,7 +69,7 @@ export default function ExerciseModal({ items, index, onChange, onClose }) {
                             <img src={ex.image_url} alt={ex.name} className="max-h-[40vh] w-auto max-w-full object-contain" />
                         </div>
                     ) : (
-                        <div className="mx-4 mt-4 flex h-32 items-center justify-center rounded-lg bg-gray-50 text-sm text-gray-400">No illustration</div>
+                        <div className="mx-4 mt-4 flex h-32 items-center justify-center rounded-lg bg-gray-50 text-sm text-gray-400">{__('No illustration')}</div>
                     )}
 
                     <div className="p-4 sm:p-5">
@@ -80,14 +81,14 @@ export default function ExerciseModal({ items, index, onChange, onClose }) {
 
                         {dose && (dose.sets || dose.rest || dose.load_women || dose.load_men) && (
                             <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                                {dose.sets && <Fact label="Sets × reps" value={dose.sets} />}
-                                {dose.rest && <Fact label="Rest" value={dose.rest} />}
+                                {dose.sets && <Fact label={__('Sets × reps')} value={dose.sets} />}
+                                {dose.rest && <Fact label={__('Rest')} value={dose.rest} />}
                                 {dose.load_women && dose.load_women === dose.load_men ? (
-                                    <Fact label="Load" value={dose.load_women} wide />
+                                    <Fact label={__('Load')} value={dose.load_women} wide />
                                 ) : (
                                     <>
-                                        {dose.load_women && <Fact label="Load · women" value={dose.load_women} wide={!dose.load_men} />}
-                                        {dose.load_men && <Fact label="Load · men" value={dose.load_men} wide={!dose.load_women} />}
+                                        {dose.load_women && <Fact label={__('Load · women')} value={dose.load_women} wide={!dose.load_men} />}
+                                        {dose.load_men && <Fact label={__('Load · men')} value={dose.load_men} wide={!dose.load_women} />}
                                     </>
                                 )}
                             </dl>
@@ -96,13 +97,13 @@ export default function ExerciseModal({ items, index, onChange, onClose }) {
 
                         {ex.muscles && (
                             <div className="mt-4">
-                                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Muscles</h3>
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">{__('Muscles')}</h3>
                                 <p className="mt-1 text-sm text-gray-800">{ex.muscles}</p>
                             </div>
                         )}
                         {ex.how_to && (
                             <div className="mt-4">
-                                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">How to do it</h3>
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">{__('How to do it')}</h3>
                                 <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-gray-800">{ex.how_to}</p>
                             </div>
                         )}

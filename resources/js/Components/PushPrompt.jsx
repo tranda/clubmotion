@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
+import { __, __x } from '../i18n';
 
 const SNOOZE_KEY = 'pushPromptSnoozedUntil';
 const SNOOZE_DAYS = 14;
@@ -79,34 +80,34 @@ export default function PushPrompt() {
             <div className="flex items-start gap-3">
                 <span className="text-2xl leading-none" aria-hidden>🔔</span>
                 <div className="min-w-0 flex-1 text-sm text-gray-800">
-                    <p className="font-semibold text-gray-900">Get notified about trainings, news and polls</p>
+                    <p className="font-semibold text-gray-900">{__('Get notified about trainings, news and polls')}</p>
 
                     {state === 'ask' && (
-                        <p className="mt-1">You don't get notifications from the club yet.</p>
+                        <p className="mt-1">{__('You don\'t get notifications from the club yet.')}</p>
                     )}
 
                     {state === 'ios-browser' && (
                         <>
-                        <p className="mt-1">On iPhone notifications work only in the app on your Home Screen:</p>
+                        <p className="mt-1">{__('On iPhone notifications work only in the app on your Home Screen:')}</p>
                         <ol className="mt-1 list-decimal space-y-0.5 pl-5">
-                            <li>In <b>Safari</b> tap Share (square with an arrow) → <b>Add to Home Screen</b> → Add.</li>
-                            <li>Open the app from the new icon, sign in and turn on notifications.</li>
+                            <li>{__x('In :safari tap Share (square with an arrow) → :add → Add.', { safari: <b>Safari</b>, add: <b>{__('Add to Home Screen')}</b> })}</li>
+                            <li>{__('Open the app from the new icon, sign in and turn on notifications.')}</li>
                         </ol>
                         </>
                     )}
 
                     {state === 'denied' && (
                         <>
-                            <p className="mt-1">Notifications are blocked for this app. To turn them on:</p>
+                            <p className="mt-1">{__('Notifications are blocked for this app. To turn them on:')}</p>
                             {isIOS() ? (
-                                <p className="mt-1">Settings → Notifications → find this app (e.g. <b>ClubMotion</b>) → <b>Allow Notifications</b>.</p>
+                                <p className="mt-1">{__x('Settings → Notifications → find this app (e.g. :app) → :allow.', { app: <b>ClubMotion</b>, allow: <b>{__('Allow Notifications')}</b> })}</p>
                             ) : isAndroid() ? (
                                 <ul className="mt-1 list-disc space-y-0.5 pl-5">
-                                    <li>Installed app: press and hold its icon → <b>App info</b> → <b>Notifications</b> → on.</li>
-                                    <li>In Chrome: tap the icon left of the address → <b>Permissions</b> → <b>Notifications</b> → Allow.</li>
+                                    <li>{__x('Installed app: press and hold its icon → :info → :notifications → on.', { info: <b>{__('App info')}</b>, notifications: <b>{__('Notifications')}</b> })}</li>
+                                    <li>{__x('In Chrome: tap the icon left of the address → :permissions → :notifications → Allow.', { permissions: <b>{__('Permissions')}</b>, notifications: <b>{__('Notifications')}</b> })}</li>
                                 </ul>
                             ) : (
-                                <p className="mt-1">Click the icon left of the address bar → <b>Notifications</b> → Allow, then reload the page.</p>
+                                <p className="mt-1">{__x('Click the icon left of the address bar → :notifications → Allow, then reload the page.', { notifications: <b>{__('Notifications')}</b> })}</p>
                             )}
                         </>
                     )}
@@ -119,11 +120,11 @@ export default function PushPrompt() {
                                 disabled={busy}
                                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                             >
-                                {busy ? 'Waiting…' : 'Turn on notifications'}
+                                {busy ? __('Waiting…') : __('Turn on notifications')}
                             </button>
                         )}
                         <button type="button" onClick={snooze} className="text-sm text-gray-500 underline hover:text-gray-700">
-                            Not now
+                            {__('Not now')}
                         </button>
                     </div>
                 </div>

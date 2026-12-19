@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { addPasskey, passkeyError, passwordRequired, wasCancelled } from '../utils/passkeys';
+import { __ } from '../i18n';
 
 // Adding a passkey, shared by My Profile and the prompt on Home. Asks for the password when the
 // server wants it (signed in a while ago).
@@ -30,7 +31,7 @@ export default function useAddPasskey(onAdded) {
         <form onSubmit={add} className="mt-3">
             {askPassword && (
                 <label className="mb-3 block max-w-xs text-sm text-gray-700">
-                    Enter your password to continue
+                    {__('Enter your password to continue')}
                     <input
                         type="password"
                         autoComplete="current-password"
@@ -48,7 +49,7 @@ export default function useAddPasskey(onAdded) {
                 disabled={busy}
                 className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
             >
-                {busy ? 'Waiting…' : askPassword ? 'Continue' : 'Add passkey'}
+                {busy ? __('Waiting…') : askPassword ? __('Continue') : __('Add passkey')}
             </button>
         </form>
     );

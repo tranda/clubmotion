@@ -122,7 +122,7 @@ class NewsController extends Controller
         $this->syncFiles($post, $data['body']);
         if ($data['published'] && $data['notify']) $this->notify($post);
 
-        return redirect('/news/' . $post->id)->with('success', $data['published'] ? 'The news is published.' : 'Draft saved.');
+        return redirect('/news/' . $post->id)->with('success', $data['published'] ? __('The news is published.') : __('Draft saved.'));
     }
 
     public function update(Request $request, NewsPost $post)
@@ -139,14 +139,14 @@ class NewsController extends Controller
         $this->syncFiles($post, $data['body']);
         if ($firstPublish && $data['notify']) $this->notify($post);
 
-        return redirect('/news/' . $post->id)->with('success', $firstPublish ? 'The news is published.' : 'Saved.');
+        return redirect('/news/' . $post->id)->with('success', $firstPublish ? __('The news is published.') : __('Saved.'));
     }
 
     public function destroy(NewsPost $post)
     {
         $post->files()->get()->each->delete();
         $post->delete();
-        return redirect('/news')->with('success', 'The news was deleted.');
+        return redirect('/news')->with('success', __('The news was deleted.'));
     }
 
     // Pasted or picked images are uploaded right away; they are linked to the post when it is saved.
@@ -163,7 +163,7 @@ class NewsController extends Controller
         $ext = preg_replace('/[^a-z0-9]/', '', strtolower($upload->getClientOriginalExtension() ?: $upload->extension() ?: 'jpg')) ?: 'jpg';
         $path = $upload->storeAs('news/' . now()->format('Y/m'), Str::random(40) . '.' . $ext, NewsFile::DISK);
         if (!$path) {
-            return response()->json(['message' => 'The image could not be saved on the server.'], 500);
+            return response()->json(['message' => __('The image could not be saved on the server.')], 500);
         }
 
         $file = NewsFile::create([
@@ -205,7 +205,7 @@ class NewsController extends Controller
         $body = $data['body'] ?? null;
         if ($body !== null && $body !== '') {
             $decoded = json_decode($body, true);
-            abort_unless(is_array($decoded) && ($decoded['type'] ?? null) === 'doc', 422, 'Invalid news content.');
+            abort_unless(is_array($decoded) && ($decoded['type'] ?? null) === 'doc', 422, __('Invalid news content.'));
         } else {
             $body = null;
         }
@@ -254,7 +254,7 @@ class NewsController extends Controller
         if ($tracked && !NewsPost::whereKey($post->id)->whereNull('notified_at')->toBase()->update(['notified_at' => now()])) return;
 
         try {
-            (new OneSignalPush)->toEveryone($post->title, $post->excerpt(120) ?: 'New club news', url('/news/' . $post->id));
+            (new OneSignalPush)->toEveryone($post->title, $post->excerpt(120) ?: OneSignalPush::inEachLanguage(fn () => __('New club news')), url('/news/' . $post->id));
         } catch (\Throwable $e) {
             Log::warning('News push failed', ['post' => $post->id, 'message' => $e->getMessage()]);
         }

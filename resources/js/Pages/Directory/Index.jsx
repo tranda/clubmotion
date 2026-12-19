@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import { __ } from '../../i18n';
 
 const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 
@@ -18,21 +19,21 @@ export default function DirectoryIndex({ ready, members = [], me }) {
         <Layout>
             <div className="max-w-5xl mx-auto py-6 space-y-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Members directory</h1>
-                    <p className="text-sm text-gray-600">Members who agreed to share their contact details with the club.</p>
+                    <h1 className="text-2xl font-bold text-gray-900">{__('Members directory')}</h1>
+                    <p className="text-sm text-gray-600">{__('Members who agreed to share their contact details with the club.')}</p>
                 </div>
 
                 {!ready && (
                     <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
-                        The directory needs a database update first (Settings → App settings → Database updates).
+                        {__('The directory needs a database update first (Settings → App settings → Database updates).')}
                     </div>
                 )}
 
                 {ready && me && (
                     <div className={`rounded-lg border px-4 py-3 text-sm ${me.listed ? 'bg-green-50 border-green-200 text-green-800' : 'bg-blue-50 border-blue-200 text-blue-800'}`}>
-                        {me.listed ? 'You are listed here.' : 'You are not listed here.'}{' '}
+                        {me.listed ? __('You are listed here.') : __('You are not listed here.')}{' '}
                         <Link href="/my-profile" className="font-medium underline">
-                            {me.listed ? 'Change on My Profile' : 'Add yourself on My Profile'}
+                            {me.listed ? __('Change on My Profile') : __('Add yourself on My Profile')}
                         </Link>
                     </div>
                 )}
@@ -42,16 +43,16 @@ export default function DirectoryIndex({ ready, members = [], me }) {
                         type="search"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search by name, phone, email…"
+                        placeholder={__('Search by name, phone, email…')}
                         className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                 )}
 
                 {ready && members.length === 0 && (
-                    <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">Nobody has joined the directory yet.</div>
+                    <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">{__('Nobody has joined the directory yet.')}</div>
                 )}
                 {ready && members.length > 0 && shown.length === 0 && (
-                    <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">No member matches “{query}”.</div>
+                    <div className="bg-white rounded-lg shadow p-6 text-center text-gray-500">{__('No member matches “:query”.', { query })}</div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

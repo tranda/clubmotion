@@ -1,4 +1,6 @@
 import { useForm, Link } from '@inertiajs/react';
+import LanguageSwitch from '../../Components/LanguageSwitch';
+import { __ } from '../../i18n';
 
 export default function ForgotPassword({ status }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -16,14 +18,14 @@ export default function ForgotPassword({ status }) {
                 {/* Logo/Title */}
                 <div className="text-center mb-8">
                     <h1 className="text-4xl font-bold text-gray-900 mb-2">ClubMotion</h1>
-                    <p className="text-gray-600">Reset your password</p>
+                    <p className="text-gray-600">{__('Reset your password')}</p>
                 </div>
 
                 {/* Card */}
                 <div className="bg-white rounded-2xl shadow-xl p-8">
                     <div className="mb-6">
                         <p className="text-sm text-gray-600">
-                            Forgot your password? No problem. Just let us know your email address and we will email you a password reset link.
+                            {__('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link.')}
                         </p>
                     </div>
 
@@ -38,7 +40,7 @@ export default function ForgotPassword({ status }) {
                         {/* Email */}
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                Email Address
+                                {__('Email Address')}
                             </label>
                             <input
                                 id="email"
@@ -60,18 +62,20 @@ export default function ForgotPassword({ status }) {
                                 disabled={processing}
                                 className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-lg hover:shadow-xl disabled:bg-gray-400 disabled:cursor-not-allowed"
                             >
-                                {processing ? 'Sending...' : 'Email Password Reset Link'}
+                                {processing ? __('Sending...') : __('Email Password Reset Link')}
                             </button>
 
                             <Link
                                 href="/login"
                                 className="w-full py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors text-center"
                             >
-                                Back to Login
+                                {__('Back to Login')}
                             </Link>
                         </div>
                     </form>
                 </div>
+
+                <LanguageSwitch className="mt-6" />
             </div>
         </div>
     );

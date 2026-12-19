@@ -2,6 +2,21 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.21] - 2026-12-19
+
+### Added
+- **The app in Serbian** (English stays the default). Choose English or Srpski in the menu above Logout, or on the sign-in, forgotten password and join pages.
+- Translated so far: everything members use (Home, profile, member card, My Payments, attendance, trainings, exercises, achievements, news, polls, documents, directory), with messages and form errors. The admin pages are still in English.
+- Notifications from the app go out in both languages; each person gets the one they chose in the app.
+- What the club typed in (categories, news, polls, session types, reasons…) is never translated.
+
+### Changed
+- The exercise card shows "W" and "rest" in English (before: "Ž" and "pauza").
+
+**Needs a database update** to remember the language on the account: Settings → App settings → Database updates. Until then it is remembered in the browser.
+
+For developers: texts go through `__()` (`resources/js/i18n.js` in React, Laravel's own in PHP) with the English text as the key; translations are in `lang/sr.json`.
+
 ## [1.2.20] - 2026-12-19
 
 ### Fixed

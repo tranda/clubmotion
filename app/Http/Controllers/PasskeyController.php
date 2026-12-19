@@ -57,7 +57,7 @@ class PasskeyController extends Controller
         $passkey = Passkey::with('user.member')->where('credential_hash', hash('sha256', $data['id']))->first();
 
         if (!$passkey || !$passkey->user) {
-            $this->fail('This passkey is not known here any more. Sign in with your password and add it again.');
+            $this->fail(__('This passkey is not known here any more. Sign in with your password and add it again.'));
         }
 
         try {
@@ -79,12 +79,12 @@ class PasskeyController extends Controller
                 true
             );
         } catch (WebAuthnException $e) {
-            $this->fail('The passkey could not be verified. Please try again or use your password.');
+            $this->fail(__('The passkey could not be verified. Please try again or use your password.'));
         }
 
         $user = $passkey->user;
         if ($user->member && !$user->member->is_active) {
-            $this->fail('Your account is inactive. Please contact the club administrator.');
+            $this->fail(__('Your account is inactive. Please contact the club administrator.'));
         }
 
         $passkey->update(['sign_count' => $webAuthn->getSignatureCounter() ?? 0, 'last_used_at' => now()]);
@@ -108,16 +108,16 @@ class PasskeyController extends Controller
         // must not be able to add one: ask for the password unless they have just signed in.
         if ($request->filled('password')) {
             if (!Hash::check($request->password, $user->password)) {
-                throw ValidationException::withMessages(['password' => 'This password is not correct.']);
+                throw ValidationException::withMessages(['password' => __('This password is not correct.')]);
             }
             $request->session()->put(self::CONFIRMED_KEY, now()->timestamp);
         } elseif (!$this->recentlyConfirmed($request)) {
-            return response()->json(['message' => 'Enter your password to add a passkey.', 'passwordRequired' => true], 423);
+            return response()->json(['message' => __('Enter your password to add a passkey.'), 'passwordRequired' => true], 423);
         }
 
         $existing = Passkey::where('user_id', $user->id)->pluck('credential_id');
         if ($existing->count() >= self::MAX_PER_USER) {
-            $this->fail('You already have ' . self::MAX_PER_USER . ' passkeys. Remove one first.');
+            $this->fail(__('You already have :count passkeys. Remove one first.', ['count' => self::MAX_PER_USER]));
         }
 
         $args = $this->webAuthn($request)->getCreateArgs(
@@ -159,13 +159,13 @@ class PasskeyController extends Controller
             $this->checkOrigin($request, $clientData);
             $created = $this->webAuthn($request)->processCreate($clientData, $this->decode($data['attestationObject']), $challenge, true);
         } catch (WebAuthnException $e) {
-            $this->fail('The passkey could not be added. Please try again.');
+            $this->fail(__('The passkey could not be added. Please try again.'));
         }
 
         $credentialId = $this->encode($created->credentialId);
         $hash = hash('sha256', $credentialId);
         if (Passkey::where('credential_hash', $hash)->exists()) {
-            $this->fail('This passkey has already been added.');
+            $this->fail(__('This passkey has already been added.'));
         }
 
         Passkey::create([
@@ -186,7 +186,7 @@ class PasskeyController extends Controller
         $this->abortUnlessAvailable();
         Passkey::where('user_id', $request->user()->id)->findOrFail($passkey)->delete();
 
-        return back()->with('success', 'Passkey removed.');
+        return back()->with('success', __('Passkey removed.'));
     }
 
     // ---- Page props ----
@@ -259,7 +259,7 @@ class PasskeyController extends Controller
     {
         $saved = $request->session()->pull(self::CHALLENGE_KEY);
         if (!$saved || $saved['for'] !== $for || now()->timestamp - $saved['at'] > self::CHALLENGE_SECONDS) {
-            $this->fail('This took too long. Please try again.');
+            $this->fail(__('This took too long. Please try again.'));
         }
 
         return hex2bin($saved['value']);

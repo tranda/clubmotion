@@ -43,7 +43,7 @@ class JoinRequestController extends Controller
             ->exists();
 
         if ($existingOpen) {
-            return back()->with('success', 'We already have your request on file and will be in touch shortly.');
+            return back()->with('success', __('We already have your request on file and will be in touch shortly.'));
         }
 
         JoinRequest::create(array_merge($validated, [
@@ -56,15 +56,15 @@ class JoinRequestController extends Controller
             (new OneSignalPush)->toTag(
                 'staff',
                 '1',
-                'New join request',
-                $validated['name'] . ' wants to join.',
+                OneSignalPush::inEachLanguage(fn () => __('New join request')),
+                OneSignalPush::inEachLanguage(fn () => __(':name wants to join.', ['name' => $validated['name']])),
                 url('/join-requests')
             );
         } catch (\Throwable $e) {
             Log::warning('Join request push failed', ['message' => $e->getMessage()]);
         }
 
-        return back()->with('success', 'Thank you! Your request has been received. We will be in touch shortly.');
+        return back()->with('success', __('Thank you! Your request has been received. We will be in touch shortly.'));
     }
 
     /**
@@ -111,7 +111,7 @@ class JoinRequestController extends Controller
 
         // Approving is done via the dedicated approve() action so a member gets created.
         if ($validated['status'] === JoinRequest::STATUS_APPROVED && !$joinRequest->member_id) {
-            return back()->with('error', 'Use "Create account" to approve a request.');
+            return back()->with('error', __('Use "Create account" to approve a request.'));
         }
 
         $joinRequest->status = $validated['status'];
@@ -126,7 +126,7 @@ class JoinRequestController extends Controller
 
         $joinRequest->save();
 
-        return back()->with('success', 'Request updated.');
+        return back()->with('success', __('Request updated.'));
     }
 
     /**
@@ -142,12 +142,12 @@ class JoinRequestController extends Controller
         $wantsEmail = !empty($validated['subject']) && !empty($validated['body']);
 
         if ($joinRequest->member_id) {
-            return back()->with('error', 'A member has already been created for this request.');
+            return back()->with('error', __('A member has already been created for this request.'));
         }
 
         // Email must be unique across members (they sign in with it).
         if (Member::where('email', $joinRequest->email)->exists()) {
-            return back()->with('error', 'A member with this email already exists. Reject this request or update the member manually.');
+            return back()->with('error', __('A member with this email already exists. Reject this request or update the member manually.'));
         }
 
         // Resolve a category: age-based from DOB, else fall back to the first category
@@ -162,7 +162,7 @@ class JoinRequestController extends Controller
         }
 
         if (!$categoryId) {
-            return back()->with('error', 'No membership categories exist yet. Create a category before approving requests.');
+            return back()->with('error', __('No membership categories exist yet. Create a category before approving requests.'));
         }
 
         $maxMembershipNumber = Member::max('membership_number');
@@ -234,7 +234,7 @@ class JoinRequestController extends Controller
 
         // A plain email (no status change) that fails is just an error — nothing to save.
         if ($emailOk === false && empty($validated['set_status'])) {
-            return back()->with('error', 'Email could not be sent. Check the mail configuration on the server.');
+            return back()->with('error', __('Email could not be sent. Check the mail configuration on the server.'));
         }
 
         // Record the email only if it actually went out.
@@ -252,7 +252,7 @@ class JoinRequestController extends Controller
             if ($validated['set_status'] === JoinRequest::STATUS_REJECTED) {
                 $joinRequest->resolved_by = auth()->id();
                 $joinRequest->resolved_at = now();
-                $statusMsg = 'Request rejected.';
+                $statusMsg = __('Request rejected.');
             }
         }
 
@@ -275,6 +275,6 @@ class JoinRequestController extends Controller
     {
         $joinRequest->delete();
 
-        return back()->with('success', 'Request deleted.');
+        return back()->with('success', __('Request deleted.'));
     }
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { isToday, todayIso } from './shared';
 import ShareWhatsApp, { appUrl } from '../ShareWhatsApp';
+import { __ } from '../../i18n';
 
 const TYPE_SR = { water: 'voda', gym: 'teretana' };
 
@@ -53,7 +54,7 @@ export function CancelTraining({ occurrence, compact = false }) {
     const [busy, setBusy] = useState(false);
     const [backOn, setBackOn] = useState(false); // just put back on: offer the WhatsApp message
     const options = { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) };
-    const whatsappLabel = compact ? 'WhatsApp' : 'Tell the WhatsApp group';
+    const whatsappLabel = compact ? 'WhatsApp' : __('Tell the WhatsApp group');
 
     if (occurrence.cancelled) {
         if (!open) {
@@ -66,7 +67,7 @@ export function CancelTraining({ occurrence, compact = false }) {
                         onClick={() => { setOpen(true); setNotify(true); setNotifyAll(false); }}
                         className="px-3 py-1.5 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50"
                     >
-                        Undo cancel
+                        {__('Undo cancel')}
                     </button>
                 </div>
             );
@@ -82,23 +83,23 @@ export function CancelTraining({ occurrence, compact = false }) {
         };
         return (
             <form onSubmit={restore} className="w-full rounded-lg border border-green-200 bg-green-50 p-3 space-y-2">
-                <label className="block text-sm font-medium text-green-900">Put this training back on?</label>
+                <label className="block text-sm font-medium text-green-900">{__('Put this training back on?')}</label>
                 <label className="flex items-center gap-2 text-sm text-gray-700">
                     <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="rounded border-gray-300" />
-                    Send a notification
+                    {__('Send a notification')}
                 </label>
                 {notify && (
                     <label className="flex items-center gap-2 text-sm text-gray-700 pl-6">
                         <input type="checkbox" checked={notifyAll} onChange={(e) => setNotifyAll(e.target.checked)} className="rounded border-gray-300" />
-                        To all members (otherwise only those who signed up)
+                        {__('To all members (otherwise only those who signed up)')}
                     </label>
                 )}
                 <div className="flex gap-2">
                     <button type="submit" disabled={busy} className="px-3 py-1.5 text-sm text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50">
-                        {busy ? 'Saving…' : 'Put it back on'}
+                        {busy ? __('Saving…') : __('Put it back on')}
                     </button>
                     <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                        Keep it cancelled
+                        {__('Keep it cancelled')}
                     </button>
                 </div>
             </form>
@@ -108,9 +109,9 @@ export function CancelTraining({ occurrence, compact = false }) {
     if (!open) {
         return (
             <div className="flex flex-wrap items-center gap-2">
-                {backOn && <ShareWhatsApp text={backOnMessage(occurrence)} label={compact ? 'WhatsApp: back on' : 'Tell the WhatsApp group it\'s on'} />}
+                {backOn && <ShareWhatsApp text={backOnMessage(occurrence)} label={compact ? __('WhatsApp: back on') : __('Tell the WhatsApp group it\'s on')} />}
                 <button type="button" onClick={() => { setOpen(true); setBackOn(false); }} disabled={!!impersonating} className="px-3 py-1.5 text-sm text-red-700 bg-red-50 rounded-lg hover:bg-red-100 disabled:opacity-50">
-                    Cancel training
+                    {__('Cancel training')}
                 </button>
             </div>
         );
@@ -126,25 +127,25 @@ export function CancelTraining({ occurrence, compact = false }) {
 
     return (
         <form onSubmit={submit} className="w-full rounded-lg border border-red-200 bg-red-50 p-3 space-y-2">
-            <label className="block text-sm font-medium text-red-900">Cancel this training?</label>
+            <label className="block text-sm font-medium text-red-900">{__('Cancel this training?')}</label>
             <input
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 maxLength={200}
-                placeholder="Reason, e.g. loše vreme (optional)"
+                placeholder={__('Reason, e.g. loše vreme (optional)')}
                 className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-red-300"
             />
             <label className="flex items-center gap-2 text-sm text-gray-700">
                 <input type="checkbox" checked={notifyAll} onChange={(e) => setNotifyAll(e.target.checked)} className="rounded border-gray-300" />
-                Notify all members (otherwise only those who signed up)
+                {__('Notify all members (otherwise only those who signed up)')}
             </label>
             {errors.cancel && <p className="text-sm text-red-600">{errors.cancel}</p>}
             <div className="flex gap-2">
                 <button type="submit" disabled={busy} className="px-3 py-1.5 text-sm text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50">
-                    {busy ? 'Cancelling…' : 'Cancel training'}
+                    {busy ? __('Cancelling…') : __('Cancel training')}
                 </button>
                 <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                    Keep it
+                    {__('Keep it')}
                 </button>
             </div>
         </form>

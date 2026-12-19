@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import Layout from '../../Components/Layout';
 import ExerciseModal from '../../Components/Trainings/ExerciseModal';
+import { __ } from '../../i18n';
 
 // Exercise library: every exercise once, with its illustration, muscles and how to do it.
 export default function Exercises({ exercises }) {
@@ -21,10 +22,10 @@ export default function Exercises({ exercises }) {
         <Layout>
             <div className="py-4 max-w-5xl mx-auto">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <h1 className="text-2xl font-bold text-gray-800">Exercises</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__('Exercises')}</h1>
                     {canManage && (
                         <Link href="/trainings/exercises/create" className="px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                            + New exercise
+                            {__('+ New exercise')}
                         </Link>
                     )}
                 </div>
@@ -33,14 +34,14 @@ export default function Exercises({ exercises }) {
                     type="search"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    placeholder="Search by name or muscle…"
-                    aria-label="Search exercises"
+                    placeholder={__('Search by name or muscle…')}
+                    aria-label={__('Search exercises')}
                     className="mb-4 w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"
                 />
 
                 {shown.length === 0 ? (
                     <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500 text-sm">
-                        {exercises.length === 0 ? 'No exercises yet.' : 'No exercise matches the search.'}
+                        {exercises.length === 0 ? __('No exercises yet.') : __('No exercise matches the search.')}
                     </div>
                 ) : (
                     <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -66,7 +67,7 @@ export default function Exercises({ exercises }) {
                                         href={`/trainings/exercises/${e.id}/edit`}
                                         className="absolute right-1.5 top-1.5 rounded-md bg-white/90 px-2 py-0.5 text-xs text-gray-700 shadow hover:bg-gray-100"
                                     >
-                                        Edit
+                                        {__('Edit')}
                                     </Link>
                                 )}
                             </li>

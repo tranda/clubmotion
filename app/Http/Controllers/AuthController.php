@@ -41,7 +41,7 @@ class AuthController extends Controller
             if ($user->member && !$user->member->is_active) {
                 Auth::logout();
                 throw ValidationException::withMessages([
-                    'email' => 'Your account is inactive. Please contact the club administrator.',
+                    'email' => __('Your account is inactive. Please contact the club administrator.'),
                 ]);
             }
 
@@ -65,7 +65,7 @@ class AuthController extends Controller
                 // Check if member is inactive
                 if (!$member->is_active) {
                     throw ValidationException::withMessages([
-                        'email' => 'Your account is inactive. Please contact the club administrator.',
+                        'email' => __('Your account is inactive. Please contact the club administrator.'),
                     ]);
                 }
 
@@ -93,12 +93,12 @@ class AuthController extends Controller
             }
 
             throw ValidationException::withMessages([
-                'email' => 'No account found with this email address.',
+                'email' => __('No account found with this email address.'),
             ]);
         }
 
         throw ValidationException::withMessages([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => __('The provided credentials do not match our records.'),
         ]);
     }
 

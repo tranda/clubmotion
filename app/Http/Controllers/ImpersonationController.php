@@ -47,17 +47,17 @@ class ImpersonationController extends Controller
         $admin = $request->user();
 
         if ($request->session()->has(self::SESSION_KEY)) {
-            return back()->with('error', 'Already viewing as another member. Return to admin first.');
+            return back()->with('error', __('Already viewing as another member. Return to admin first.'));
         }
 
         $target = $member->user;
 
         if (!$target) {
-            return back()->with('error', 'This member has no login account.');
+            return back()->with('error', __('This member has no login account.'));
         }
 
         if ($target->id === $admin->id || $target->isAdmin()) {
-            return back()->with('error', 'Cannot view as an admin account.');
+            return back()->with('error', __('Cannot view as an admin account.'));
         }
 
         Log::info('Impersonation started', [
@@ -70,7 +70,7 @@ class ImpersonationController extends Controller
         Auth::login($target);
         $request->session()->put(self::SESSION_KEY, $admin->id);
 
-        return redirect('/')->with('success', "Now viewing as {$member->name}. Changes are disabled.");
+        return redirect('/')->with('success', __('Now viewing as :name. Changes are disabled.', ['name' => $member->name]));
     }
 
     public function stop(Request $request)

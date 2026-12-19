@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { __ } from '../i18n';
 
 // Digital member card (portrait, credit-card ratio, one side) shown on a phone.
 // All sizes are in `cqw` (percent of card width) so the card scales from a
@@ -93,7 +94,7 @@ function StatusPill({ m }) {
             fontSize: '3.6cqw', fontWeight: 700, letterSpacing: '0.3cqw', textTransform: 'uppercase',
             background: '#dc2626', color: '#fff',
         }}>
-            Inactive
+            {__('Inactive')}
         </span>
     );
 }
@@ -101,8 +102,8 @@ function StatusPill({ m }) {
 function Fields({ m, c }) {
     return (
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '3cqw 5cqw', textAlign: 'center', width: '100%' }}>
-            <Field label="Category" value={m.category} c={c} />
-            <Field label="Member since" value={m.memberSince} c={c} />
+            <Field label={__('Category')} value={m.category} c={c} />
+            <Field label={__('Member since')} value={m.memberSince} c={c} />
             <Field label="EDBF ID" value={m.edbfId} c={c} />
         </div>
     );
@@ -149,7 +150,7 @@ function Wave({ m, c, custom }) {
             <div style={{ ...column, padding: '8cqw 7cqw 7cqw', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2cqw' }}>
                     {custom ? <div style={{ height: '13cqw' }} /> : <WhiteLogo />}
-                    <Label color={c.label}>Member card</Label>
+                    <Label color={c.label}>{__('Member card')}</Label>
                 </div>
                 <Photo m={m} ring={c.ring} size={46} />
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2.5cqw', width: '100%' }}>
@@ -180,7 +181,7 @@ function Night({ m, c, custom }) {
             <div style={{ ...column, padding: '8cqw 7cqw 7cqw', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2cqw' }}>
                     {custom ? <div style={{ height: '13cqw' }} /> : <WhiteLogo />}
-                    <Label color={c.label}>Member card</Label>
+                    <Label color={c.label}>{__('Member card')}</Label>
                 </div>
                 <Photo m={m} round ring={c.ring} size={50} />
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2.5cqw', width: '100%' }}>
@@ -207,7 +208,7 @@ function Clean({ m, c, custom }) {
             }} />
             <div style={{ position: 'relative', paddingTop: '8cqw', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2cqw' }}>
                 {custom ? <div style={{ height: '12cqw' }} /> : <WhiteLogo h={12} />}
-                <Label color={custom ? c.label : 'rgba(255,255,255,0.9)'}>Member card</Label>
+                <Label color={custom ? c.label : 'rgba(255,255,255,0.9)'}>{__('Member card')}</Label>
             </div>
             <div style={{ position: 'relative', marginTop: '5cqw' }}>
                 <Photo m={m} ring={custom ? c.ring : '#fff'} ink={custom ? c.ring : TEAL} size={42} />

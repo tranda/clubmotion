@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { deviceHasPasskeys } from '../utils/passkeys';
 import useAddPasskey from './useAddPasskey';
+import { __, __x } from '../i18n';
 
 // Home, after signing in with a password: offers a passkey once per user on this device.
 export default function PasskeyPrompt({ offer }) {
@@ -31,18 +32,18 @@ export default function PasskeyPrompt({ offer }) {
                 <div className="min-w-0 flex-1 text-sm text-gray-800">
                     {state === 'ask' ? (
                         <>
-                            <p className="font-semibold text-gray-900">Sign in faster next time</p>
-                            <p className="mt-1">Add a passkey and sign in with Face ID, your fingerprint or the device PIN instead of a password.</p>
+                            <p className="font-semibold text-gray-900">{__('Sign in faster next time')}</p>
+                            <p className="mt-1">{__('Add a passkey and sign in with Face ID, your fingerprint or the device PIN instead of a password.')}</p>
                             {form}
                         </>
                     ) : (
                         <>
-                            <p className="font-semibold text-gray-900">Passkey added</p>
-                            <p className="mt-1">Next time tap “Sign in with a passkey”. You can remove it in <Link href="/my-profile" className="text-blue-600 hover:underline">My Profile</Link>.</p>
+                            <p className="font-semibold text-gray-900">{__('Passkey added')}</p>
+                            <p className="mt-1">{__x('Next time tap “Sign in with a passkey”. You can remove it in :profile.', { profile: <Link href="/my-profile" className="text-blue-600 hover:underline">{__('My Profile')}</Link> })}</p>
                         </>
                     )}
                     <button type="button" onClick={close} className="mt-3 text-sm text-gray-500 underline hover:text-gray-700">
-                        {state === 'ask' ? 'Not now' : 'Close'}
+                        {state === 'ask' ? __('Not now') : __('Close')}
                     </button>
                 </div>
             </div>

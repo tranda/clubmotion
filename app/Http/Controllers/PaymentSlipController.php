@@ -28,18 +28,18 @@ class PaymentSlipController extends Controller
             'qr_purpose' => 'required|string|max:60',
             'qr_reference' => ['nullable', 'string', 'max:40', 'regex:/^[0-9\-{}a-z_]*$/'],
         ], [
-            'qr_payment_code.regex' => 'Three digits starting with 1 or 2 (e.g. 289).',
-            'qr_reference.regex' => 'Digits, "-" and {membership_number}, {month}, {year} only.',
+            'qr_payment_code.regex' => __('Three digits starting with 1 or 2 (e.g. 289).'),
+            'qr_reference.regex' => __('Digits, "-" and {membership_number}, {month}, {year} only.'),
         ]);
 
         if (!PaymentSlipQr::normalizeAccount($data['qr_account'])) {
-            throw ValidationException::withMessages(['qr_account' => 'Not a valid account number (e.g. 265-3300310012415-13).']);
+            throw ValidationException::withMessages(['qr_account' => __('Not a valid account number (e.g. 265-3300310012415-13).')]);
         }
 
         foreach ($data as $key => $value) {
             PaymentSetting::set($key, $value ?? '');
         }
 
-        return back()->with('success', 'Payment slip settings saved.');
+        return back()->with('success', __('Payment slip settings saved.'));
     }
 }

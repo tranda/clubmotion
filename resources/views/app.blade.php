@@ -31,6 +31,11 @@
             </script>
         @endif
 
+        {{-- Translations for resources/js/i18n.js; must load before the app bundle --}}
+        @if (app()->getLocale() !== 'en')
+            <script src="/i18n/{{ app()->getLocale() }}?v={{ @filemtime(lang_path(app()->getLocale() . '.json')) }}"></script>
+        @endif
+
         <!-- Scripts -->
         @viteReactRefresh
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])

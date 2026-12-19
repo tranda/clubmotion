@@ -1,6 +1,8 @@
 import { useForm, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { passkeyError, passkeysSupported, signInWithPasskey, wasCancelled } from '../../utils/passkeys';
+import LanguageSwitch from '../../Components/LanguageSwitch';
+import { __ } from '../../i18n';
 
 export default function Login({ status, passkeys = false }) {
     const { expired } = usePage().props;
@@ -23,7 +25,7 @@ export default function Login({ status, passkeys = false }) {
             window.location.assign(await signInWithPasskey(data.remember));
         } catch (error) {
             setPasskeyMessage(wasCancelled(error)
-                ? 'No passkey was used. If you haven\'t added one yet, sign in with your password and add it in My Profile.'
+                ? __('No passkey was used. If you haven\'t added one yet, sign in with your password and add it in My Profile.')
                 : passkeyError(error));
             setPasskeyBusy(false);
         }
@@ -53,16 +55,16 @@ export default function Login({ status, passkeys = false }) {
                 {/* Logo/Title */}
                 <div className="text-center mb-8">
                     <img src="/images/logo.png" alt="ClubMotion" className="h-40 mx-auto mb-4" />
-                    <p className="text-gray-600 text-lg">Sign in to your account</p>
+                    <p className="text-gray-600 text-lg">{__('Sign in to your account')}</p>
 
                     {/* Prominent First Time User Message */}
                     <div className="mt-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
                         <p className="text-blue-800 font-semibold">
                             <span className="inline-block mr-2">ℹ️</span>
-                            First time signing in?
+                            {__('First time signing in?')}
                         </p>
                         <p className="text-blue-700 text-sm mt-1">
-                            If your club has registered you, enter your email and choose a password to activate your account.
+                            {__('If your club has registered you, enter your email and choose a password to activate your account.')}
                         </p>
                     </div>
                 </div>
@@ -72,21 +74,21 @@ export default function Login({ status, passkeys = false }) {
                     {/* CSRF Error Message */}
                     {csrfError && (
                         <div className="mb-4 p-3 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded-lg text-sm">
-                            Page expired. Refreshing to get a new security token...
+                            {__('Page expired. Refreshing to get a new security token...')}
                         </div>
                     )}
 
                     {/* Page Expired Error (from Laravel) */}
                     {errors && errors.message && errors.message.includes('419') && (
                         <div className="mb-4 p-3 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded-lg text-sm">
-                            Session expired. Please try logging in again.
+                            {__('Session expired. Please try logging in again.')}
                         </div>
                     )}
 
                     {/* Session Expired Message */}
                     {expired && (
                         <div className="mb-4 p-3 bg-yellow-100 border border-yellow-400 text-yellow-700 rounded-lg text-sm">
-                            Your session has expired. Please sign in again.
+                            {__('Your session has expired. Please sign in again.')}
                         </div>
                     )}
 
@@ -101,7 +103,7 @@ export default function Login({ status, passkeys = false }) {
                         {/* Email */}
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                Email Address
+                                {__('Email Address')}
                             </label>
                             <input
                                 id="email"
@@ -119,7 +121,7 @@ export default function Login({ status, passkeys = false }) {
                         {/* Password */}
                         <div>
                             <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                                Password
+                                {__('Password')}
                             </label>
                             <div className="relative">
                                 <input
@@ -160,14 +162,14 @@ export default function Login({ status, passkeys = false }) {
                                     onChange={(e) => setData('remember', e.target.checked)}
                                     className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                                 />
-                                <span className="ml-2 text-sm text-gray-600">Remember me</span>
+                                <span className="ml-2 text-sm text-gray-600">{__('Remember me')}</span>
                             </label>
 
                             <Link
                                 href="/forgot-password"
                                 className="text-sm text-blue-600 hover:text-blue-800 font-medium"
                             >
-                                Forgot password?
+                                {__('Forgot password?')}
                             </Link>
                         </div>
 
@@ -177,14 +179,14 @@ export default function Login({ status, passkeys = false }) {
                             disabled={processing}
                             className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-lg hover:shadow-xl disabled:bg-gray-400 disabled:cursor-not-allowed"
                         >
-                            {processing ? 'Signing in...' : 'Sign In'}
+                            {processing ? __('Signing in...') : __('Sign In')}
                         </button>
                     </form>
 
                     {passkeys && passkeysSupported() && (
                         <div className="mt-6">
                             <div className="mb-6 flex items-center gap-3 text-sm text-gray-500">
-                                <span className="h-px flex-1 bg-gray-200" />or<span className="h-px flex-1 bg-gray-200" />
+                                <span className="h-px flex-1 bg-gray-200" />{__('or')}<span className="h-px flex-1 bg-gray-200" />
                             </div>
                             <button
                                 type="button"
@@ -195,12 +197,14 @@ export default function Login({ status, passkeys = false }) {
                                 <svg className="h-5 w-5" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
                                     <path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                                 </svg>
-                                {passkeyBusy ? 'Waiting…' : 'Sign in with a passkey'}
+                                {passkeyBusy ? __('Waiting…') : __('Sign in with a passkey')}
                             </button>
                             {passkeyMessage && <p role="alert" className="mt-3 text-sm text-red-600">{passkeyMessage}</p>}
                         </div>
                     )}
                 </div>
+
+                <LanguageSwitch className="mt-6" />
             </div>
         </div>
     );

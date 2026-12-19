@@ -170,7 +170,7 @@ class MemberController extends Controller
             }
         }
 
-        $redirect = redirect()->route('members.index')->with('success', 'Member added successfully.');
+        $redirect = redirect()->route('members.index')->with('success', __('Member added successfully.'));
         if ($imageWarning) {
             $redirect->with('error', $imageWarning);
         }
@@ -191,7 +191,7 @@ class MemberController extends Controller
         // Regular users can only see their own profile; coaches see everyone (view only)
         if (!$user->isAdmin() && !$user->isSuperuser() && !$user->isCoach()) {
             if (!$user->member || $user->member->id != $member->id) {
-                abort(403, 'Unauthorized to view this member');
+                abort(403, __('Unauthorized to view this member'));
             }
         }
 
@@ -342,7 +342,7 @@ class MemberController extends Controller
                 $newRoleId = $request->input('role_id') ?: null;
                 $isSelf = (int) $member->user->id === (int) auth()->id();
                 if ($isSelf && (int) $newRoleId !== (int) $member->user->role_id) {
-                    return back()->with('error', 'You cannot change your own role.');
+                    return back()->with('error', __('You cannot change your own role.'));
                 }
                 $member->user->update(['role_id' => $newRoleId]);
             }
@@ -360,7 +360,7 @@ class MemberController extends Controller
             }
         }
 
-        $redirect = redirect()->route('members.show', $member)->with('success', 'Member updated successfully.');
+        $redirect = redirect()->route('members.show', $member)->with('success', __('Member updated successfully.'));
         if ($imageWarning) {
             $redirect->with('error', $imageWarning);
         }
@@ -377,7 +377,7 @@ class MemberController extends Controller
     {
         $member->delete();
 
-        return redirect()->route('members.index')->with('success', 'Member deleted successfully.');
+        return redirect()->route('members.index')->with('success', __('Member deleted successfully.'));
     }
 
     public function resetPassword(Request $request, Member $member)
@@ -387,7 +387,7 @@ class MemberController extends Controller
         ]);
 
         if (!$member->email) {
-            return back()->with('error', 'Cannot reset password: member has no email address on file.');
+            return back()->with('error', __('Cannot reset password: member has no email address on file.'));
         }
 
         $user = $member->user;
@@ -395,7 +395,7 @@ class MemberController extends Controller
         // Only an admin may change an admin's password (stops a superuser
         // from taking over an admin account).
         if ($user && optional($user->role)->name === 'admin' && optional(auth()->user()->role)->name !== 'admin') {
-            return back()->with('error', 'Only an admin can reset an admin\'s password.');
+            return back()->with('error', __('Only an admin can reset an admin\'s password.'));
         }
 
         if (!$user) {
@@ -413,7 +413,7 @@ class MemberController extends Controller
             $user->save();
         }
 
-        return back()->with('success', "Password reset for {$member->name}. Share it with the member securely.");
+        return back()->with('success', __('Password reset for :name. Share it with the member securely.', ['name' => $member->name]));
     }
 
     /**
@@ -427,7 +427,7 @@ class MemberController extends Controller
         ]);
 
         if (!$member->email) {
-            return back()->with('error', 'Cannot send message: member has no email address on file.');
+            return back()->with('error', __('Cannot send message: member has no email address on file.'));
         }
 
         try {
@@ -439,7 +439,7 @@ class MemberController extends Controller
                 'member_id' => $member->id,
                 'error' => $e->getMessage(),
             ]);
-            return back()->with('error', 'Email could not be sent. Check the mail configuration on the server.');
+            return back()->with('error', __('Email could not be sent. Check the mail configuration on the server.'));
         }
 
         // Also push the member's own device, if they have a login and have
@@ -460,7 +460,7 @@ class MemberController extends Controller
             }
         }
 
-        return back()->with('success', 'Message sent to ' . $member->email . '.');
+        return back()->with('success', __('Message sent to :email.', ['email' => $member->email]));
     }
 
     /**
@@ -535,7 +535,7 @@ class MemberController extends Controller
         $isOwner = $user->member && (int) $user->member->id === (int) $member->id;
 
         if (!$user->isAdmin() && !$user->isSuperuser() && !$isOwner) {
-            abort(403, 'Unauthorized to change this photo.');
+            abort(403, __('Unauthorized to change this photo.'));
         }
 
         $imageWarning = $this->guardImageUpload($request);
@@ -546,7 +546,7 @@ class MemberController extends Controller
 
         $this->storeMemberImage($member, $request->file('image'), $user->id);
 
-        $redirect = back()->with('success', 'Photo updated.');
+        $redirect = back()->with('success', __('Photo updated.'));
         if ($imageWarning) {
             $redirect->with('error', $imageWarning);
         }
@@ -569,7 +569,7 @@ class MemberController extends Controller
         $member->image = $image->path;
         $member->save();
 
-        return back()->with('success', 'Reverted to the selected photo.');
+        return back()->with('success', __('Reverted to the selected photo.'));
     }
 
     /**
@@ -598,7 +598,7 @@ class MemberController extends Controller
             $member->save();
         }
 
-        return back()->with('success', 'Photo deleted.');
+        return back()->with('success', __('Photo deleted.'));
     }
 
     private function guardImageUpload(Request $request): ?string
@@ -617,12 +617,12 @@ class MemberController extends Controller
         $postMax = ini_get('post_max_size') ?: 'unknown';
 
         $message = match ($error) {
-            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => "Image was not saved: file exceeds the server limit of {$iniMax}. Member details were saved without the new image.",
-            UPLOAD_ERR_PARTIAL => 'Image was not saved: upload was interrupted. Member details were saved without the new image.',
-            UPLOAD_ERR_NO_TMP_DIR => 'Image was not saved: server is missing a temporary upload directory. Member details were saved without the new image.',
-            UPLOAD_ERR_CANT_WRITE => 'Image was not saved: server could not write it to disk. Member details were saved without the new image.',
-            UPLOAD_ERR_EXTENSION => 'Image was not saved: a PHP extension blocked the upload. Member details were saved without the new image.',
-            default => "Image was not saved (upload error code {$error}). Member details were saved without the new image.",
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => __('Image was not saved: file exceeds the server limit of :max. Member details were saved without the new image.', ['max' => $iniMax]),
+            UPLOAD_ERR_PARTIAL => __('Image was not saved: upload was interrupted. Member details were saved without the new image.'),
+            UPLOAD_ERR_NO_TMP_DIR => __('Image was not saved: server is missing a temporary upload directory. Member details were saved without the new image.'),
+            UPLOAD_ERR_CANT_WRITE => __('Image was not saved: server could not write it to disk. Member details were saved without the new image.'),
+            UPLOAD_ERR_EXTENSION => __('Image was not saved: a PHP extension blocked the upload. Member details were saved without the new image.'),
+            default => __('Image was not saved (upload error code :code). Member details were saved without the new image.', ['code' => $error]),
         };
 
         Log::warning('Member image upload failed', [

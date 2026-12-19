@@ -1,6 +1,8 @@
 import { useForm, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import BirthDateSelect from '../../Components/BirthDateSelect';
+import LanguageSwitch from '../../Components/LanguageSwitch';
+import { __ } from '../../i18n';
 
 export default function JoinRequestCreate({ clubName }) {
     const { flash } = usePage().props;
@@ -29,9 +31,9 @@ export default function JoinRequestCreate({ clubName }) {
                 {/* Logo/Title */}
                 <div className="text-center mb-8">
                     <img src="/images/logo.png" alt={clubName || 'ClubMotion'} className="h-40 mx-auto mb-4" />
-                    <h1 className="text-2xl font-bold text-gray-800">Join {clubName || 'our club'}</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__('Join :club', { club: clubName || __('our club') })}</h1>
                     {!submitted && (
-                        <p className="text-gray-600 mt-1">Fill in the form and we'll be in touch shortly.</p>
+                        <p className="text-gray-600 mt-1">{__('Fill in the form and we\'ll be in touch shortly.')}</p>
                     )}
                 </div>
 
@@ -43,22 +45,22 @@ export default function JoinRequestCreate({ clubName }) {
                                 <path d="M5 13l4 4L19 7" />
                             </svg>
                         </div>
-                        <h2 className="text-xl font-semibold text-gray-800 mb-2">Request received</h2>
+                        <h2 className="text-xl font-semibold text-gray-800 mb-2">{__('Request received')}</h2>
                         <p className="text-gray-600 text-sm leading-relaxed">
-                            {flash?.success || "Thank you! We've received your request and will be in touch shortly."}
+                            {flash?.success || __('Thank you! We\'ve received your request and will be in touch shortly.')}
                         </p>
                         <Link
                             href="/"
                             className="mt-6 inline-block w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
                         >
-                            Go to Sign in
+                            {__('Go to Sign in')}
                         </Link>
                         <button
                             type="button"
                             onClick={() => setSubmitted(false)}
                             className="mt-3 text-sm text-blue-600 hover:text-blue-800 font-medium"
                         >
-                            Submit another request
+                            {__('Submit another request')}
                         </button>
                     </div>
                 ) : (
@@ -73,7 +75,7 @@ export default function JoinRequestCreate({ clubName }) {
                         {/* Name */}
                         <div>
                             <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                                Full name <span className="text-red-500">*</span>
+                                {__('Full name')} <span className="text-red-500">*</span>
                             </label>
                             <input
                                 id="name"
@@ -81,7 +83,7 @@ export default function JoinRequestCreate({ clubName }) {
                                 value={data.name}
                                 onChange={(e) => setData('name', e.target.value)}
                                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                                placeholder="Jane Doe"
+                                placeholder={__('Jane Doe')}
                                 required
                                 autoFocus
                             />
@@ -91,7 +93,7 @@ export default function JoinRequestCreate({ clubName }) {
                         {/* Email */}
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                Email address <span className="text-red-500">*</span>
+                                {__('Email address')} <span className="text-red-500">*</span>
                             </label>
                             <input
                                 id="email"
@@ -102,14 +104,14 @@ export default function JoinRequestCreate({ clubName }) {
                                 placeholder="you@example.com"
                                 required
                             />
-                            <p className="mt-1 text-xs text-gray-400">You'll use this to sign in once your membership is set up.</p>
+                            <p className="mt-1 text-xs text-gray-400">{__('You\'ll use this to sign in once your membership is set up.')}</p>
                             {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
                         </div>
 
                         {/* Date of birth */}
                         <div>
                             <label htmlFor="date_of_birth" className="block text-sm font-medium text-gray-700 mb-2">
-                                Date of birth
+                                {__('Date of birth')}
                             </label>
                             <BirthDateSelect
                                 id="date_of_birth"
@@ -123,7 +125,7 @@ export default function JoinRequestCreate({ clubName }) {
                         {/* Message */}
                         <div>
                             <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
-                                Message <span className="text-gray-400 font-normal">(optional)</span>
+                                {__('Message')} <span className="text-gray-400 font-normal">{__('(optional)')}</span>
                             </label>
                             <textarea
                                 id="message"
@@ -131,7 +133,7 @@ export default function JoinRequestCreate({ clubName }) {
                                 value={data.message}
                                 onChange={(e) => setData('message', e.target.value)}
                                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                                placeholder="Tell us a bit about why you'd like to join, or any questions you have."
+                                placeholder={__('Tell us a bit about why you\'d like to join, or any questions you have.')}
                             />
                             {errors.message && <p className="mt-1 text-sm text-red-600">{errors.message}</p>}
                         </div>
@@ -142,17 +144,19 @@ export default function JoinRequestCreate({ clubName }) {
                             disabled={processing}
                             className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-lg hover:shadow-xl disabled:bg-gray-400 disabled:cursor-not-allowed"
                         >
-                            {processing ? 'Sending...' : 'Send request'}
+                            {processing ? __('Sending...') : __('Send request')}
                         </button>
                     </form>
 
                     <div className="mt-6 text-center">
                         <Link href="/" className="text-sm text-blue-600 hover:text-blue-800 font-medium">
-                            Go to Sign in
+                            {__('Go to Sign in')}
                         </Link>
                     </div>
                 </div>
                 )}
+
+                <LanguageSwitch className="mt-6" />
             </div>
         </div>
     );

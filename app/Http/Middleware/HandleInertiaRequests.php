@@ -77,6 +77,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
             'appVersion' => $version,
+            'locale' => app()->getLocale(),
             'clubName' => env('CLUB_NAME', 'ClubMotion'),
             // OneSignal Web Push app id (public) — used by the browser SDK to
             // identify the logged-in user. Null when push isn't configured.

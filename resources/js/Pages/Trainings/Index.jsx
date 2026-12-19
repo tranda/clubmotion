@@ -2,19 +2,20 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import Layout from '../../Components/Layout';
 import { TypeBadge, formatDate, isToday, todayIso } from '../../Components/Trainings/shared';
+import { __, __n } from '../../i18n';
 
 const TYPE_TABS = [
-    { value: '', label: 'All' },
-    { value: 'water', label: 'Water' },
-    { value: 'gym', label: 'Gym' },
+    { value: '', label: __('All') },
+    { value: 'water', label: __('Water') },
+    { value: 'gym', label: __('Gym') },
 ];
 const VIEW_TABS = [
-    { value: 'month', label: 'Month' },
-    { value: 'week', label: 'Week' },
-    { value: 'list', label: 'List' },
+    { value: 'month', label: __('Month') },
+    { value: 'week', label: __('Week') },
+    { value: 'list', label: __('List') },
 ];
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = [__('Mon'), __('Tue'), __('Wed'), __('Thu'), __('Fri'), __('Sat'), __('Sun')];
+const MONTHS = [__('January'), __('February'), __('March'), __('April'), __('May'), __('June'), __('July'), __('August'), __('September'), __('October'), __('November'), __('December')];
 
 // Local-date helpers on "YYYY-MM-DD" strings (no timezone shifts).
 const parse = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -56,19 +57,19 @@ export default function TrainingsIndex(props) {
         <Layout>
             <div className="py-4 max-w-6xl mx-auto">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <h1 className="text-2xl font-bold text-gray-800">Trainings</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__('Trainings')}</h1>
                     {!notReady && (
                         <div className="flex items-center gap-2">
                             <Link href="/trainings/exercises" className="px-3 py-2 text-sm bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200">
-                                Exercises
+                                {__('Exercises')}
                             </Link>
                             {canManage && (
                                 <>
                                     <Link href="/trainings/import" className="px-3 py-2 text-sm bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200">
-                                        Import
+                                        {__('Import')}
                                     </Link>
                                     <Link href={createHref('')} className="px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                                        + New training
+                                        {__('+ New training')}
                                     </Link>
                                 </>
                             )}
@@ -78,8 +79,7 @@ export default function TrainingsIndex(props) {
 
                 {notReady ? (
                     <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-lg p-4 text-sm">
-                        Trainings are not available yet. An admin needs to run the database updates
-                        (Settings → App settings → Database updates).
+                        {__('Trainings are not available yet. An admin needs to run the database updates (Settings → App settings → Database updates).')}
                     </div>
                 ) : (
                     <>
@@ -165,15 +165,15 @@ function CalendarView({ view, range, items, canManage, createHref, onNavigate, o
         <div className="bg-white rounded-lg shadow">
             <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-3 py-2">
                 <div className="flex items-center gap-1">
-                    <NavButton label="Previous" onClick={() => onNavigate(prev)}>‹</NavButton>
-                    <NavButton label="Next" onClick={() => onNavigate(next)}>›</NavButton>
+                    <NavButton label={__('Previous')} onClick={() => onNavigate(prev)}>‹</NavButton>
+                    <NavButton label={__('Next')} onClick={() => onNavigate(next)}>›</NavButton>
                     {!inRange && (
                         <button
                             type="button"
                             onClick={() => onNavigate(today)}
                             className="ml-1 px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
                         >
-                            Today
+                            {__('Today')}
                         </button>
                     )}
                 </div>
@@ -210,7 +210,7 @@ function CalendarView({ view, range, items, canManage, createHref, onNavigate, o
                         {selectedDay ? (
                             <DayList date={selectedDay} items={byDay[selectedDay] || []} canManage={canManage} createHref={createHref} />
                         ) : (
-                            <p className="text-sm text-gray-500">Tap a day to see its trainings.</p>
+                            <p className="text-sm text-gray-500">{__('Tap a day to see its trainings.')}</p>
                         )}
                     </div>
                 </>
@@ -232,7 +232,7 @@ function CalendarView({ view, range, items, canManage, createHref, onNavigate, o
 
             {items.length === 0 && (
                 <p className="border-t border-gray-100 px-3 py-3 text-center text-sm text-gray-500">
-                    No trainings in this {view}.
+                    {view === 'month' ? __('No trainings in this month.') : __('No trainings in this week.')}
                 </p>
             )}
         </div>
@@ -286,7 +286,7 @@ function MonthCell({ date, items, outside, isToday, isSelected, onSelect, onMore
                     <Link
                         href={createHref(date)}
                         onClick={(e) => e.stopPropagation()}
-                        aria-label={`Add training on ${formatDate(date)}`}
+                        aria-label={__('Add training on :date', { date: formatDate(date) })}
                         className="hidden sm:flex h-5 w-5 items-center justify-center rounded text-gray-400 opacity-0 group-hover:opacity-100 hover:bg-gray-100 hover:text-blue-600"
                     >
                         +
@@ -319,7 +319,7 @@ function MonthCell({ date, items, outside, isToday, isSelected, onSelect, onMore
                         onClick={(e) => { e.stopPropagation(); onMore(); }}
                         className="px-1.5 text-xs text-gray-500 hover:text-blue-600 hover:underline"
                     >
-                        +{extra} more
+                        {__('+:count more', { count: extra })}
                     </button>
                 )}
             </div>
@@ -342,7 +342,7 @@ function WeekColumn({ date, weekday, items, isToday, canManage, createHref }) {
                 {canManage && (
                     <Link
                         href={createHref(date)}
-                        aria-label={`Add training on ${formatDate(date)}`}
+                        aria-label={__('Add training on :date', { date: formatDate(date) })}
                         className="h-6 w-6 flex items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-blue-600"
                     >
                         +
@@ -373,11 +373,11 @@ function DayList({ date, items, canManage, createHref }) {
             <div className="mb-2 flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-gray-700">{formatDate(date)}</h3>
                 {canManage && (
-                    <Link href={createHref(date)} className="text-sm text-blue-600">+ Add</Link>
+                    <Link href={createHref(date)} className="text-sm text-blue-600">{__('+ Add')}</Link>
                 )}
             </div>
             {items.length === 0 ? (
-                <p className="text-sm text-gray-500">No trainings on this day.</p>
+                <p className="text-sm text-gray-500">{__('No trainings on this day.')}</p>
             ) : (
                 <ul className="space-y-2">
                     {items.map((t) => (
@@ -398,16 +398,16 @@ function DayList({ date, items, canManage, createHref }) {
 
 function ListView({ upcoming = [], past = [], pastTotal = 0, onShowOlder }) {
     if (upcoming.length === 0 && past.length === 0) {
-        return <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500 text-sm">No dated trainings yet.</div>;
+        return <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500 text-sm">{__('No dated trainings yet.')}</div>;
     }
     return (
         <div className="space-y-6">
-            <Section title="Upcoming" items={upcoming} emptyText="No upcoming trainings." />
+            <Section title={__('Upcoming')} items={upcoming} emptyText={__('No upcoming trainings.')} />
             {past.length > 0 && (
-                <Section title="Past" items={past}>
+                <Section title={__('Past')} items={past}>
                     {pastTotal > past.length && (
                         <button type="button" onClick={onShowOlder} className="mt-2 text-sm text-blue-600 hover:underline">
-                            Show all {pastTotal} past trainings
+                            {__('Show all :count past trainings', { count: pastTotal })}
                         </button>
                     )}
                 </Section>
@@ -446,12 +446,12 @@ function TrainingCard({ training: t }) {
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                     <TypeBadge type={t.type} />
                     {t.date && <span className="text-gray-600">{formatDate(t.date)}</span>}
-                    {today && <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-600 text-white">Today</span>}
+                    {today && <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-600 text-white">{__('Today')}</span>}
                     {(t.files_count > 0 || t.links_count > 0 || t.exercises_count > 0) && (
                         <span className="ml-auto text-xs text-gray-500">
-                            {t.files_count > 0 && <>📎 {t.files_count} {t.files_count === 1 ? 'file' : 'files'}</>}
-                            {t.links_count > 0 && <span className="ml-2">▶ {t.links_count} {t.links_count === 1 ? 'video' : 'videos'}</span>}
-                            {t.exercises_count > 0 && <span className="ml-2">🏋️ {t.exercises_count} exercises</span>}
+                            {t.files_count > 0 && <>📎 {__n(':count file|:count files', t.files_count)}</>}
+                            {t.links_count > 0 && <span className="ml-2">▶ {__n(':count video|:count videos', t.links_count)}</span>}
+                            {t.exercises_count > 0 && <span className="ml-2">🏋️ {__n(':count exercises|:count exercises', t.exercises_count)}</span>}
                         </span>
                     )}
                 </div>

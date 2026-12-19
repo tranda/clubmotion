@@ -17,6 +17,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/passkeys/login', [App\Http\Controllers\PasskeyController::class, 'login'])->middleware('throttle:20,1,passkey-login')->name('passkeys.login');
 });
 
+// Language: the dictionary for the browser (no session or cookies, so it can be cached), and the choice.
+Route::get('/i18n/{locale}', [App\Http\Controllers\LocaleController::class, 'messages'])->withoutMiddleware('web')->name('i18n');
+Route::post('/locale', [App\Http\Controllers\LocaleController::class, 'update'])->name('locale.update');
+
 // Password reset routes (accessible whether logged in or not)
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1')->name('password.email');
@@ -90,7 +94,7 @@ Route::middleware('auth')->group(function () {
         $user = auth()->user();
 
         if (!$user->member) {
-            abort(404, 'Member profile not found');
+            abort(404, __('Member profile not found'));
         }
 
         return redirect()->route('members.show', $user->member->id);
@@ -124,7 +128,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/next-training', function () {
         return App\Http\Controllers\TrainingScheduleController::nextOccurrence()
             ? redirect('/#next-training')
-            : redirect('/')->with('error', 'No training is scheduled in the next two weeks.');
+            : redirect('/')->with('error', __('No training is scheduled in the next two weeks.'));
     })->name('next-training');
 
     Route::get('/directory', [App\Http\Controllers\MemberDirectoryController::class, 'index'])->name('directory');

@@ -1,6 +1,8 @@
+import { __ } from '../i18n';
+
 // Opens WhatsApp (app on phones, WhatsApp Web on computers) with a ready message;
 // the user picks the group or chat and sends it. Works with any WhatsApp account.
-export default function ShareWhatsApp({ text, label = 'Share on WhatsApp', className = '' }) {
+export default function ShareWhatsApp({ text, label = __('Share on WhatsApp'), className = '' }) {
     return (
         <a
             href={`https://wa.me/?text=${encodeURIComponent(text)}`}

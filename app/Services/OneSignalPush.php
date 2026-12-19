@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -25,12 +26,36 @@ class OneSignalPush
     }
 
     /**
+     * A title or message in every language of the app, e.g.
+     * inEachLanguage(fn () => __('New poll')) => ['en' => 'New poll', 'sr' => 'Nova anketa'].
+     * OneSignal shows each person the language the app set for them (Layout.jsx).
+     * Text written by users is sent as a plain string instead.
+     *
+     * @return array<string, string>
+     */
+    public static function inEachLanguage(callable $text): array
+    {
+        $current = app()->getLocale();
+        try {
+            $all = [];
+            foreach (SetLocale::LOCALES as $locale) {
+                app()->setLocale($locale);
+                $all[$locale] = $text();
+            }
+
+            return $all;
+        } finally {
+            app()->setLocale($current);
+        }
+    }
+
+    /**
      * Send to every subscriber carrying a given data tag
      * (e.g. staff = "1" for admins/superusers).
      *
      * @return bool True if the request was accepted by OneSignal.
      */
-    public function toTag(string $key, string $value, string $title, string $message, ?string $url = null): bool
+    public function toTag(string $key, string $value, string|array $title, string|array $message, ?string $url = null): bool
     {
         return $this->send([
             'filters' => [
@@ -42,7 +67,7 @@ class OneSignalPush
     /**
      * Send to every signed-in user who allowed notifications (all carry the staff tag, "0" or "1").
      */
-    public function toEveryone(string $title, string $message, ?string $url = null): bool
+    public function toEveryone(string|array $title, string|array $message, ?string $url = null): bool
     {
         return $this->send([
             'filters' => [
@@ -61,7 +86,7 @@ class OneSignalPush
      *
      * @param array<int|string> $userIds
      */
-    public function toExternalIds(array $userIds, string $title, string $message, ?string $url = null): bool
+    public function toExternalIds(array $userIds, string|array $title, string|array $message, ?string $url = null): bool
     {
         $ids = array_values(array_map(
             fn ($id) => self::EXTERNAL_ID_PREFIX . $id,
@@ -83,7 +108,7 @@ class OneSignalPush
      *
      * @param array<string, mixed> $audience
      */
-    private function send(array $audience, string $title, string $message, ?string $url = null): bool
+    private function send(array $audience, string|array $title, string|array $message, ?string $url = null): bool
     {
         if (! self::isConfigured()) {
             Log::warning('OneSignalPush: skipped, credentials not configured.');
@@ -93,8 +118,8 @@ class OneSignalPush
 
         $payload = array_merge($audience, [
             'app_id' => config('services.onesignal.app_id'),
-            'headings' => ['en' => $title],
-            'contents' => ['en' => $message],
+            'headings' => is_array($title) ? $title : ['en' => $title],
+            'contents' => is_array($message) ? $message : ['en' => $message],
         ]);
 
         if ($url) {
