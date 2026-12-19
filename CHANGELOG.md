@@ -2,6 +2,16 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.23] - 2026-12-19
+
+### Added
+- **The rest of the app in Serbian:** membership payments, competition fees, room planner, ledger, custom payments, presets and imports, with their messages and form errors. The whole app is now in both languages.
+- Excel, CSV and PDF exports (ledger, annual report, competition fees, room plan, attendance, achievements) come out in the language of the person who downloads them.
+
+### Changed
+- In Serbian, amounts are shown as 12.500,50 and competition dates as 12.–14. sep. 2026.
+- Not translated: what the club typed in, the descriptions the app writes into the ledger, and the CSV template for membership payments (the import reads it).
+
 ## [1.2.22] - 2026-12-19
 
 ### Added

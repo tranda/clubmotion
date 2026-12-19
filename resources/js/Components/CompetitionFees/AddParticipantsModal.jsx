@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Modal, formatMoney, inputClass } from './format';
+import { __, __n } from '../../i18n';
 
 // Pick club members to add to a competition. Active members only by default.
 export default function AddParticipantsModal({ competition, members, onClose }) {
@@ -42,11 +43,11 @@ export default function AddParticipantsModal({ competition, members, onClose }) 
     };
 
     return (
-        <Modal title="Add Participants" onClose={onClose}>
+        <Modal title={__('Add Participants')} onClose={onClose}>
             <form onSubmit={submit} className="space-y-4">
                 <input
                     type="text"
-                    placeholder="Search members…"
+                    placeholder={__('Search members…')}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className={inputClass}
@@ -54,22 +55,22 @@ export default function AddParticipantsModal({ competition, members, onClose }) 
                 <div className="flex items-center justify-between text-sm">
                     <label className="flex items-center gap-2 font-medium">
                         <input type="checkbox" checked={allSelected} onChange={toggleAll} disabled={visible.length === 0} />
-                        Select All
+                        {__('Select All')}
                     </label>
                     <label className="flex items-center gap-2 text-gray-600">
                         <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
-                        Show inactive
+                        {__('Show inactive')}
                     </label>
                 </div>
                 <div className="border rounded-md max-h-64 overflow-y-auto divide-y">
                     {visible.length === 0 ? (
-                        <div className="p-3 text-sm text-gray-500">No members to add.</div>
+                        <div className="p-3 text-sm text-gray-500">{__('No members to add.')}</div>
                     ) : (
                         visible.map((m) => (
                             <label key={m.id} className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer">
                                 <input type="checkbox" checked={selected.includes(m.id)} onChange={() => toggle(m.id)} />
                                 <span className={m.is_active ? '' : 'text-gray-400'}>{m.name}</span>
-                                {!m.is_active && <span className="text-xs text-gray-400">(inactive)</span>}
+                                {!m.is_active && <span className="text-xs text-gray-400">{__('(inactive)')}</span>}
                             </label>
                         ))
                     )}
@@ -77,9 +78,9 @@ export default function AddParticipantsModal({ competition, members, onClose }) 
                 {errors.member_ids && <p className="text-sm text-red-600">{errors.member_ids}</p>}
 
                 <div>
-                    <div className="block text-sm font-medium text-gray-700 mb-1">Register as</div>
+                    <div className="block text-sm font-medium text-gray-700 mb-1">{__('Register as')}</div>
                     <div className="grid grid-cols-2 gap-2">
-                        {[['athlete', 'Athlete'], ['supporter', 'Supporter']].map(([value, label]) => (
+                        {[['athlete', __('Athlete')], ['supporter', __('Supporter')]].map(([value, label]) => (
                             <button
                                 key={value}
                                 type="button"
@@ -99,11 +100,11 @@ export default function AddParticipantsModal({ competition, members, onClose }) 
                             checked={useDefaultFee}
                             onChange={(e) => setUseDefaultFee(e.target.checked)}
                         />
-                        Use default competition fee: {competition.default_fee !== null ? formatMoney(competition.default_fee, competition.currency) : 'not set (0)'}
+                        {__('Use default competition fee: :fee', { fee: competition.default_fee !== null ? formatMoney(competition.default_fee, competition.currency) : __('not set (0)') })}
                     </label>
                     {!useDefaultFee && (
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Fee for selected members ({competition.currency})</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">{__('Fee for selected members (:currency)', { currency: competition.currency })}</label>
                             <input type="number" min="0" step="0.01" required value={fee} onChange={(e) => setFee(e.target.value)} className={inputClass} />
                             {errors.fee_amount && <p className="mt-1 text-sm text-red-600">{errors.fee_amount}</p>}
                         </div>
@@ -116,10 +117,10 @@ export default function AddParticipantsModal({ competition, members, onClose }) 
                         disabled={processing || selected.length === 0}
                         className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-400"
                     >
-                        Add {selected.length || ''} {selected.length === 1 ? 'participant' : 'participants'}
+                        {selected.length > 0 ? __n('Add :count participant|Add :count participants', selected.length) : __('Add participants')}
                     </button>
                     <button type="button" onClick={onClose} className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300">
-                        Cancel
+                        {__('Cancel')}
                     </button>
                 </div>
             </form>

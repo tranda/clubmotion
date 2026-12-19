@@ -5,6 +5,7 @@ import {
     formatDate, formatMoney, METHOD_LABELS, StatusBadge, SummaryCard, RoleBadge,
     extrasLabel, roomLabel, roomsSummary, effectiveStay, hasOwnStay, stayLabel, paidLabel,
 } from '../../Components/CompetitionFees/format';
+import { __, __n } from '../../i18n';
 
 // Trip overview for participants marked as room editors: room planner plus
 // read-only fees, payments and notes. Fees and payments are changed by staff.
@@ -17,7 +18,7 @@ export default function RoomPlanner({ competition, totals, rooms, roomPlan, part
     const rs = roomsSummary(rooms, participants);
     const roomTitle = (p) => {
         const room = p.room_id && rooms.find((r) => r.id === p.room_id);
-        return room ? (room.name ? `Room ${room.name}` : `Room ${room.number}`) : '';
+        return room ? (__('Room :room', { room: room.name || room.number })) : '';
     };
 
     return (
@@ -33,31 +34,31 @@ export default function RoomPlanner({ competition, totals, rooms, roomPlan, part
                         onClick={() => setShowPlanner(true)}
                         className="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700"
                     >
-                        Open room planner
+                        {__('Open room planner')}
                     </button>
                 </div>
 
                 {/* Summary */}
                 <div className="grid grid-cols-3 gap-3 mb-4">
-                    <SummaryCard label="Expected" value={formatMoney(totals.expected, cur)} className="text-gray-900 text-base sm:text-lg" />
-                    <SummaryCard label="Collected" value={formatMoney(totals.collected, cur)} className="text-green-600 text-base sm:text-lg" />
-                    <SummaryCard label="Remaining" value={formatMoney(totals.remaining, cur)} className="text-red-600 text-base sm:text-lg" />
+                    <SummaryCard label={__('Expected')} value={formatMoney(totals.expected, cur)} className="text-gray-900 text-base sm:text-lg" />
+                    <SummaryCard label={__('Collected')} value={formatMoney(totals.collected, cur)} className="text-green-600 text-base sm:text-lg" />
+                    <SummaryCard label={__('Remaining')} value={formatMoney(totals.remaining, cur)} className="text-red-600 text-base sm:text-lg" />
                 </div>
                 <div className="mb-2 text-sm text-gray-700">
-                    People going: <strong>{totals.people.athletes + totals.people.supporters + totals.people.children}</strong>
-                    {' '}({totals.people.athletes} athletes · {totals.people.supporters} supporters · {totals.people.children} children)
+                    {__('People going:')} <strong>{totals.people.athletes + totals.people.supporters + totals.people.children}</strong>
+                    {' '}({__n(':count athlete|:count athletes', totals.people.athletes)} · {__n(':count supporter|:count supporters', totals.people.supporters)} · {__n(':count child|:count children', totals.people.children)})
                 </div>
                 <div className="mb-4 text-sm text-gray-700">
                     {rooms.length > 0 ? (
                         <>
-                            Rooms: {rs.bySize.map((s) => `${s.count}× ${s.beds}-bed`).join(', ')} · total <strong>{rs.total}</strong>{' '}
-                            <span className="text-gray-500">({rs.used}/{rs.beds} beds used)</span>
-                            {rs.unassigned > 0 && <span className="text-red-600"> · {rs.unassigned} not in a room</span>}
+                            {__('Rooms:')} {rs.bySize.map((s) => `${s.count}× ${__(':beds-bed', { beds: s.beds })}`).join(', ')} · {__('total')} <strong>{rs.total}</strong>{' '}
+                            <span className="text-gray-500">({__(':used/:beds beds used', { used: rs.used, beds: rs.beds })})</span>
+                            {rs.unassigned > 0 && <span className="text-red-600"> · {__(':count not in a room', { count: rs.unassigned })}</span>}
                         </>
                     ) : (
-                        <>Rooms needed (estimate): <strong>{roomPlan.total_rooms}</strong></>
+                        <>{__('Rooms needed (estimate):')} <strong>{roomPlan.total_rooms}</strong></>
                     )}
-                    {competition.rooms_visible && <span className="ml-2 text-indigo-700">· visible to members</span>}
+                    {competition.rooms_visible && <span className="ml-2 text-indigo-700">{__('· visible to members')}</span>}
                 </div>
 
                 {/* Participants (read-only) */}
@@ -94,7 +95,7 @@ export default function RoomPlanner({ competition, totals, rooms, roomPlan, part
                             {openId === p.id && (
                                 <div className="px-4 pb-4 text-sm text-gray-600 bg-gray-50">
                                     {p.payments.length === 0 ? (
-                                        <div className="pt-2">No payments yet.</div>
+                                        <div className="pt-2">{__('No payments yet.')}</div>
                                     ) : (
                                         <ul className="pt-2 space-y-1">
                                             {p.payments.map((pay) => (
@@ -113,7 +114,7 @@ export default function RoomPlanner({ competition, totals, rooms, roomPlan, part
                         </Fragment>
                     ))}
                 </div>
-                <p className="mt-3 text-xs text-gray-500">Tap a participant to see their payments. Fees and payments are managed by the club admins.</p>
+                <p className="mt-3 text-xs text-gray-500">{__('Tap a participant to see their payments. Fees and payments are managed by the club admins.')}</p>
             </div>
 
             {showPlanner && (

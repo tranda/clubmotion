@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { router } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import ConfirmModal from '../../Components/ConfirmModal';
+import { __, __x, numberLocale } from '../../i18n';
 
 export default function RatePresets({ presets }) {
     const [editingId, setEditingId] = useState(null);
@@ -15,23 +16,23 @@ export default function RatePresets({ presets }) {
     });
 
     const monthNames = {
-        1: 'Jan', 2: 'Feb', 3: 'Mar', 4: 'Apr',
-        5: 'May', 6: 'Jun', 7: 'Jul', 8: 'Aug',
-        9: 'Sep', 10: 'Oct', 11: 'Nov', 12: 'Dec'
+        1: __('Jan'), 2: __('Feb'), 3: __('Mar'), 4: __('Apr'),
+        5: __('May'), 6: __('Jun'), 7: __('Jul'), 8: __('Aug'),
+        9: __('Sep'), 10: __('Oct'), 11: __('Nov'), 12: __('Dec')
     };
 
     const monthNamesFull = {
-        1: 'January', 2: 'February', 3: 'March', 4: 'April',
-        5: 'May', 6: 'June', 7: 'July', 8: 'August',
-        9: 'September', 10: 'October', 11: 'November', 12: 'December'
+        1: __('January'), 2: __('February'), 3: __('March'), 4: __('April'),
+        5: __('May'), 6: __('June'), 7: __('July'), 8: __('August'),
+        9: __('September'), 10: __('October'), 11: __('November'), 12: __('December')
     };
 
     // Auto-generate name from months and rate
     const generateName = (startMonth, endMonth, rate) => {
         if (startMonth == 1 && endMonth == 12) {
-            return `Set all to ${Number(rate).toLocaleString()}`;
+            return __('Set all to :amount', { amount: Number(rate).toLocaleString(numberLocale()) });
         }
-        return `${monthNames[startMonth]}-${monthNames[endMonth]}: ${Number(rate).toLocaleString()}`;
+        return `${monthNames[startMonth]}-${monthNames[endMonth]}: ${Number(rate).toLocaleString(numberLocale())}`;
     };
 
     const resetForm = () => {
@@ -110,13 +111,13 @@ export default function RatePresets({ presets }) {
         <Layout>
             <div className="py-4 max-w-4xl mx-auto">
                 <div className="flex items-center justify-between mb-6">
-                    <h1 className="text-2xl font-bold text-gray-800">Payment Rate Presets</h1>
+                    <h1 className="text-2xl font-bold text-gray-800">{__('Payment Rate Presets')}</h1>
                     <div className="flex gap-2">
                         <button
                             onClick={openAddModal}
                             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                         >
-                            Add Preset
+                            {__('Add Preset')}
                         </button>
                     </div>
                 </div>
@@ -124,25 +125,24 @@ export default function RatePresets({ presets }) {
                 <div className="bg-white rounded-lg shadow">
                     <div className="p-4 border-b">
                         <p className="text-gray-600 text-sm">
-                            Manage quick-set buttons that appear on the payment initialization page.
-                            Click on any row to edit inline.
+                            {__('Manage quick-set buttons that appear on the payment initialization page. Click on any row to edit inline.')}
                         </p>
                     </div>
 
                     {presets.length === 0 ? (
                         <div className="p-8 text-center text-gray-500">
-                            No presets defined. Click "Add Preset" to create one.
+                            {__('No presets defined. Click "Add Preset" to create one.')}
                         </div>
                     ) : (
                         <table className="w-full">
                             <thead className="bg-gray-50">
                                 <tr>
-                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">Name</th>
-                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">Start</th>
-                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">End</th>
-                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">Rate (RSD)</th>
-                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">Status</th>
-                                    <th className="px-4 py-3 text-right text-sm font-medium text-gray-700">Actions</th>
+                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">{__('Name [thing]')}</th>
+                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">{__('Start')}</th>
+                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">{__('End')}</th>
+                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">{__('Rate (RSD)')}</th>
+                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">{__('Status')}</th>
+                                    <th className="px-4 py-3 text-right text-sm font-medium text-gray-700">{__('Actions')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-200">
@@ -196,7 +196,7 @@ export default function RatePresets({ presets }) {
                                                                 : 'bg-gray-100 text-gray-600'
                                                         }`}
                                                     >
-                                                        {editData.is_active ? 'Active' : 'Inactive'}
+                                                        {editData.is_active ? __('Active [preset]') : __('Inactive [preset]')}
                                                     </button>
                                                 </td>
                                                 <td className="px-4 py-2 text-right">
@@ -204,13 +204,13 @@ export default function RatePresets({ presets }) {
                                                         onClick={saveEditing}
                                                         className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 mr-2"
                                                     >
-                                                        Save
+                                                        {__('Save')}
                                                     </button>
                                                     <button
                                                         onClick={cancelEditing}
                                                         className="px-3 py-1 bg-gray-300 text-gray-700 text-sm rounded hover:bg-gray-400"
                                                     >
-                                                        Cancel
+                                                        {__('Cancel')}
                                                     </button>
                                                 </td>
                                             </>
@@ -220,7 +220,7 @@ export default function RatePresets({ presets }) {
                                                 <td className="px-4 py-3 text-gray-600">{monthNames[preset.start_month]}</td>
                                                 <td className="px-4 py-3 text-gray-600">{monthNames[preset.end_month]}</td>
                                                 <td className="px-4 py-3 text-gray-600">
-                                                    {Number(preset.rate).toLocaleString()}
+                                                    {Number(preset.rate).toLocaleString(numberLocale())}
                                                 </td>
                                                 <td className="px-4 py-3">
                                                     <button
@@ -231,7 +231,7 @@ export default function RatePresets({ presets }) {
                                                                 : 'bg-gray-100 text-gray-600'
                                                         }`}
                                                     >
-                                                        {preset.is_active ? 'Active' : 'Inactive'}
+                                                        {preset.is_active ? __('Active [preset]') : __('Inactive [preset]')}
                                                     </button>
                                                 </td>
                                                 <td className="px-4 py-3 text-right">
@@ -239,13 +239,13 @@ export default function RatePresets({ presets }) {
                                                         onClick={() => startEditing(preset)}
                                                         className="text-blue-600 hover:text-blue-800 mr-3"
                                                     >
-                                                        Edit
+                                                        {__('Edit')}
                                                     </button>
                                                     <button
                                                         onClick={() => handleDelete(preset)}
                                                         className="text-red-600 hover:text-red-800"
                                                     >
-                                                        Delete
+                                                        {__('Delete')}
                                                     </button>
                                                 </td>
                                             </>
@@ -263,13 +263,13 @@ export default function RatePresets({ presets }) {
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
                         <div className="p-4 border-b">
-                            <h2 className="text-lg font-semibold">Add New Preset</h2>
+                            <h2 className="text-lg font-semibold">{__('Add New Preset')}</h2>
                         </div>
                         <form onSubmit={handleAddSubmit} className="p-4 space-y-4">
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Start Month
+                                        {__('Start Month')}
                                     </label>
                                     <select
                                         value={formData.start_month}
@@ -283,7 +283,7 @@ export default function RatePresets({ presets }) {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        End Month
+                                        {__('End Month')}
                                     </label>
                                     <select
                                         value={formData.end_month}
@@ -299,13 +299,13 @@ export default function RatePresets({ presets }) {
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Rate (RSD)
+                                    {__('Rate (RSD)')}
                                 </label>
                                 <input
                                     type="number"
                                     value={formData.rate}
                                     onChange={(e) => setFormData({ ...formData, rate: e.target.value })}
-                                    placeholder="e.g., 2500"
+                                    placeholder={__('e.g., 2500')}
                                     className="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                                     min="0"
                                     required
@@ -314,7 +314,7 @@ export default function RatePresets({ presets }) {
 
                             {formData.rate && (
                                 <div className="bg-gray-50 rounded-md p-3">
-                                    <span className="text-sm text-gray-600">Button will be named: </span>
+                                    <span className="text-sm text-gray-600">{__('Button will be named:')} </span>
                                     <span className="font-medium">
                                         {generateName(formData.start_month, formData.end_month, formData.rate)}
                                     </span>
@@ -327,13 +327,13 @@ export default function RatePresets({ presets }) {
                                     onClick={closeModal}
                                     className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
                                 >
-                                    Cancel
+                                    {__('Cancel')}
                                 </button>
                                 <button
                                     type="submit"
                                     className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                                 >
-                                    Create
+                                    {__('Create')}
                                 </button>
                             </div>
                         </form>
@@ -343,11 +343,11 @@ export default function RatePresets({ presets }) {
 
             <ConfirmModal
                 open={!!confirmDeletePreset}
-                title="Delete preset?"
+                title={__('Delete preset?')}
                 danger
-                confirmLabel="Delete"
+                confirmLabel={__('Delete')}
                 message={confirmDeletePreset && (
-                    <>Delete preset <span className="font-semibold">"{confirmDeletePreset.name}"</span>?</>
+                    __x('Delete preset ":name"?', { name: <span className="font-semibold">{confirmDeletePreset.name}</span> })
                 )}
                 onConfirm={confirmDeletePresetSubmit}
                 onCancel={() => setConfirmDeletePreset(null)}

@@ -102,7 +102,7 @@ class LedgerReportController extends Controller
         for ($m = 1; $m <= 12; $m++) {
             $row = [
                 'month' => $m,
-                'name' => self::MONTH_NAMES[$m],
+                'name' => __(self::MONTH_NAMES[$m]),
                 'income' => [],
                 'expense' => [],
                 'closing' => [],
@@ -145,7 +145,7 @@ class LedgerReportController extends Controller
         foreach ($catMap as $catId => $vals) {
             $categories[] = [
                 'id' => $catId === 'none' ? null : (int) $catId,
-                'name' => $catId === 'none' ? '— Uncategorized —' : ($categoryNames[$catId] ?? '?'),
+                'name' => $catId === 'none' ? __('— Uncategorized —') : ($categoryNames[$catId] ?? '?'),
                 'income_total' => $vals['income_total'],
                 'expense_total' => $vals['expense_total'],
                 'net' => $vals['income_total'] - $vals['expense_total'],
@@ -237,23 +237,23 @@ class LedgerReportController extends Controller
 
     private function buildSummarySheet($sheet, array $data): void
     {
-        $sheet->setTitle('Summary');
-        $sheet->setCellValue('A1', sprintf('Annual Ledger Report — %d', $data['year']));
+        $sheet->setTitle(__('Summary'));
+        $sheet->setCellValue('A1', __('Annual Ledger Report — :year', ['year' => $data['year']]));
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(16);
         $sheet->mergeCells('A1:E1');
 
         $sheet->setCellValue('A3', '');
-        $sheet->setCellValue('B3', 'Cash RSD');
-        $sheet->setCellValue('C3', 'Bank RSD');
-        $sheet->setCellValue('D3', 'Cash EUR');
-        $sheet->setCellValue('E3', 'Bank EUR');
+        $sheet->setCellValue('B3', __('Cash RSD'));
+        $sheet->setCellValue('C3', __('Bank RSD'));
+        $sheet->setCellValue('D3', __('Cash EUR'));
+        $sheet->setCellValue('E3', __('Bank EUR'));
         $this->headerStyle($sheet, 'A3:E3');
 
         $rows = [
-            ['Opening',  $data['totals']['opening']['cash'],  $data['totals']['opening']['bank'],  $data['totals']['opening']['cash_eur'],  $data['totals']['opening']['eur']],
-            ['Income',   $data['totals']['income']['cash'],   $data['totals']['income']['bank'],   $data['totals']['income']['cash_eur'],   $data['totals']['income']['eur']],
-            ['Expenses', $data['totals']['expense']['cash'],  $data['totals']['expense']['bank'],  $data['totals']['expense']['cash_eur'],  $data['totals']['expense']['eur']],
-            ['Closing',  $data['totals']['closing']['cash'],  $data['totals']['closing']['bank'],  $data['totals']['closing']['cash_eur'],  $data['totals']['closing']['eur']],
+            [__('Opening'), $data['totals']['opening']['cash'],  $data['totals']['opening']['bank'],  $data['totals']['opening']['cash_eur'],  $data['totals']['opening']['eur']],
+            [__('Income'), $data['totals']['income']['cash'],   $data['totals']['income']['bank'],   $data['totals']['income']['cash_eur'],   $data['totals']['income']['eur']],
+            [__('Expenses'), $data['totals']['expense']['cash'],  $data['totals']['expense']['bank'],  $data['totals']['expense']['cash_eur'],  $data['totals']['expense']['eur']],
+            [__('Closing'), $data['totals']['closing']['cash'],  $data['totals']['closing']['bank'],  $data['totals']['closing']['cash_eur'],  $data['totals']['closing']['eur']],
         ];
         $r = 4;
         foreach ($rows as $row) {
@@ -272,20 +272,20 @@ class LedgerReportController extends Controller
 
     private function buildMonthlySheet($sheet, array $data): void
     {
-        $sheet->setTitle('Monthly');
-        $sheet->setCellValue('A1', 'Month');
-        $sheet->setCellValue('B1', 'Income (Cash RSD)');
-        $sheet->setCellValue('C1', 'Income (Bank RSD)');
-        $sheet->setCellValue('D1', 'Income (Cash EUR)');
-        $sheet->setCellValue('E1', 'Income (Bank EUR)');
-        $sheet->setCellValue('F1', 'Expense (Cash RSD)');
-        $sheet->setCellValue('G1', 'Expense (Bank RSD)');
-        $sheet->setCellValue('H1', 'Expense (Cash EUR)');
-        $sheet->setCellValue('I1', 'Expense (Bank EUR)');
-        $sheet->setCellValue('J1', 'Closing (Cash RSD)');
-        $sheet->setCellValue('K1', 'Closing (Bank RSD)');
-        $sheet->setCellValue('L1', 'Closing (Cash EUR)');
-        $sheet->setCellValue('M1', 'Closing (Bank EUR)');
+        $sheet->setTitle(__('Monthly'));
+        $sheet->setCellValue('A1', __('Month'));
+        $sheet->setCellValue('B1', __('Income') . ' (' . __('Cash RSD') . ')');
+        $sheet->setCellValue('C1', __('Income') . ' (' . __('Bank RSD') . ')');
+        $sheet->setCellValue('D1', __('Income') . ' (' . __('Cash EUR') . ')');
+        $sheet->setCellValue('E1', __('Income') . ' (' . __('Bank EUR') . ')');
+        $sheet->setCellValue('F1', __('Expense') . ' (' . __('Cash RSD') . ')');
+        $sheet->setCellValue('G1', __('Expense') . ' (' . __('Bank RSD') . ')');
+        $sheet->setCellValue('H1', __('Expense') . ' (' . __('Cash EUR') . ')');
+        $sheet->setCellValue('I1', __('Expense') . ' (' . __('Bank EUR') . ')');
+        $sheet->setCellValue('J1', __('Closing') . ' (' . __('Cash RSD') . ')');
+        $sheet->setCellValue('K1', __('Closing') . ' (' . __('Bank RSD') . ')');
+        $sheet->setCellValue('L1', __('Closing') . ' (' . __('Cash EUR') . ')');
+        $sheet->setCellValue('M1', __('Closing') . ' (' . __('Bank EUR') . ')');
         $this->headerStyle($sheet, 'A1:M1');
 
         $r = 2;
@@ -311,11 +311,11 @@ class LedgerReportController extends Controller
 
     private function buildCategoriesSheet($sheet, array $data): void
     {
-        $sheet->setTitle('Categories');
-        $sheet->setCellValue('A1', 'Category');
-        $sheet->setCellValue('B1', 'Income');
-        $sheet->setCellValue('C1', 'Expense');
-        $sheet->setCellValue('D1', 'Net');
+        $sheet->setTitle(__('Categories'));
+        $sheet->setCellValue('A1', __('Category'));
+        $sheet->setCellValue('B1', __('Income'));
+        $sheet->setCellValue('C1', __('Expense'));
+        $sheet->setCellValue('D1', __('Net'));
         $this->headerStyle($sheet, 'A1:D1');
 
         $r = 2;
@@ -332,12 +332,12 @@ class LedgerReportController extends Controller
 
     private function buildMembersSheet($sheet, array $data): void
     {
-        $sheet->setTitle('Members');
-        $sheet->setCellValue('A1', 'Member');
-        $sheet->setCellValue('B1', 'Membership');
-        $sheet->setCellValue('C1', 'Registration');
-        $sheet->setCellValue('D1', 'Other Income');
-        $sheet->setCellValue('E1', 'Total');
+        $sheet->setTitle(__('Members'));
+        $sheet->setCellValue('A1', __('Member'));
+        $sheet->setCellValue('B1', __('Membership'));
+        $sheet->setCellValue('C1', __('Registration'));
+        $sheet->setCellValue('D1', __('Other Income'));
+        $sheet->setCellValue('E1', __('Total'));
         $this->headerStyle($sheet, 'A1:E1');
 
         $r = 2;

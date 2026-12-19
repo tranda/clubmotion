@@ -3,6 +3,7 @@ import ConfirmModal from '../../Components/ConfirmModal';
 import { Link, router, usePage } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
 import PaymentsTabs from '../../Components/CompetitionFees/PaymentsTabs';
+import { __, numberLocale } from '../../i18n';
 
 export default function Index({ year, members, stats, availableYears, filter, annualConfig, monthlyDefaults, csvImportEnabled }) {
     const { auth } = usePage().props;
@@ -48,7 +49,7 @@ export default function Index({ year, members, stats, availableYears, filter, an
         };
     }, []);
 
-    const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const monthNames = [__('JAN'), __('FEB'), __('MAR'), __('APR'), __('MAY'), __('JUN'), __('JUL'), __('AUG'), __('SEP'), __('OCT'), __('NOV'), __('DEC')];
 
     const handleYearChange = (newYear) => {
         const currentFilter = filter || 'active';
@@ -67,7 +68,7 @@ export default function Index({ year, members, stats, availableYears, filter, an
         return year * 100 + month < regYear * 100 + regMonth;
     };
 
-    const lockedTitle = (member) => `Before registration (${member.registration_date})`;
+    const lockedTitle = (member) => __('Before registration (:date)', { date: member.registration_date });
 
     const handleCellClick = (member, month, payment) => {
         if (isLocked(member, month)) return;
@@ -117,7 +118,7 @@ export default function Index({ year, members, stats, availableYears, filter, an
         if (payment.status === 'exempt') {
             if (payment.exemption === 'pocasni') return 'POC';
             if (payment.exemption === 'saradnik') return 'SAR';
-            return 'OTH'; // For 'other' or any other exemption type
+            return __('OTH'); // For 'other' or any other exemption type
         }
 
         if (payment.status === 'paid') {
@@ -136,7 +137,7 @@ export default function Index({ year, members, stats, availableYears, filter, an
             <div className="py-4">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
-                    <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Payments - {year}</h1>
+                    <h1 className="text-xl sm:text-2xl font-bold text-gray-800">{__('Payments - :year', { year })}</h1>
 
                     <div className="flex flex-wrap gap-2">
                         <select
@@ -144,8 +145,8 @@ export default function Index({ year, members, stats, availableYears, filter, an
                             onChange={handleFilterChange}
                             className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                         >
-                            <option value="all">All</option>
-                            <option value="active">Active</option>
+                            <option value="all">{__('All')}</option>
+                            <option value="active">{__('Active')}</option>
                         </select>
 
                         <select
@@ -162,7 +163,7 @@ export default function Index({ year, members, stats, availableYears, filter, an
                             href={`/payments/export-template/${year}`}
                             className="hidden sm:inline-flex px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700"
                         >
-                            📥 Download
+                            {__('📥 Download')}
                         </Link>
 
                         {csvImportEnabled && (
@@ -170,7 +171,7 @@ export default function Index({ year, members, stats, availableYears, filter, an
                                 href="/payments/import"
                                 className="hidden sm:inline-flex px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                             >
-                                📤 Import
+                                {__('📤 Import')}
                             </Link>
                         )}
 
@@ -178,7 +179,7 @@ export default function Index({ year, members, stats, availableYears, filter, an
                             href={`/payments/initialize?year=${year + 1}`}
                             className="hidden sm:inline-flex px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
                         >
-                            ➕ Initialize
+                            {__('➕ Initialize')}
                         </Link>
                     </div>
                 </div>
@@ -188,25 +189,25 @@ export default function Index({ year, members, stats, availableYears, filter, an
                 {/* Stats */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 mb-6">
                     <div className="bg-white p-3 sm:p-4 rounded-lg shadow col-span-2 sm:col-span-1">
-                        <div className="text-xs sm:text-sm text-gray-600">Total Collected</div>
+                        <div className="text-xs sm:text-sm text-gray-600">{__('Total Collected')}</div>
                         <div className="text-lg sm:text-2xl font-bold text-green-600">
-                            {Number(stats?.total_collected || 0).toLocaleString()} RSD
+                            {Number(stats?.total_collected || 0).toLocaleString(numberLocale())} RSD
                         </div>
                     </div>
                     <div className="bg-white p-3 sm:p-4 rounded-lg shadow">
-                        <div className="text-xs sm:text-sm text-gray-600">Paid</div>
+                        <div className="text-xs sm:text-sm text-gray-600">{__('Paid')}</div>
                         <div className="text-lg sm:text-2xl font-bold text-green-600">{stats?.paid_count || 0}</div>
                     </div>
                     <div className="bg-white p-3 sm:p-4 rounded-lg shadow">
-                        <div className="text-xs sm:text-sm text-gray-600">Pending</div>
+                        <div className="text-xs sm:text-sm text-gray-600">{__('Pending')}</div>
                         <div className="text-lg sm:text-2xl font-bold text-yellow-600">{stats?.pending_count || 0}</div>
                     </div>
                     <div className="bg-white p-3 sm:p-4 rounded-lg shadow">
-                        <div className="text-xs sm:text-sm text-gray-600">Overdue</div>
+                        <div className="text-xs sm:text-sm text-gray-600">{__('Overdue')}</div>
                         <div className="text-lg sm:text-2xl font-bold text-red-600">{stats?.overdue_count || 0}</div>
                     </div>
                     <div className="bg-white p-3 sm:p-4 rounded-lg shadow">
-                        <div className="text-xs sm:text-sm text-gray-600">Exempt</div>
+                        <div className="text-xs sm:text-sm text-gray-600">{__('Exempt')}</div>
                         <div className="text-lg sm:text-2xl font-bold text-gray-600">{stats?.exempt_count || 0}</div>
                     </div>
                 </div>
@@ -218,13 +219,13 @@ export default function Index({ year, members, stats, availableYears, filter, an
                             <thead className="bg-gray-50">
                                 <tr>
                                     <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase sticky left-0 bg-gray-50 z-10">
-                                        Member
+                                        {__('Member')}
                                     </th>
                                     <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                                         #
                                     </th>
                                     <th className="px-2 py-2 text-center text-xs font-medium text-gray-500 uppercase">
-                                        Annual
+                                        {__('Annual')}
                                     </th>
                                     {monthNames.map((month, idx) => (
                                         <th key={idx} className="px-2 py-2 text-center text-xs font-medium text-gray-500 uppercase">
@@ -251,7 +252,7 @@ export default function Index({ year, members, stats, availableYears, filter, an
                                             <button
                                                 onClick={() => handleAnnualClick(member)}
                                                 className="px-2 py-1 bg-purple-600 text-white text-xs rounded hover:bg-purple-700"
-                                                title={`Pay Annual: ${Number(annualConfig?.annual_amount || 32000).toLocaleString()} RSD`}
+                                                title={__('Pay Annual: :amount RSD', { amount: Number(annualConfig?.annual_amount || 32000).toLocaleString(numberLocale()) })}
                                             >
                                                 A
                                             </button>
@@ -295,7 +296,7 @@ export default function Index({ year, members, stats, availableYears, filter, an
                                     onClick={() => handleAnnualClick(member)}
                                     className="px-3 py-1.5 bg-purple-600 text-white text-sm rounded hover:bg-purple-700"
                                 >
-                                    Annual
+                                    {__('Annual')}
                                 </button>
                             </div>
                             <div className="grid grid-cols-4 gap-1.5">
@@ -324,27 +325,27 @@ export default function Index({ year, members, stats, availableYears, filter, an
                 <div className="mt-4 flex gap-4 text-sm flex-wrap">
                     <div className="flex items-center gap-2">
                         <div className="w-4 h-4 bg-green-200 border border-green-300"></div>
-                        <span>Paid</span>
+                        <span>{__('Paid')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="w-4 h-4 bg-purple-200 border border-purple-300"></div>
-                        <span>Annual</span>
+                        <span>{__('Annual')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="w-4 h-4 bg-yellow-200 border border-yellow-300"></div>
-                        <span>Pending</span>
+                        <span>{__('Pending')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="w-4 h-4 bg-red-200 border border-red-300"></div>
-                        <span>Overdue</span>
+                        <span>{__('Overdue')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="w-4 h-4 bg-gray-200 border border-gray-400"></div>
-                        <span>Exempt</span>
+                        <span>{__('Exempt')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <div className="w-4 h-4 bg-slate-200 border border-slate-300 opacity-70"></div>
-                        <span>Before registration</span>
+                        <span>{__('Before registration')}</span>
                     </div>
                 </div>
             </div>
@@ -431,18 +432,16 @@ function PaymentEditModal({ payment, year, monthlyDefaults, onClose, canDelete }
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
                 <h3 className="text-lg font-bold mb-4">
-                    Update Payment - {payment.member_name}
+                    {__('Update Payment - :name', { name: payment.member_name })}
                 </h3>
                 <p className="text-sm text-gray-600 mb-4">{payment.month_name} {year}</p>
 
                 <form onSubmit={handleSubmit}>
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">
-                                Amount (RSD)
-                                {payment?.expected && (
+                            <label className="block text-sm font-medium text-gray-700"> {__('Amount (:currency)', { currency: 'RSD' })} {payment?.expected && (
                                     <span className="ml-2 text-xs font-normal text-gray-500">
-                                        Expected: {Number(payment.expected).toLocaleString()}
+                                        {__('Expected: :amount', { amount: Number(payment.expected).toLocaleString(numberLocale()) })}
                                     </span>
                                 )}
                             </label>
@@ -455,7 +454,7 @@ function PaymentEditModal({ payment, year, monthlyDefaults, onClose, canDelete }
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Status</label>
+                            <label className="block text-sm font-medium text-gray-700">{__('Status')}</label>
                             <select
                                 value={formData.payment_status}
                                 onChange={(e) => {
@@ -469,46 +468,46 @@ function PaymentEditModal({ payment, year, monthlyDefaults, onClose, canDelete }
                                 }}
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                             >
-                                <option value="paid">Paid</option>
-                                <option value="pending">Pending</option>
-                                <option value="exempt">Exempt</option>
-                                <option value="overdue">Overdue</option>
+                                <option value="paid">{__('Paid')}</option>
+                                <option value="pending">{__('Pending')}</option>
+                                <option value="exempt">{__('Exempt')}</option>
+                                <option value="overdue">{__('Overdue')}</option>
                             </select>
                         </div>
 
                         {formData.payment_status === 'exempt' && (
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Exemption Reason</label>
+                                <label className="block text-sm font-medium text-gray-700">{__('Exemption Reason')}</label>
                                 <select
                                     value={formData.exemption_reason}
                                     onChange={(e) => setFormData({...formData, exemption_reason: e.target.value})}
                                     className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                                 >
-                                    <option value="">Select...</option>
-                                    <option value="pocasni">Pocasni</option>
-                                    <option value="saradnik">Saradnik</option>
-                                    <option value="other">Other</option>
+                                    <option value="">{__('Select...')}</option>
+                                    <option value="pocasni">{__('Pocasni')}</option>
+                                    <option value="saradnik">{__('Saradnik')}</option>
+                                    <option value="other">{__('Other')}</option>
                                 </select>
                             </div>
                         )}
 
                         {formData.payment_status === 'paid' && (
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Payment Method</label>
+                                <label className="block text-sm font-medium text-gray-700">{__('Payment Method')}</label>
                                 <select
                                     value={formData.payment_method}
                                     onChange={(e) => setFormData({...formData, payment_method: e.target.value})}
                                     className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                                 >
-                                    <option value="cash">Cash</option>
-                                    <option value="card">Card</option>
-                                    <option value="bank_transfer">Bank Transfer</option>
+                                    <option value="cash">{__('Cash')}</option>
+                                    <option value="card">{__('Card')}</option>
+                                    <option value="bank_transfer">{__('Bank Transfer')}</option>
                                 </select>
                             </div>
                         )}
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Payment Date</label>
+                            <label className="block text-sm font-medium text-gray-700">{__('Payment Date')}</label>
                             <input
                                 type="date"
                                 value={formData.payment_date}
@@ -518,7 +517,7 @@ function PaymentEditModal({ payment, year, monthlyDefaults, onClose, canDelete }
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Notes</label>
+                            <label className="block text-sm font-medium text-gray-700">{__('Notes')}</label>
                             <textarea
                                 value={formData.notes}
                                 onChange={(e) => setFormData({...formData, notes: e.target.value})}
@@ -536,7 +535,7 @@ function PaymentEditModal({ payment, year, monthlyDefaults, onClose, canDelete }
                                     onClick={handleDelete}
                                     className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
                                 >
-                                    Delete
+                                    {__('Delete')}
                                 </button>
                             )}
                         </div>
@@ -546,13 +545,13 @@ function PaymentEditModal({ payment, year, monthlyDefaults, onClose, canDelete }
                                 onClick={onClose}
                                 className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
                             >
-                                Cancel
+                                {__('Cancel')}
                             </button>
                             <button
                                 type="submit"
                                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                             >
-                                Save Payment
+                                {__('Save Payment')}
                             </button>
                         </div>
                     </div>
@@ -561,10 +560,10 @@ function PaymentEditModal({ payment, year, monthlyDefaults, onClose, canDelete }
 
             <ConfirmModal
                 open={showDeleteConfirm}
-                title="Delete payment record?"
+                title={__('Delete payment record?')}
                 danger
-                confirmLabel="Delete"
-                message="This payment record will be permanently removed. If a Ledger entry is linked to it, that entry will also be deleted."
+                confirmLabel={__('Delete')}
+                message={__('This payment record will be permanently removed. If a Ledger entry is linked to it, that entry will also be deleted.')}
                 onConfirm={confirmDelete}
                 onCancel={() => setShowDeleteConfirm(false)}
             />
@@ -585,8 +584,8 @@ function AnnualPaymentModal({ member, year, annualConfig, onClose }) {
 
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
-                        'July', 'August', 'September', 'October', 'November', 'December'];
+    const monthNames = [__('January'), __('February'), __('March'), __('April'), __('May'), __('June'),
+                        __('July'), __('August'), __('September'), __('October'), __('November'), __('December')];
 
     // Calculate end month/year (12 months from start)
     const getEndDate = () => {
@@ -623,15 +622,15 @@ function AnnualPaymentModal({ member, year, annualConfig, onClose }) {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
                 <h3 className="text-lg font-bold mb-4">
-                    Annual Payment - {member.name}
+                    {__('Annual Payment - :name', { name: member.name })}
                 </h3>
 
                 <div className="bg-purple-50 border border-purple-200 rounded p-3 mb-4">
                     <p className="text-sm text-purple-700">
-                        <strong>Amount:</strong> {Number(annualAmount).toLocaleString()} RSD
+                        <strong>{__('Amount:')}</strong> {Number(annualAmount).toLocaleString(numberLocale())} RSD
                     </p>
                     <p className="text-sm text-purple-700">
-                        <strong>Coverage:</strong> 12 months
+                        <strong>{__('Coverage:')}</strong> {__('12 months')}
                     </p>
                 </div>
 
@@ -639,7 +638,7 @@ function AnnualPaymentModal({ member, year, annualConfig, onClose }) {
                     <div className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Start Month</label>
+                                <label className="block text-sm font-medium text-gray-700">{__('Start Month')}</label>
                                 <select
                                     value={formData.start_month}
                                     onChange={(e) => setFormData({...formData, start_month: parseInt(e.target.value)})}
@@ -651,7 +650,7 @@ function AnnualPaymentModal({ member, year, annualConfig, onClose }) {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700">Start Year</label>
+                                <label className="block text-sm font-medium text-gray-700">{__('Start Year')}</label>
                                 <select
                                     value={formData.start_year}
                                     onChange={(e) => setFormData({...formData, start_year: parseInt(e.target.value)})}
@@ -665,25 +664,25 @@ function AnnualPaymentModal({ member, year, annualConfig, onClose }) {
                         </div>
 
                         <div className="bg-gray-50 p-3 rounded text-sm">
-                            <strong>Coverage period:</strong><br />
+                            <strong>{__('Coverage period:')}</strong><br />
                             {monthNames[formData.start_month - 1]} {formData.start_year} → {monthNames[endDate.month - 1]} {endDate.year}
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Payment Method</label>
+                            <label className="block text-sm font-medium text-gray-700">{__('Payment Method')}</label>
                             <select
                                 value={formData.payment_method}
                                 onChange={(e) => setFormData({...formData, payment_method: e.target.value})}
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                             >
-                                <option value="cash">Cash</option>
-                                <option value="card">Card</option>
-                                <option value="bank_transfer">Bank Transfer</option>
+                                <option value="cash">{__('Cash')}</option>
+                                <option value="card">{__('Card')}</option>
+                                <option value="bank_transfer">{__('Bank Transfer')}</option>
                             </select>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Payment Date</label>
+                            <label className="block text-sm font-medium text-gray-700">{__('Payment Date')}</label>
                             <input
                                 type="date"
                                 value={formData.payment_date}
@@ -699,14 +698,14 @@ function AnnualPaymentModal({ member, year, annualConfig, onClose }) {
                             onClick={onClose}
                             className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
                         >
-                            Cancel
+                            {__('Cancel')}
                         </button>
                         <button
                             type="submit"
                             disabled={isSubmitting}
                             className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50"
                         >
-                            {isSubmitting ? 'Processing...' : `Pay ${Number(annualAmount).toLocaleString()} RSD`}
+                            {isSubmitting ? __('Processing...') : __('Pay :amount RSD', { amount: Number(annualAmount).toLocaleString(numberLocale()) })}
                         </button>
                     </div>
                 </form>

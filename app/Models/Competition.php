@@ -127,7 +127,7 @@ class Competition extends Model
         foreach ($a['child_bands'] ?? self::DEFAULT_CHILD_BANDS as $band) {
             $price = $band['price'] ?? null;
             $bands[] = [
-                'label' => (string) ($band['label'] ?? ''),
+                'label' => in_array($band['label'] ?? '', ['Babies', 'Children', 'Teens'], true) ? __($band['label']) : (string) ($band['label'] ?? ''),
                 'max_age' => (int) ($band['max_age'] ?? 0),
                 'price' => $price === null || $price === '' ? null : (float) $price,
                 'takes_bed' => (bool) ($band['takes_bed'] ?? true),
@@ -226,7 +226,7 @@ class Competition extends Model
                 $slot = "{$type}:{$i}";
                 $persons[] = [
                     'slot' => $slot, 'name' => $p->extraName($slot),
-                    'label' => $p->extraName($slot) !== '' ? $p->extraName($slot) . " ({$first}'s {$type})" : "{$first}'s {$type} #{$i}",
+                    'label' => $p->extraName($slot) !== '' ? $p->extraName($slot) . ' (' . ($type === 'athlete' ? __(":name's athlete", ['name' => $first]) : __(":name's supporter", ['name' => $first])) . ')' : ($type === 'athlete' ? __(":name's athlete #:number", ['name' => $first, 'number' => $i]) : __(":name's supporter #:number", ['name' => $first, 'number' => $i])),
                     'kind' => 'adult', 'supporter' => $type === 'supporter',
                     'takes_bed' => true, 'price' => null, 'age' => null, 'room_id' => $room($slot), 'split' => array_key_exists($slot, $split),
                 ];
@@ -238,8 +238,8 @@ class Competition extends Model
             $persons[] = [
                 'slot' => $slot, 'name' => $childName,
                 'label' => $childName !== ''
-                    ? $childName . " ({$first}'s child" . ($child['age'] !== null ? ", {$child['age']}" : '') . ')'
-                    : "{$first}'s child #" . ($i + 1) . ($child['age'] !== null ? " ({$child['age']})" : ''),
+                    ? $childName . ' (' . __(":name's child", ['name' => $first]) . ($child['age'] !== null ? ", {$child['age']}" : '') . ')'
+                    : __(":name's child #:number", ['name' => $first, 'number' => $i + 1]) . ($child['age'] !== null ? " ({$child['age']})" : ''),
                 'kind' => 'child', 'supporter' => false, 'takes_bed' => $child['takes_bed'],
                 'price' => $child['band'] === 'unknown' ? 0.0 : $child['price'], 'age' => $child['age'],
                 'room_id' => $room($slot), 'split' => array_key_exists($slot, $split),
@@ -265,7 +265,7 @@ class Competition extends Model
             $people[strtok($x['slot'], ':')][] = $x;
         }
         $extras = [];
-        foreach (['athlete' => ['athlete', 'athletes'], 'supporter' => ['supporter', 'supporters'], 'child' => ['child', 'children']] as $type => [$one, $many]) {
+        foreach (['athlete' => ':count athlete|:count athletes', 'supporter' => ':count supporter|:count supporters', 'child' => ':count child|:count children'] as $type => $forms) {
             $list = $people[$type];
             if (!$list) continue;
             if ($type === 'child') {
@@ -274,7 +274,7 @@ class Competition extends Model
                 $named = array_values(array_filter(array_map(fn ($x) => $x['name'] ?? '', $list)));
                 $parts = $named ? array_merge($named, count($named) < count($list) ? ['+' . (count($list) - count($named))] : []) : [];
             }
-            $extras[] = '+' . count($list) . ' ' . (count($list) === 1 ? $one : $many) . ($parts ? ' (' . implode(', ', $parts) . ')' : '');
+            $extras[] = '+' . trans_choice($forms, count($list)) . ($parts ? ' (' . implode(', ', $parts) . ')' : '');
         }
 
         $units = [[

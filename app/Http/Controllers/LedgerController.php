@@ -169,7 +169,7 @@ class LedgerController extends Controller
             'updated_by' => auth()->id(),
         ]));
 
-        return redirect()->back()->with('success', 'Entry added.');
+        return redirect()->back()->with('success', __('Entry added.'));
     }
 
     public function updateEntry(Request $request, LedgerEntry $entry)
@@ -183,7 +183,7 @@ class LedgerController extends Controller
         }
         $entry->save();
 
-        return redirect()->back()->with('success', 'Entry updated.');
+        return redirect()->back()->with('success', __('Entry updated.'));
     }
 
     public function destroyEntry(LedgerEntry $entry)
@@ -192,7 +192,7 @@ class LedgerController extends Controller
         $entry->save();
         $entry->delete();
 
-        return redirect()->back()->with('success', 'Entry deleted.');
+        return redirect()->back()->with('success', __('Entry deleted.'));
     }
 
     public function restoreEntry(int $id)
@@ -202,7 +202,7 @@ class LedgerController extends Controller
         $entry->deleted_by = null;
         $entry->save();
 
-        return redirect()->back()->with('success', 'Entry restored.');
+        return redirect()->back()->with('success', __('Entry restored.'));
     }
 
     private function validateEntry(Request $request): array
@@ -246,7 +246,7 @@ class LedgerController extends Controller
 
         $normalized = LedgerCategory::normalize($data['name']);
         if (LedgerCategory::where('normalized_name', $normalized)->exists()) {
-            return redirect()->back()->with('error', 'A category with this name already exists.');
+            return redirect()->back()->with('error', __('A category with this name already exists.'));
         }
 
         LedgerCategory::create([
@@ -257,7 +257,7 @@ class LedgerController extends Controller
             'sort_order' => $data['sort_order'] ?? 0,
         ]);
 
-        return redirect()->route('ledger.categories.index')->with('success', 'Category created.');
+        return redirect()->route('ledger.categories.index')->with('success', __('Category created.'));
     }
 
     public function categoriesUpdate(Request $request, LedgerCategory $category)
@@ -274,7 +274,7 @@ class LedgerController extends Controller
             ->where('id', '!=', $category->id)
             ->exists();
         if ($exists) {
-            return redirect()->back()->with('error', 'Another category already uses this name.');
+            return redirect()->back()->with('error', __('Another category already uses this name.'));
         }
 
         $category->update([
@@ -285,13 +285,13 @@ class LedgerController extends Controller
             'sort_order' => $data['sort_order'] ?? $category->sort_order,
         ]);
 
-        return redirect()->route('ledger.categories.index')->with('success', 'Category updated.');
+        return redirect()->route('ledger.categories.index')->with('success', __('Category updated.'));
     }
 
     public function categoriesDestroy(LedgerCategory $category)
     {
         $category->delete();
-        return redirect()->route('ledger.categories.index')->with('success', 'Category deleted.');
+        return redirect()->route('ledger.categories.index')->with('success', __('Category deleted.'));
     }
 
     // ─── Petty cash setting ──────────────────────────────────────────────────
@@ -313,7 +313,7 @@ class LedgerController extends Controller
             'note' => $data['note'] ?? null,
             'user_id' => auth()->id(),
         ]);
-        return redirect()->back()->with('success', 'Petty cash float updated.');
+        return redirect()->back()->with('success', __('Petty cash float updated.'));
     }
 
     public function addPettyCash(Request $request)
@@ -334,7 +334,7 @@ class LedgerController extends Controller
             'note' => $data['note'] ?? null,
             'user_id' => auth()->id(),
         ]);
-        return redirect()->back()->with('success', 'Petty cash increased.');
+        return redirect()->back()->with('success', __('Petty cash increased.'));
     }
 
     public function subPettyCash(Request $request)
@@ -347,7 +347,7 @@ class LedgerController extends Controller
         $delta = round((float) $data['amount'], 2);
         if ($delta > $previous) {
             return redirect()->back()->withErrors([
-                'amount' => "Cannot subtract more than the current float (" . number_format($previous, 2) . ").",
+                'amount' => __('Cannot subtract more than the current float (:amount).', ['amount' => \App\Support\LocaleFormat::amount($previous)]),
             ]);
         }
         $new = round($previous - $delta, 2);
@@ -360,7 +360,7 @@ class LedgerController extends Controller
             'note' => $data['note'] ?? null,
             'user_id' => auth()->id(),
         ]);
-        return redirect()->back()->with('success', 'Petty cash decreased.');
+        return redirect()->back()->with('success', __('Petty cash decreased.'));
     }
 
     public function resetOpeningBalances()
@@ -371,8 +371,8 @@ class LedgerController extends Controller
         return redirect()->back()->with(
             'success',
             $deleted > 0
-                ? "Cleared {$deleted} opening-balance seed" . ($deleted === 1 ? '' : 's') . '. Re-import to re-seed from the XLSX.'
-                : 'No opening-balance seeds were set.'
+                ? trans_choice('Cleared :count opening balance. Re-import to read it again from the XLSX.|Cleared :count opening balances. Re-import to read them again from the XLSX.', $deleted)
+                : __('No opening balances were set.')
         );
     }
 
@@ -403,10 +403,10 @@ class LedgerController extends Controller
         try {
             $tabs = $xlsx->read($upload->getRealPath());
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Import failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', __('Import failed: :error', ['error' => $e->getMessage()]));
         }
         if (empty($tabs)) {
-            return redirect()->back()->with('error', 'No sheets found in the file.');
+            return redirect()->back()->with('error', __('No sheets found in the file.'));
         }
 
         $batch = LedgerImportBatch::create([
@@ -480,7 +480,7 @@ class LedgerController extends Controller
     public function importReview(LedgerImportBatch $batch)
     {
         if ($batch->status !== 'staging') {
-            return redirect()->route('ledger.import.form')->with('error', 'Batch already ' . $batch->status . '.');
+            return redirect()->route('ledger.import.form')->with('error', $batch->status === 'committed' ? __('This import is already committed.') : __('This import is already cancelled.'));
         }
 
         $stagingRows = $batch->stagingRows()
@@ -535,7 +535,7 @@ class LedgerController extends Controller
     public function importCommit(Request $request, LedgerImportBatch $batch)
     {
         if ($batch->status !== 'staging') {
-            return redirect()->route('ledger.import.form')->with('error', 'Batch already ' . $batch->status . '.');
+            return redirect()->route('ledger.import.form')->with('error', $batch->status === 'committed' ? __('This import is already committed.') : __('This import is already cancelled.'));
         }
 
         $data = $request->validate([
@@ -559,7 +559,7 @@ class LedgerController extends Controller
             $lockAcquired = $lock && (int) $lock->got === 1;
             if (!$lockAcquired) {
                 DB::rollBack();
-                return redirect()->back()->with('error', 'Another import is in progress. Try again shortly.');
+                return redirect()->back()->with('error', __('Another import is in progress. Try again shortly.'));
             }
 
             foreach ($data['mappings'] as $mapping) {
@@ -662,30 +662,29 @@ class LedgerController extends Controller
             if ($lockAcquired) {
                 DB::statement("SELECT RELEASE_LOCK('ledger_import')");
             }
-            return redirect()->back()->with('error', 'Import failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', __('Import failed: :error', ['error' => $e->getMessage()]));
         }
 
         return redirect()->route('ledger.index')->with(
             'success',
-            sprintf(
-                'Import committed: %d created, %d skipped (already imported), %d skipped (manual edits), %d skipped by you.',
-                $stats['created'],
-                $stats['skipped_existing'],
-                $stats['skipped_manual'],
-                $stats['skipped_user']
-            )
+            __('Import committed: :created created, :existing skipped (already imported), :manual skipped (manual edits), :user skipped by you.', [
+                'created' => $stats['created'],
+                'existing' => $stats['skipped_existing'],
+                'manual' => $stats['skipped_manual'],
+                'user' => $stats['skipped_user'],
+            ])
         );
     }
 
     public function importCancel(LedgerImportBatch $batch)
     {
         if ($batch->status === 'committed') {
-            return redirect()->back()->with('error', 'Cannot cancel a committed batch — use "Wipe" to remove its entries.');
+            return redirect()->back()->with('error', __('Cannot cancel a committed batch — use "Wipe" to remove its entries.'));
         }
         $batch->stagingRows()->delete();
         $batch->status = 'cancelled';
         $batch->save();
-        return redirect()->route('ledger.import.form')->with('success', 'Import cancelled.');
+        return redirect()->route('ledger.import.form')->with('success', __('Import cancelled.'));
     }
 
     /**
@@ -717,12 +716,11 @@ class LedgerController extends Controller
             return [$entriesCount, $openingsCount];
         });
 
-        $msg = "Batch wiped — removed {$entriesDeleted} ledger entries";
+        $msg = trans_choice('Batch wiped — removed :count ledger entry.|Batch wiped — removed :count ledger entries.', $entriesDeleted);
         if ($openingsDeleted > 0) {
-            $msg .= " and {$openingsDeleted} opening-balance seed";
-            $msg .= $openingsDeleted === 1 ? '' : 's';
+            $msg .= ' ' . trans_choice('Removed :count opening balance.|Removed :count opening balances.', $openingsDeleted);
         }
-        $msg .= '. You can re-import now.';
+        $msg .= ' ' . __('You can re-import now.');
 
         return redirect()->route('ledger.import.form')->with('success', $msg);
     }
@@ -750,17 +748,20 @@ class LedgerController extends Controller
             $out = fopen('php://output', 'w');
             // BOM for Excel UTF-8 compatibility
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Date', 'Type', 'Bucket', 'Amount', 'Description', 'Category', 'Notes', 'Source']);
+            fputcsv($out, [__('Date'), __('Type'), __('Bucket'), __('Amount'), __('Description'), __('Category'), __('Notes'), __('Source')]);
+            $types = ['income' => __('income'), 'expense' => __('expense')];
+            $buckets = ['cash' => __('cash'), 'bank' => __('bank'), 'cash_eur' => __('cash_eur'), 'eur' => __('eur')];
+            $sources = ['manual' => __('manual'), 'import' => __('import')];
             foreach ($entries as $e) {
                 fputcsv($out, [
                     $e->entry_date->format('Y-m-d'),
-                    $e->type,
-                    $e->bucket,
+                    $types[$e->type] ?? $e->type,
+                    $buckets[$e->bucket] ?? $e->bucket,
                     number_format((float) $e->amount, 2, '.', ''),
                     $e->description,
                     optional($e->category)->name,
                     $e->notes,
-                    $e->source,
+                    $sources[$e->source] ?? $e->source,
                 ]);
             }
             fclose($out);

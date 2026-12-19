@@ -218,7 +218,7 @@ class LedgerCsvParser
                 'bucket' => $bucket,
                 'amount' => $incomeNonZero[$bucket],
                 'description' => $description,
-                'error' => 'Row contained both income and expense amounts; imported as income.',
+                'error' => __('Row contained both income and expense amounts; imported as income.'),
             ];
         }
 
@@ -230,7 +230,7 @@ class LedgerCsvParser
                 'bucket' => $bucket,
                 'amount' => $incomeNonZero[$bucket],
                 'description' => $description,
-                'error' => $date ? null : 'Could not parse date.',
+                'error' => $date ? null : __('Could not parse date.'),
             ];
         }
 
@@ -241,7 +241,7 @@ class LedgerCsvParser
             'bucket' => $bucket,
             'amount' => $expenseNonZero[$bucket],
             'description' => $description,
-            'error' => $date ? null : 'Could not parse date.',
+            'error' => $date ? null : __('Could not parse date.'),
         ];
     }
 

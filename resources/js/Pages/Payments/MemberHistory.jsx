@@ -1,11 +1,12 @@
 import { router } from '@inertiajs/react';
 import Layout from '../../Components/Layout';
+import { __, numberLocale } from '../../i18n';
 
 export default function MemberHistory({ member, year, payments, availableYears }) {
     const monthNames = {
-        1: 'January', 2: 'February', 3: 'March', 4: 'April',
-        5: 'May', 6: 'June', 7: 'July', 8: 'August',
-        9: 'September', 10: 'October', 11: 'November', 12: 'December'
+        1: __('January'), 2: __('February'), 3: __('March'), 4: __('April'),
+        5: __('May'), 6: __('June'), 7: __('July'), 8: __('August'),
+        9: __('September'), 10: __('October'), 11: __('November'), 12: __('December')
     };
 
     const getStatusBadge = (status) => {
@@ -20,10 +21,10 @@ export default function MemberHistory({ member, year, payments, availableYears }
         };
 
         const labels = {
-            paid: '✓ Paid',
-            pending: '○ Pending',
-            overdue: '! Overdue',
-            exempt: '− Exempt',
+            paid: __('✓ Paid'),
+            pending: __('○ Pending'),
+            overdue: __('! Overdue'),
+            exempt: __('− Exempt'),
         };
 
         return (
@@ -40,19 +41,19 @@ export default function MemberHistory({ member, year, payments, availableYears }
         <Layout>
             <div className="py-4 max-w-6xl mx-auto">
                 <h1 className="text-2xl font-bold text-gray-800 mb-6">
-                    Payment History - {member.name}
+                    {__('Payment History - :name', { name: member.name })}
                 </h1>
 
                 {/* Member Summary */}
                 <div className="bg-white rounded-lg shadow p-6 mb-6">
                     <div className="grid grid-cols-3 gap-6">
                         <div>
-                            <div className="text-sm text-gray-600">Member</div>
+                            <div className="text-sm text-gray-600">{__('Member')}</div>
                             <div className="text-lg font-semibold">{member.name}</div>
                             <div className="text-sm text-gray-500">#{member.membership_number}</div>
                         </div>
                         <div>
-                            <div className="text-sm text-gray-600">Year</div>
+                            <div className="text-sm text-gray-600">{__('Year')}</div>
                             <select
                                 value={year}
                                 onChange={(e) => router.get(`/payments/member/${member.id}?year=${e.target.value}`)}
@@ -64,9 +65,9 @@ export default function MemberHistory({ member, year, payments, availableYears }
                             </select>
                         </div>
                         <div>
-                            <div className="text-sm text-gray-600">Total Paid ({year})</div>
+                            <div className="text-sm text-gray-600">{__('Total Paid (:year)', { year })}</div>
                             <div className="text-2xl font-bold text-green-600">
-                                {totalPaid.toLocaleString()} RSD
+                                {totalPaid.toLocaleString(numberLocale())} RSD
                             </div>
                         </div>
                     </div>
@@ -78,22 +79,22 @@ export default function MemberHistory({ member, year, payments, availableYears }
                         <thead className="bg-gray-50">
                             <tr>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Month
+                                    {__('Month')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Expected
+                                    {__('Expected')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Paid
+                                    {__('Paid')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Status
+                                    {__('Status')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Date
+                                    {__('Date')}
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                                    Method
+                                    {__('Method')}
                                 </th>
                             </tr>
                         </thead>
@@ -105,10 +106,10 @@ export default function MemberHistory({ member, year, payments, availableYears }
                                             {monthNames[payment.payment_month]}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {payment.expected_amount ? `${parseFloat(payment.expected_amount).toLocaleString()} RSD` : '−'}
+                                            {payment.expected_amount ? `${parseFloat(payment.expected_amount).toLocaleString(numberLocale())} RSD` : '−'}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                            {payment.paid_amount ? `${parseFloat(payment.paid_amount).toLocaleString()} RSD` : '−'}
+                                            {payment.paid_amount ? `${parseFloat(payment.paid_amount).toLocaleString(numberLocale())} RSD` : '−'}
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             {getStatusBadge(payment.payment_status)}
@@ -116,15 +117,15 @@ export default function MemberHistory({ member, year, payments, availableYears }
                                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                             {payment.payment_date || '−'}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
-                                            {payment.payment_method ? payment.payment_method.replace('_', ' ') : '−'}
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                            {payment.payment_method ? ({ cash: __('Cash'), card: __('Card'), bank_transfer: __('Bank transfer') }[payment.payment_method] || payment.payment_method.replace('_', ' ')) : '−'}
                                         </td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
                                     <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
-                                        No payment records found for {year}
+                                        {__('No payment records found for :year', { year })}
                                     </td>
                                 </tr>
                             )}

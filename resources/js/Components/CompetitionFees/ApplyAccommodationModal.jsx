@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { router } from '@inertiajs/react';
 import { Modal, formatMoney } from './format';
+import { __, __n } from '../../i18n';
 
 // Review and apply calculated accommodation to participants' fees.
 // "replace": fee = accommodation (existing fee such as a deposit is included).
@@ -35,19 +36,19 @@ export default function ApplyAccommodationModal({ competition, participants, acc
     };
 
     return (
-        <Modal title="Update fees with accommodation" onClose={onClose} wide>
+        <Modal title={__('Update fees with accommodation')} onClose={onClose} wide>
             <div className="mb-3 space-y-1 text-sm">
                 <label className="flex items-start gap-2">
                     <input type="radio" checked={mode === 'replace'} onChange={() => setMode('replace')} className="mt-1" />
-                    <span><strong>Fee = accommodation</strong> <span className="text-gray-500">— the current fee (e.g. a deposit) is included in it</span></span>
+                    <span><strong>{__('Fee = accommodation')}</strong> <span className="text-gray-500">{__('— the current fee (e.g. a deposit) is included in it')}</span></span>
                 </label>
                 <label className="flex items-start gap-2">
                     <input type="radio" checked={mode === 'add'} onChange={() => setMode('add')} className="mt-1" />
-                    <span><strong>Fee + accommodation</strong> <span className="text-gray-500">— keep the current fee and add accommodation on top</span></span>
+                    <span><strong>{__('Fee + accommodation')}</strong> <span className="text-gray-500">{__('— keep the current fee and add accommodation on top')}</span></span>
                 </label>
             </div>
             {rows.length === 0 ? (
-                <p className="text-sm text-gray-600">All fees already match.</p>
+                <p className="text-sm text-gray-600">{__('All fees already match.')}</p>
             ) : (
                 <>
                     <div className="border rounded-md divide-y max-h-[50vh] overflow-y-auto text-sm">
@@ -56,7 +57,7 @@ export default function ApplyAccommodationModal({ competition, participants, acc
                                 <input type="checkbox" checked={selected.includes(p.id)} onChange={() => toggle(p.id)} />
                                 <span className="flex-1">{p.member.name}</span>
                                 <span className="text-xs text-gray-500 tabular-nums whitespace-nowrap">
-                                    acc. {formatMoney(applied, cur)} → <strong className="text-gray-800">{formatMoney(amount, cur)}</strong>
+                                    {__('acc. :amount', { amount: formatMoney(applied, cur) })} → <strong className="text-gray-800">{formatMoney(amount, cur)}</strong>
                                 </span>
                                 <span className="tabular-nums whitespace-nowrap">
                                     {formatMoney(p.fee_amount, cur)} → <strong>{formatMoney(newFee, cur)}</strong>
@@ -69,11 +70,11 @@ export default function ApplyAccommodationModal({ competition, participants, acc
             <div className="flex gap-3 pt-4">
                 {rows.length > 0 && (
                     <button type="button" onClick={apply} disabled={processing || selected.length === 0} className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 disabled:bg-gray-400">
-                        Update {selected.length} fee(s)
+                        {__n('Update :count fee|Update :count fees', selected.length)}
                     </button>
                 )}
                 <button type="button" onClick={onClose} className="flex-1 bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300">
-                    Close
+                    {__('Close')}
                 </button>
             </div>
         </Modal>

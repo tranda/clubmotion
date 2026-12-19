@@ -8,6 +8,7 @@ use App\Models\CompetitionRoom;
 use App\Models\CompetitionRoomSnapshot;
 use App\Models\CompetitionOrganizerPayment;
 use App\Models\LedgerCategory;
+use App\Support\LocaleFormat;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\CompetitionPayment;
 use App\Models\Member;
@@ -99,7 +100,7 @@ class CompetitionFeeController extends Controller
         ]);
 
         return redirect("/payments/competition-fees/{$competition->id}")
-            ->with('success', 'Competition created');
+            ->with('success', __('Competition created'));
     }
 
     public function update(Request $request, Competition $competition)
@@ -107,13 +108,13 @@ class CompetitionFeeController extends Controller
         // Changing default_fee does not touch existing participants' fees.
         $competition->update($this->validateCompetition($request));
 
-        return back()->with('success', 'Competition updated');
+        return back()->with('success', __('Competition updated'));
     }
 
     public function destroy(Competition $competition)
     {
         if ($competition->payments()->exists()) {
-            return back()->with('error', 'This competition has payments and cannot be deleted. Close it instead.');
+            return back()->with('error', __('This competition has payments and cannot be deleted. Close it instead.'));
         }
 
         DB::transaction(function () use ($competition) {
@@ -121,7 +122,7 @@ class CompetitionFeeController extends Controller
             $competition->delete();
         });
 
-        return redirect('/payments/competition-fees')->with('success', 'Competition deleted');
+        return redirect('/payments/competition-fees')->with('success', __('Competition deleted'));
     }
 
     /**
@@ -218,7 +219,7 @@ class CompetitionFeeController extends Controller
             $added++;
         }
 
-        return back()->with('success', "Added {$added} participant(s)");
+        return back()->with('success', trans_choice('Added :count participant|Added :count participants', $added));
     }
 
     public function updateRooms(Request $request, Competition $competition)
@@ -237,7 +238,7 @@ class CompetitionFeeController extends Controller
         }
         $competition->update(['room_counts' => $counts]);
 
-        return back()->with('success', 'Rooms updated');
+        return back()->with('success', __('Rooms updated'));
     }
 
     // ─── Room planner ────────────────────────────────────────────────────────
@@ -315,7 +316,7 @@ class CompetitionFeeController extends Controller
             }
         }
 
-        return back()->with('success', $added ? "Added {$added} room(s) from the plan" : 'Rooms already match the plan');
+        return back()->with('success', $added ? trans_choice('Added :count room from the plan|Added :count rooms from the plan', $added) : __('Rooms already match the plan'));
     }
 
     public function updateRoomsVisibility(Request $request, Competition $competition)
@@ -325,7 +326,7 @@ class CompetitionFeeController extends Controller
         $data = $request->validate(['visible' => 'required|boolean']);
         $competition->update(['rooms_visible' => $data['visible']]);
 
-        return back()->with('success', $data['visible'] ? 'Room plan is now visible to members' : 'Room plan is hidden from members');
+        return back()->with('success', $data['visible'] ? __('Room plan is now visible to members') : __('Room plan is hidden from members'));
     }
 
     /**
@@ -402,7 +403,7 @@ class CompetitionFeeController extends Controller
         $defaults = $competition->defaultRoomDates();
         $settings = $competition->accommodationSettings();
         $prices = $settings['prices'];
-        $labels = [1 => 'Single', 2 => 'Double', 3 => 'Triple', 4 => 'Quad (4 beds)', 5 => '5 beds'];
+        $labels = [1 => __('Single'), 2 => __('Double'), 3 => __('Triple'), 4 => __('Quad (4 beds)'), 5 => __('5 beds')];
         // Price table for the room types used (or offered), with a price set.
         $types = $rooms->pluck('beds')->merge($competition->roomTypes())->unique()->sort();
         $priceRows = $types->filter(fn ($b) => ($prices[$b] ?? null) !== null)
@@ -425,7 +426,7 @@ class CompetitionFeeController extends Controller
                 ])->values(),
                 'total' => $roomCosts[$room->id]['total'] ?? null,
                 'stay' => $range['check_in'] && $range['check_out']
-                    ? $dmy($range['check_in']) . ' – ' . $dmy($range['check_out']) . ($range['nights'] !== null ? " · {$range['nights']} nights" : '')
+                    ? $dmy($range['check_in']) . ' – ' . $dmy($range['check_out']) . ($range['nights'] !== null ? ' · ' . trans_choice(':count night|:count nights', $range['nights']) : '')
                     : null,
                 'price' => $prices[$room->beds] ?? null,
             ];
@@ -434,7 +435,7 @@ class CompetitionFeeController extends Controller
         $notInRoom = $units->filter(fn ($u) => !$rooms->contains('id', $u['room_id']))
             ->map(fn ($u) => $u['label'])->sort()->values();
         $peopleCount = $participants->sum(fn ($p) => 1 + (int) $p->extra_athletes + (int) $p->extra_supporters + (int) $p->extra_children);
-        $bySize = $rooms->groupBy('beds')->sortKeys()->map(fn ($g, $beds) => $g->count() . '× ' . $beds . '-bed')->implode(', ');
+        $bySize = $rooms->groupBy('beds')->sortKeys()->map(fn ($g, $beds) => $g->count() . '× ' . __(':beds-bed', ['beds' => $beds]))->implode(', ');
 
         $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(\Illuminate\Support\Str::ascii($competition->name))), '-');
 
@@ -452,8 +453,8 @@ class CompetitionFeeController extends Controller
             // "Babies 0–1: free, no bed · Children 2–6: adult price · …"
             'childNote' => collect($settings['child_bands'])->values()->map(function ($b, $i) use ($settings, $competition) {
                 $from = $i === 0 ? 0 : $settings['child_bands'][$i - 1]['max_age'] + 1;
-                $price = $b['price'] === null ? 'adult price' : ((float) $b['price'] == 0 ? 'free' : number_format($b['price'], 2) . ' ' . $competition->currency);
-                return "{$b['label']} {$from}–{$b['max_age']}: {$price}" . ($b['takes_bed'] ? '' : ', no bed');
+                $price = $b['price'] === null ? __('adult price') : ((float) $b['price'] == 0 ? __('free') : LocaleFormat::amount($b['price']) . ' ' . $competition->currency);
+                return "{$b['label']} {$from}–{$b['max_age']}: {$price}" . ($b['takes_bed'] ? '' : ', ' . __('no bed'));
             })->implode(' · '),
             'packageNights' => $defaults['check_in'] && $defaults['check_out']
                 ? (int) round((strtotime($defaults['check_out']) - strtotime($defaults['check_in'])) / 86400)
@@ -469,21 +470,21 @@ class CompetitionFeeController extends Controller
             'created_by' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Payment to organizer recorded');
+        return back()->with('success', __('Payment to organizer recorded'));
     }
 
     public function updateOrganizerPayment(Request $request, CompetitionOrganizerPayment $payment)
     {
         $payment->update($this->validateOrganizerPayment($request, $payment->competition));
 
-        return back()->with('success', 'Payment to organizer updated');
+        return back()->with('success', __('Payment to organizer updated'));
     }
 
     public function destroyOrganizerPayment(CompetitionOrganizerPayment $payment)
     {
         $payment->delete();
 
-        return back()->with('success', 'Payment to organizer deleted');
+        return back()->with('success', __('Payment to organizer deleted'));
     }
 
     private function validateOrganizerPayment(Request $request, Competition $competition)
@@ -516,7 +517,7 @@ class CompetitionFeeController extends Controller
             $data['currency_amount'] = null;
         } elseif (empty($data['currency_amount'])) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'currency_amount' => "Enter the amount paid in {$data['currency']}.",
+                'currency_amount' => __('Enter the amount paid in :currency.', ['currency' => $data['currency']]),
             ]);
         }
 
@@ -588,7 +589,7 @@ class CompetitionFeeController extends Controller
                 ])->sortBy('max_age')->values()->all(),
         ]]);
 
-        return back()->with('success', 'Accommodation prices saved');
+        return back()->with('success', __('Accommodation prices saved'));
     }
 
     /**
@@ -627,7 +628,7 @@ class CompetitionFeeController extends Controller
             }
         });
 
-        return back()->with('success', "Fees updated for {$updated} participant(s)");
+        return back()->with('success', trans_choice('Fees updated for :count participant|Fees updated for :count participants', $updated));
     }
 
     // ─── Room plan snapshots ─────────────────────────────────────────────────
@@ -639,7 +640,7 @@ class CompetitionFeeController extends Controller
 
         $rooms = $competition->rooms()->get();
         $competition->roomSnapshots()->create([
-            'name' => trim($data['name'] ?? '') ?: 'Snapshot ' . now()->format('d.m.Y H:i'),
+            'name' => trim($data['name'] ?? '') ?: __('Snapshot :time', ['time' => now()->format('d.m.Y H:i')]),
             'data' => [
                 'room_counts' => $competition->room_counts,
                 'rooms_check_in' => $competition->rooms_check_in?->format('Y-m-d'),
@@ -659,7 +660,7 @@ class CompetitionFeeController extends Controller
             'created_by' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Snapshot saved');
+        return back()->with('success', __('Snapshot saved'));
     }
 
     /**
@@ -705,7 +706,7 @@ class CompetitionFeeController extends Controller
             }
         });
 
-        return back()->with('success', "Restored \"{$snapshot->name}\"");
+        return back()->with('success', __('Restored ":name"', ['name' => $snapshot->name]));
     }
 
     public function destroySnapshot(CompetitionRoomSnapshot $snapshot)
@@ -713,7 +714,7 @@ class CompetitionFeeController extends Controller
         $this->authorizeRoomEditor($snapshot->competition);
         $snapshot->delete();
 
-        return back()->with('success', 'Snapshot deleted');
+        return back()->with('success', __('Snapshot deleted'));
     }
 
     public function updateRoom(Request $request, CompetitionRoom $room)
@@ -769,7 +770,7 @@ class CompetitionFeeController extends Controller
         ]);
         $roomId = $data['room_id'] ?? null;
         if ($roomId && (int) CompetitionRoom::where('id', $roomId)->value('competition_id') !== (int) $participant->competition_id) {
-            abort(422, 'Room belongs to another competition');
+            abort(422, __('Room belongs to another competition'));
         }
 
         $split = (array) ($participant->split_extras ?? []);
@@ -791,7 +792,7 @@ class CompetitionFeeController extends Controller
         $roomId = $data['room_id'] ?? null;
 
         if ($roomId && (int) CompetitionRoom::where('id', $roomId)->value('competition_id') !== (int) $participant->competition_id) {
-            abort(422, 'Room belongs to another competition');
+            abort(422, __('Room belongs to another competition'));
         }
 
         $participant->update(['competition_room_id' => $roomId]);
@@ -844,7 +845,7 @@ class CompetitionFeeController extends Controller
 
         $participant->update($data);
 
-        return back()->with('success', 'Participant updated');
+        return back()->with('success', __('Participant updated'));
     }
 
     /**
@@ -855,12 +856,12 @@ class CompetitionFeeController extends Controller
     {
         if ($participant->payments()->exists()) {
             $participant->update(['status' => 'cancelled']);
-            return back()->with('success', 'Participant has payments, so it was marked Cancelled instead of removed');
+            return back()->with('success', __('Participant has payments, so it was marked Cancelled instead of removed'));
         }
 
         $participant->delete();
 
-        return back()->with('success', 'Participant removed');
+        return back()->with('success', __('Participant removed'));
     }
 
     public function storePayment(Request $request, CompetitionParticipant $participant)
@@ -869,21 +870,21 @@ class CompetitionFeeController extends Controller
             'created_by' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Payment added');
+        return back()->with('success', __('Payment added'));
     }
 
     public function updatePayment(Request $request, CompetitionPayment $payment)
     {
         $payment->update($this->validatePayment($request, $payment->participant->competition));
 
-        return back()->with('success', 'Payment updated');
+        return back()->with('success', __('Payment updated'));
     }
 
     public function destroyPayment(CompetitionPayment $payment)
     {
         $payment->delete();
 
-        return back()->with('success', 'Payment deleted');
+        return back()->with('success', __('Payment deleted'));
     }
 
     /**
@@ -908,17 +909,17 @@ class CompetitionFeeController extends Controller
         $dmy = fn ($d) => $d ? date('d.m.Y', strtotime($d)) : '';
         $statusRows = $participants->map(fn ($p) => [
             $p->member->name ?? '?',
-            ucfirst($p->role ?? 'athlete'),
+            $p->role === 'supporter' ? __('Supporter') : __('Athlete'),
             $roomTitle($rooms->firstWhere('id', $p->competition_room_id)),
             $dmy($p->stay($defaults)['check_in']),
             $dmy($p->stay($defaults)['check_out']),
             (float) $p->fee_amount,
             $p->paid_amount,
             $p->remaining_amount,
-            $p->payment_status === 'no_fee' ? 'No fee yet' : ucfirst($p->payment_status),
+            $p->payment_status === 'no_fee' ? __('No fee yet') : __(ucfirst($p->payment_status)),
             $p->last_payment_at ? date('d.m.Y', strtotime($p->last_payment_at)) : '',
         ])->all();
-        $statusHeader = ['Member', 'Role', 'Room', 'Check-in', 'Check-out', "Fee ({$cur})", "Paid ({$cur})", "Remaining ({$cur})", 'Status', 'Last payment'];
+        $statusHeader = [__('Member'), __('Role'), __('Room'), __('Check-in'), __('Check-out'), __('Fee') . " ({$cur})", __('Paid') . " ({$cur})", __('Remaining') . " ({$cur})", __('Status'), __('Last payment')];
 
         $slug = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(\Illuminate\Support\Str::ascii($competition->name))), '-');
         $filename = "competition-fees_{$slug}.{$format}";
@@ -939,7 +940,7 @@ class CompetitionFeeController extends Controller
         $spreadsheet = new Spreadsheet();
 
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Status');
+        $sheet->setTitle(__('Status'));
         $sheet->setCellValue('A1', $competition->name . ($this->dateRange($competition) ? ' — ' . $this->dateRange($competition) : ''));
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(13);
         $sheet->fromArray($statusHeader, null, 'A3');
@@ -950,7 +951,7 @@ class CompetitionFeeController extends Controller
             $r++;
         }
         $totals = Competition::totalsFor($participants);
-        $sheet->fromArray(['Total', '', '', '', '', $totals['expected'], $totals['collected'], $totals['remaining']], null, "A{$r}", true);
+        $sheet->fromArray([__('Total'), '', '', '', '', $totals['expected'], $totals['collected'], $totals['remaining']], null, "A{$r}", true);
         $sheet->getStyle("A{$r}:J{$r}")->getFont()->setBold(true);
         $sheet->getStyle("F4:H{$r}")->getNumberFormat()->setFormatCode('#,##0.00');
         foreach (range('A', 'J') as $col) {
@@ -958,8 +959,8 @@ class CompetitionFeeController extends Controller
         }
 
         $sheet = $spreadsheet->createSheet();
-        $sheet->setTitle('Payments');
-        $sheet->fromArray(['Member', 'Payment date', "Amount ({$cur})", 'Method', 'Note', 'Paid by'], null, 'A1');
+        $sheet->setTitle(__('Payments'));
+        $sheet->fromArray([__('Member'), __('Payment date'), __('Amount') . " ({$cur})", __('Method'), __('Note'), __('Paid by')], null, 'A1');
         $this->headerStyle($sheet, 'A1:F1');
         $r = 2;
         foreach ($participants as $p) {
@@ -983,8 +984,8 @@ class CompetitionFeeController extends Controller
         $organizer = $this->organizerPaymentsArray($competition);
         if (count($organizer) > 0) {
             $sheet = $spreadsheet->createSheet();
-            $sheet->setTitle('Organizer');
-            $sheet->fromArray(['Payment date', "Amount ({$cur})", 'Method', 'For', 'Ledger category', 'Note'], null, 'A1');
+            $sheet->setTitle(__('Organizer'));
+            $sheet->fromArray([__('Payment date'), __('Amount') . " ({$cur})", __('Method'), __('For'), __('Ledger category'), __('Note')], null, 'A1');
             $this->headerStyle($sheet, 'A1:F1');
             $r = 2;
             foreach (collect($organizer)->sortBy('paid_at') as $pay) {
@@ -998,7 +999,7 @@ class CompetitionFeeController extends Controller
                 ], null, "A{$r}", true);
                 $r++;
             }
-            $sheet->fromArray(['Total', collect($organizer)->sum('amount')], null, "A{$r}", true);
+            $sheet->fromArray([__('Total'), collect($organizer)->sum('amount')], null, "A{$r}", true);
             $sheet->getStyle("A{$r}:B{$r}")->getFont()->setBold(true);
             $sheet->getStyle("B2:B{$r}")->getNumberFormat()->setFormatCode('#,##0.00');
             foreach (range('A', 'F') as $col) {
@@ -1029,10 +1030,10 @@ class CompetitionFeeController extends Controller
     {
         $units = $this->roomUnits($competition, $participants);
 
-        $sheet->setTitle('Rooms');
-        $sheet->setCellValue('A1', $competition->name . ' — rooms');
+        $sheet->setTitle(__('Rooms'));
+        $sheet->setCellValue('A1', $competition->name . ' — ' . __('rooms'));
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(13);
-        $sheet->fromArray(['Room', 'Beds', 'Beds used', 'Check-in', 'Check-out', 'Nights', 'Occupants'], null, 'A3');
+        $sheet->fromArray([__('Room'), __('Beds'), __('Beds used'), __('Check-in'), __('Check-out'), __('Nights'), __('Occupants')], null, 'A3');
         $this->headerStyle($sheet, 'A3:G3');
         $defaults = $competition->defaultRoomDates();
         $dmy = fn ($d) => $d ? date('d.m.Y', strtotime($d)) : '';
@@ -1063,19 +1064,19 @@ class CompetitionFeeController extends Controller
 
         // Room counts
         $r++;
-        $sheet->fromArray(['Room type', 'Rooms'], null, "A{$r}");
+        $sheet->fromArray([__('Room type'), __('Rooms')], null, "A{$r}");
         $this->headerStyle($sheet, "A{$r}:B{$r}");
         $r++;
         foreach ($rooms->groupBy('beds')->sortKeys() as $size => $group) {
-            $sheet->fromArray(["{$size}-bed", $group->count()], null, "A{$r}", true);
+            $sheet->fromArray([__(':beds-bed', ['beds' => $size]), $group->count()], null, "A{$r}", true);
             $r++;
         }
         $notInRoom = $units->filter(fn ($u) => !$rooms->contains('id', $u['room_id']))->count();
         foreach ([
-            ['Total rooms', $rooms->count()],
-            ['Total beds', $rooms->sum('beds')],
-            ['Beds used', $bedsUsed],
-            ['Not in a room', $notInRoom],
+            [__('Total rooms'), $rooms->count()],
+            [__('Total beds'), $rooms->sum('beds')],
+            [__('Beds used'), $bedsUsed],
+            [__('Not in a room'), $notInRoom],
         ] as $row) {
             $sheet->fromArray($row, null, "A{$r}", true);
             $sheet->getStyle("A{$r}")->getFont()->setBold(true);
@@ -1180,7 +1181,7 @@ class CompetitionFeeController extends Controller
             ->where('can_edit_rooms', true)
             ->exists();
 
-        abort_unless($allowed, 403, 'You cannot edit the room planner for this competition');
+        abort_unless($allowed, 403, __('You cannot edit the room planner for this competition'));
     }
 
     private function validateCompetition(Request $request)
@@ -1257,22 +1258,24 @@ class CompetitionFeeController extends Controller
         if (!$start) {
             return '';
         }
+        // "27. maj 2027." in Serbian.
+        [$day, $month, $full] = app()->getLocale() === 'sr' ? ['j.', 'j. M', 'j. M Y.'] : ['j', 'j M', 'j M Y'];
         if (!$end || $end->isSameDay($start)) {
-            return $start->format('j M Y');
+            return $start->translatedFormat($full);
         }
         if ($start->format('Y-m') === $end->format('Y-m')) {
-            return $start->format('j') . '–' . $end->format('j M Y');
+            return $start->format($day) . '–' . $end->translatedFormat($full);
         }
         if ($start->format('Y') === $end->format('Y')) {
-            return $start->format('j M') . ' – ' . $end->format('j M Y');
+            return $start->translatedFormat($month) . ' – ' . $end->translatedFormat($full);
         }
 
-        return $start->format('j M Y') . ' – ' . $end->format('j M Y');
+        return $start->translatedFormat($full) . ' – ' . $end->translatedFormat($full);
     }
 
     private function methodLabel($method)
     {
-        return ['cash' => 'Cash', 'bank_transfer' => 'Bank transfer', 'other' => 'Other'][$method] ?? '';
+        return ['cash' => __('Cash'), 'bank_transfer' => __('Bank transfer'), 'other' => __('Other')][$method] ?? '';
     }
 
     private function headerStyle($sheet, string $range)

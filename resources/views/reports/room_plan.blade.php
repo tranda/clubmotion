@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
-    <title>Room plan — {{ $competition->name }}</title>
+    <title>{{ __('Room plan') }} — {{ $competition->name }}</title>
     <style>
         @page { margin: 12mm 12mm; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #111; }
@@ -36,31 +36,33 @@
 </head>
 <body>
 
-<h1>Room plan — {{ $competition->name }}</h1>
+<h1>{{ __('Room plan') }} — {{ $competition->name }}</h1>
 <div class="meta">
     {{ collect([$dateRange, $competition->location])->filter()->implode(' · ') }}
     @if ($defaults['check_in'] && $defaults['check_out'])
-        · Stay {{ date('d.m.Y', strtotime($defaults['check_in'])) }} – {{ date('d.m.Y', strtotime($defaults['check_out'])) }}
+        · {{ __('Stay') }} {{ date('d.m.Y', strtotime($defaults['check_in'])) }} – {{ date('d.m.Y', strtotime($defaults['check_out'])) }}
     @endif
     <br>
-    {{ $rooms->count() }} rooms ({{ $bySize }}) · {{ $peopleCount }} people
+    {{ trans_choice(':count room|:count rooms', $rooms->count()) }} ({{ $bySize }}) · {{ trans_choice(':count person|:count people', $peopleCount) }}
 </div>
 
 @if ($priceRows->isNotEmpty())
     <table class="prices">
-        <tr><th>Room</th><th class="r">Per person</th><th class="r">Whole room</th></tr>
+        <tr><th>{{ __('Room') }}</th><th class="r">{{ __('Per person') }}</th><th class="r">{{ __('Whole room') }}</th></tr>
         @foreach ($priceRows as $row)
             <tr>
                 <td>{{ $row['label'] }}</td>
-                <td class="r"><strong>{{ number_format($row['price'], 2) }} {{ $competition->currency }}</strong></td>
-                <td class="r">{{ number_format($row['price'] * $row['beds'], 2) }} {{ $competition->currency }}</td>
+                <td class="r"><strong>{{ \App\Support\LocaleFormat::amount($row['price']) }} {{ $competition->currency }}</strong></td>
+                <td class="r">{{ \App\Support\LocaleFormat::amount($row['price'] * $row['beds']) }} {{ $competition->currency }}</td>
             </tr>
         @endforeach
     </table>
     <div class="note">
-        Price per person for the whole stay{{ $packageNights ? " ({$packageNights} nights)" : '' }}.
-        @if ($supporterDiscount > 0) Supporters: {{ number_format($supporterDiscount, 2) }} {{ $competition->currency }} discount. @endif
-        @if ($childNote) Children (age at check-in): {{ $childNote }}. @endif
+        {{ $packageNights
+            ? trans_choice('Price per person for the whole stay (:count night).|Price per person for the whole stay (:count nights).', $packageNights)
+            : __('Price per person for the whole stay.') }}
+        @if ($supporterDiscount > 0) {{ __('Supporters: :amount discount.', ['amount' => \App\Support\LocaleFormat::amount($supporterDiscount) . ' ' . $competition->currency]) }} @endif
+        @if ($childNote) {{ __('Children (age at check-in): :prices.', ['prices' => $childNote]) }} @endif
     </div>
 @endif
 
@@ -71,23 +73,23 @@
                 @php $info = $roomInfo[$room->id]; @endphp
                 <td class="cell">
                     <div class="room beds-{{ $room->beds }}">
-                        <span class="badge">Room {{ $room->name ?: $room->number }}</span>
-                        <span class="sub">&nbsp;{{ $room->beds }}-bed</span>
+                        <span class="badge">{{ __('Room :room', ['room' => $room->name ?: $room->number]) }}</span>
+                        <span class="sub">&nbsp;{{ __(':beds-bed', ['beds' => $room->beds]) }}</span>
                         @if ($info['stay'])
                             <div class="sub">{{ $info['stay'] }}</div>
                         @endif
                         @if ($info['occupants']->isEmpty())
-                            <div class="sub">Empty</div>
+                            <div class="sub">{{ __('Empty') }}</div>
                         @else
                             <table class="occ">
                                 @foreach ($info['occupants'] as $o)
                                     <tr>
                                         <td>• {{ $o['name'] }}@if ($o['extras']) <span class="extras">{{ $o['extras'] }}</span>@endif</td>
-                                        <td class="amt">@if ($o['cost'] !== null){{ number_format($o['cost'], 2) }}@endif</td>
+                                        <td class="amt">@if ($o['cost'] !== null){{ \App\Support\LocaleFormat::amount($o['cost']) }}@endif</td>
                                     </tr>
                                 @endforeach
                                 @if ($info['total'] !== null)
-                                    <tr><td class="total">Room total</td><td class="amt total">{{ number_format($info['total'], 2) }} {{ $competition->currency }}</td></tr>
+                                    <tr><td class="total">{{ __('Room total') }}</td><td class="amt total">{{ \App\Support\LocaleFormat::amount($info['total']) }} {{ $competition->currency }}</td></tr>
                                 @endif
                             </table>
                         @endif
@@ -102,10 +104,10 @@
 </table>
 
 @if ($notInRoom->isNotEmpty())
-    <h2>Not in a room yet</h2>
+    <h2>{{ __('Not in a room yet') }}</h2>
     <div>{{ $notInRoom->implode(', ') }}</div>
 @endif
 
-<div class="footer">Generated {{ now()->format('d.m.Y H:i') }}</div>
+<div class="footer">{{ __('Generated :time', ['time' => now()->format('d.m.Y H:i')]) }}</div>
 </body>
 </html>

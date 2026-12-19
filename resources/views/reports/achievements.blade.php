@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
-    <title>Achievements {{ $from }}–{{ $to }}</title>
+    <title>{{ __('Achievements') }} {{ $from }}–{{ $to }}</title>
     <style>
         @page { margin: 14mm 12mm; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #111; }
@@ -26,22 +26,22 @@
 
 @php
     $medalCols = $hasOther ? ['GOLD', 'SILVER', 'BRONZE', 'OTHER', 'TOTAL'] : ['GOLD', 'SILVER', 'BRONZE', 'TOTAL'];
-    $label = fn ($m) => ucfirst(strtolower($m));
+    $label = fn ($m) => in_array($m, ['GOLD', 'SILVER', 'BRONZE', 'OTHER', 'TOTAL'], true) ? __(ucfirst(strtolower($m))) : ucfirst(strtolower($m));
     $resultsByYear = collect($results)->groupBy('year');
 @endphp
 
-<h1>Club Achievements {{ $from === $to ? $from : $from . '–' . $to }}</h1>
-<div class="meta">{{ count($results) }} result(s) · Generated {{ now()->format('d.m.Y H:i') }}</div>
+<h1>{{ __('Club Achievements') }} {{ $from === $to ? $from : $from . '–' . $to }}</h1>
+<div class="meta">{{ trans_choice(':count result|:count results', count($results)) }} · {{ __('Generated :time', ['time' => now()->format('d.m.Y H:i')]) }}</div>
 
 @if (count($results) === 0)
-    <p>No achievements in this period.</p>
+    <p>{{ __('No achievements in this period.') }}</p>
 @else
-    <h2>Medal summary</h2>
+    <h2>{{ __('Medal summary') }}</h2>
     <table class="layout"><tr><td class="col">
-        <h3>By year</h3>
+        <h3>{{ __('By year') }}</h3>
         <table>
             <tr>
-                <th>Year</th>
+                <th>{{ __('Year') }}</th>
                 @foreach ($medalCols as $m)<th class="r">{{ $label($m) }}</th>@endforeach
             </tr>
             @foreach ($byYear as $year => $counts)
@@ -52,10 +52,10 @@
             @endforeach
         </table>
     </td><td class="col" style="padding-left:14px">
-        <h3>By member</h3>
+        <h3>{{ __('By member') }}</h3>
         <table>
             <tr>
-                <th>Member</th>
+                <th>{{ __('Member') }}</th>
                 @foreach ($medalCols as $m)<th class="r">{{ $label($m) }}</th>@endforeach
             </tr>
             @foreach ($byMember as $counts)
@@ -67,15 +67,15 @@
         </table>
     </td></tr></table>
 
-    <h2>Results</h2>
+    <h2>{{ __('Results') }}</h2>
     @foreach ($resultsByYear as $year => $yearResults)
         <h3>{{ $year }}</h3>
         <table>
             <tr>
-                <th style="width:28%">Event</th>
-                <th style="width:22%">Class</th>
-                <th style="width:10%">Medal</th>
-                <th>Members</th>
+                <th style="width:28%">{{ __('Event') }}</th>
+                <th style="width:22%">{{ __('Class') }}</th>
+                <th style="width:10%">{{ __('Medal') }}</th>
+                <th>{{ __('Members') }}</th>
             </tr>
             @foreach ($yearResults as $r)
                 <tr>

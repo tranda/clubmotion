@@ -263,24 +263,30 @@ class AttendanceController extends Controller
         return [
             'from' => $from,
             'to' => $to,
-            'sessionTypeName' => $sessionType->name ?? null,
+            'sessionTypeName' => $sessionType ? $this->sessionTypeLabel($sessionType->name) : null,
             'filter' => $filter,
             'sessions' => $sessions->map(fn ($s) => [
                 'date' => $s->date->format('d.m.Y'),
-                'type' => $s->sessionType->name ?? '',
+                'type' => $this->sessionTypeLabel($s->sessionType->name ?? ''),
             ])->all(),
             'sessionTotals' => array_values($sessionTotals),
             'rows' => $rows,
         ];
     }
 
+    // Built-in session types are translated; types added by the club stay as typed.
+    private function sessionTypeLabel($name)
+    {
+        return in_array($name, ['Training', 'Competition', 'Other'], true) ? __($name) : $name;
+    }
+
     private function exportHeader(array $data)
     {
-        $header = ['#', 'Name', 'Category'];
+        $header = ['#', __('Name'), __('Category')];
         foreach ($data['sessions'] as $session) {
             $header[] = trim($session['date'] . ' ' . $session['type']);
         }
-        return array_merge($header, ['Total', '%']);
+        return array_merge($header, [__('Total'), '%']);
     }
 
     private function exportCsv(array $data, $filename)
@@ -298,7 +304,7 @@ class AttendanceController extends Controller
                     [$row['total'], $row['percent']]
                 ), ';');
             }
-            fputcsv($out, array_merge(['', 'Total', ''], $data['sessionTotals'], ['', '']), ';');
+            fputcsv($out, array_merge(['', __('Total'), ''], $data['sessionTotals'], ['', '']), ';');
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
@@ -307,9 +313,9 @@ class AttendanceController extends Controller
     {
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Attendance');
+        $sheet->setTitle(__('Attendance'));
 
-        $sheet->setCellValue('A1', "Attendance {$data['from']} – {$data['to']}"
+        $sheet->setCellValue('A1', __('Attendance') . " {$data['from']} – {$data['to']}"
             . ($data['sessionTypeName'] ? " ({$data['sessionTypeName']})" : ''));
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(13);
 
@@ -337,7 +343,7 @@ class AttendanceController extends Controller
             ), null, "A{$r}", true);
             $r++;
         }
-        $sheet->fromArray(array_merge(['', 'Total', ''], $data['sessionTotals']), null, "A{$r}", true);
+        $sheet->fromArray(array_merge(['', __('Total'), ''], $data['sessionTotals']), null, "A{$r}", true);
         $sheet->getStyle("A{$r}:{$lastCol}{$r}")->getFont()->setBold(true);
 
         $sheet->getStyle("D4:{$lastCol}{$r}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);

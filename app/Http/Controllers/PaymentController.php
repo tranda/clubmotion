@@ -22,7 +22,7 @@ class PaymentController extends Controller
     {
         if ($member && $member->isBeforeRegistration($year, $month)) {
             throw new \Illuminate\Http\Exceptions\HttpResponseException(
-                back()->with('error', "{$member->name} registered on {$member->registration_date->format('d.m.Y')}; payments for months before that cannot be edited.")
+                back()->with('error', __(':name registered on :date; payments for months before that cannot be edited.', ['name' => $member->name, 'date' => $member->registration_date->format('d.m.Y')]))
             );
         }
     }
@@ -285,11 +285,11 @@ class PaymentController extends Controller
             DB::commit();
 
             return redirect()->route('payments.index', ['year' => $year])
-                ->with('success', "Successfully initialized {$createdCount} payment records for {$year}");
+                ->with('success', trans_choice('Created :count payment record for :year|Created :count payment records for :year', $createdCount, ['year' => $year]));
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to initialize payments: ' . $e->getMessage());
+            return back()->with('error', __('Failed to initialize payments: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -329,7 +329,7 @@ class PaymentController extends Controller
             ]
         );
 
-        return back()->with('success', 'Payment saved successfully');
+        return back()->with('success', __('Payment saved successfully'));
     }
 
     /**
@@ -358,7 +358,7 @@ class PaymentController extends Controller
             'created_by' => auth()->id(),
         ]);
 
-        return back()->with('success', 'Payment updated successfully');
+        return back()->with('success', __('Payment updated successfully'));
     }
 
     /**
@@ -370,7 +370,7 @@ class PaymentController extends Controller
 
         $payment->delete();
 
-        return back()->with('success', 'Payment deleted successfully');
+        return back()->with('success', __('Payment deleted successfully'));
     }
 
     /**
@@ -398,7 +398,7 @@ class PaymentController extends Controller
                 'payment_method' => $request->method,
             ]);
 
-        return back()->with('success', "Successfully marked {$updated} payments as paid");
+        return back()->with('success', trans_choice('Marked :count payment as paid|Marked :count payments as paid', $updated));
     }
 
     /**
@@ -407,7 +407,7 @@ class PaymentController extends Controller
     public function showImport()
     {
         if (!config('app.payments_csv_import')) {
-            return redirect('/payments')->with('error', 'CSV import is disabled.');
+            return redirect('/payments')->with('error', __('CSV import is disabled.'));
         }
 
         // Get available years from actual payment data
@@ -428,7 +428,7 @@ class PaymentController extends Controller
     public function import(Request $request)
     {
         if (!config('app.payments_csv_import')) {
-            return redirect('/payments')->with('error', 'CSV import is disabled.');
+            return redirect('/payments')->with('error', __('CSV import is disabled.'));
         }
 
         $request->validate([
@@ -471,7 +471,7 @@ class PaymentController extends Controller
         }
 
         if (empty($columnMap)) {
-            return back()->with('error', 'No valid date columns found. Expected format: "JAN 2024", "FEB 2024", etc.');
+            return back()->with('error', __('No valid date columns found. Expected format: "JAN 2024", "FEB 2024", etc.'));
         }
 
         DB::beginTransaction();
@@ -499,7 +499,7 @@ class PaymentController extends Controller
 
                 if (!$member) {
                     $stats['skipped']++;
-                    $stats['errors'][] = "Row " . ($rowIndex + 2) . ": Member not found (Number: {$membershipNumber}, Email: {$email})";
+                    $stats['errors'][] = __('Row :row: Member not found (Number: :number, Email: :email)', ['row' => $rowIndex + 2, 'number' => $membershipNumber, 'email' => $email]);
                     continue;
                 }
 
@@ -559,12 +559,12 @@ class PaymentController extends Controller
 
             $yearsText = implode(', ', $stats['years_processed']);
             return redirect('/payments')
-                ->with('success', "Imported {$stats['imported']} members for years: {$yearsText}. Skipped: {$stats['skipped']}")
+                ->with('success', __('Members imported: :count, for years: :years. Skipped: :skipped', ['count' => $stats['imported'], 'years' => $yearsText, 'skipped' => $stats['skipped']]))
                 ->with('import_errors', $stats['errors']);
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Import failed: ' . $e->getMessage());
+            return back()->with('error', __('Import failed: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -687,7 +687,7 @@ class PaymentController extends Controller
             'is_active' => true,
         ]);
 
-        return back()->with('success', 'Preset created successfully');
+        return back()->with('success', __('Preset created successfully'));
     }
 
     /**
@@ -705,7 +705,7 @@ class PaymentController extends Controller
 
         $preset->update($request->only(['name', 'start_month', 'end_month', 'rate', 'is_active']));
 
-        return back()->with('success', 'Preset updated successfully');
+        return back()->with('success', __('Preset updated successfully'));
     }
 
     /**
@@ -715,7 +715,7 @@ class PaymentController extends Controller
     {
         $preset->delete();
 
-        return back()->with('success', 'Preset deleted successfully');
+        return back()->with('success', __('Preset deleted successfully'));
     }
 
     /**
@@ -732,7 +732,7 @@ class PaymentController extends Controller
             PaymentRatePreset::where('id', $id)->update(['sort_order' => $index + 1]);
         }
 
-        return back()->with('success', 'Presets reordered successfully');
+        return back()->with('success', __('Presets reordered successfully'));
     }
 
     /**
@@ -756,7 +756,7 @@ class PaymentController extends Controller
 
         PaymentSetting::set('annual_payment_amount', $request->annual_amount);
 
-        return back()->with('success', 'Annual payment settings updated');
+        return back()->with('success', __('Annual payment settings updated'));
     }
 
     /**
@@ -820,11 +820,11 @@ class PaymentController extends Controller
             }
 
             DB::commit();
-            return back()->with('success', "Annual payment of {$totalAmount} RSD processed for {$member->name}");
+            return back()->with('success', __('Annual payment of :amount RSD processed for :name', ['amount' => $totalAmount, 'name' => $member->name]));
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to process annual payment: ' . $e->getMessage());
+            return back()->with('error', __('Failed to process annual payment: :error', ['error' => $e->getMessage()]));
         }
     }
 
@@ -932,7 +932,7 @@ class PaymentController extends Controller
             $counted = $in->filter(fn ($o) => $o['kind'] === 'guest' || $o['participant']->status === 'active');
             return \App\Models\Competition::stayRange($in->pluck('participant')->unique('id'), $defaults) + [
                 'id' => $room->id,
-                'title' => $room->name ? "Room {$room->name}" : "Room {$room->number}",
+                'title' => __('Room :room', ['room' => $room->name ?: $room->number]),
                 'beds' => $room->beds,
                 'used' => (int) $in->sum('unit_beds'),
                 'room_total' => $roomCosts[$room->id]['total'] ?? null,

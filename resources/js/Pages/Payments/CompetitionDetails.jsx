@@ -11,15 +11,16 @@ import RoomPlannerModal from '../../Components/CompetitionFees/RoomPlannerModal'
 import ApplyAccommodationModal from '../../Components/CompetitionFees/ApplyAccommodationModal';
 import OrganizerPaymentModal from '../../Components/CompetitionFees/OrganizerPaymentModal';
 import { formatDate, formatMoney, CompetitionStatusBadge, StatusBadge, SummaryCard, RoleBadge, extrasLabel, roomLabel, bedsFor, roomsSummary, allUnits, stayRange, stayLabel, effectiveStay, hasOwnStay, paidLabel } from '../../Components/CompetitionFees/format';
+import { __, __n } from '../../i18n';
 
 const FILTERS = [
-    { key: 'all', label: 'All' },
-    { key: 'paid', label: 'Paid' },
-    { key: 'partial', label: 'Partial' },
-    { key: 'unpaid', label: 'Unpaid' },
-    { key: 'no_fee', label: 'No fee yet' },
-    { key: 'exempt', label: 'Exempt' },
-    { key: 'cancelled', label: 'Cancelled' },
+    { key: 'all', label: __('All') },
+    { key: 'paid', label: __('Paid') },
+    { key: 'partial', label: __('Partial') },
+    { key: 'unpaid', label: __('Unpaid') },
+    { key: 'no_fee', label: __('No fee yet') },
+    { key: 'exempt', label: __('Exempt') },
+    { key: 'cancelled', label: __('Cancelled') },
 ];
 
 // Marker on a fee whose accommodation changed since fees were last updated.
@@ -28,10 +29,10 @@ function OutdatedMark({ p, acc, cur, onClick, inline = false }) {
         <button
             type="button"
             onClick={onClick}
-            title={`Accommodation now ${formatMoney(acc, cur)}, in fee ${formatMoney(p.accommodation_applied || 0, cur)}. Click to update fees.`}
+            title={__('Accommodation now :now, in fee :applied. Click to update fees.', { now: formatMoney(acc, cur), applied: formatMoney(p.accommodation_applied || 0, cur) })}
             className={`${inline ? 'ml-2 inline' : 'block ml-auto'} text-xs text-amber-700 hover:text-amber-900`}
         >
-            out of date
+            {__('out of date')}
         </button>
     );
 }
@@ -73,7 +74,7 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
     const detailsParticipant = detailsId ? byId(detailsId) : null;
     const roomNumber = (p) => {
         const room = p.room_id && rooms.find((r) => r.id === p.room_id);
-        return room ? (room.name ? `Room ${room.name}` : `Room ${room.number}`) : '';
+        return room ? __('Room :room', { room: room.name || room.number }) : '';
     };
     const paymentParticipant = paymentTarget ? byId(paymentTarget.participantId) : null;
     // A guest placed in another room, shown like a participant: their
@@ -111,15 +112,15 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
             <div className="text-xs text-teal-700 font-normal">
                 {gs.map((g) => (
                     <div key={g.key}>
-                        + guest {g.name || g.label}: {formatMoney(g.info.paid, cur)} / {formatMoney(g.info.share, cur)}
-                        {g.info.remaining > 0 ? ` · ${formatMoney(g.info.remaining, cur)} left` : g.info.share > 0 ? ' · paid' : ''}
+                        {__('+ guest :name:', { name: g.name || g.label })} {formatMoney(g.info.paid, cur)} / {formatMoney(g.info.share, cur)}
+                        {g.info.remaining > 0 ? ` · ${__(':amount left', { amount: formatMoney(g.info.remaining, cur) })}` : g.info.share > 0 ? ` · ${__('paid')}` : ''}
                     </div>
                 ))}
             </div>
         );
     };
-    const GuestBadge = () => <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">Guest</span>;
-    const guestSub = (u) => `counts towards ${u.participant.member.name}'s fee`;
+    const GuestBadge = () => <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">{__('Guest')}</span>;
+    const guestSub = (u) => __('counts towards :name\'s fee', { name: u.participant.member.name });
 
     // Add a payment for a separated person: counts towards their participant's fee.
     const payForUnit = (u) => setPaymentTarget({
@@ -195,8 +196,8 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
         const left = Math.round((m.fee - m.paid) * 100) / 100;
         return (
             <span className="text-xs">
-                · paid <strong className="text-green-700">{formatMoney(m.paid, cur)}</strong> / <strong className="text-gray-800">{formatMoney(m.fee, cur)}</strong>
-                {left > 0 && <span className="text-red-700"> · {formatMoney(left, cur)} left</span>}
+                · {__('paid')} <strong className="text-green-700">{formatMoney(m.paid, cur)}</strong> / <strong className="text-gray-800">{formatMoney(m.fee, cur)}</strong>
+                {left > 0 && <span className="text-red-700"> · {__(':amount left', { amount: formatMoney(left, cur) })}</span>}
                 {left < 0 && <span className="text-blue-700"> · +{formatMoney(-left, cur)}</span>}
             </span>
         );
@@ -216,28 +217,28 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
         g.room ? (
             <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-600 text-white">
-                    {g.room.name ? `Room ${g.room.name}` : `Room ${g.room.number}`}
+                    {__('Room :room', { room: g.room.name || g.room.number })}
                 </span>
                 <span className={`text-xs ${g.used > g.room.beds ? 'text-red-600 font-medium' : 'text-gray-600'}`}>
-                    {g.room.beds}-bed · {g.used}/{g.room.beds} beds
+                    {__(':beds-bed · :used/:beds beds', { beds: g.room.beds, used: g.used })}
                 </span>
                 <MoneyLine g={g} />
                 {accommodation?.rooms?.[g.room.id]?.total != null && Math.round((accommodation.rooms[g.room.id].total - groupMoney(g).fee) * 100) !== 0 && (
-                    <span className="text-xs text-gray-500" title="Room accommodation from the prices; differs from the fees until you update them">· room {formatMoney(accommodation.rooms[g.room.id].total, cur)}</span>
+                    <span className="text-xs text-gray-500" title={__('Room accommodation from the prices; differs from the fees until you update them')}>· {__('room :amount', { amount: formatMoney(accommodation.rooms[g.room.id].total, cur) })}</span>
                 )}
                 {(() => {
                     const range = stayRange(participants.filter((p) => p.room_id === g.room.id && p.status !== 'cancelled'), competition.room_dates);
                     return (
                         <>
                             {stayLabel(range) && <span className="text-xs text-gray-500">· {stayLabel(range)}</span>}
-                            {range.mixed && <span className="text-xs text-red-600 font-medium">dates differ</span>}
+                            {range.mixed && <span className="text-xs text-red-600 font-medium">{__('dates differ')}</span>}
                         </>
                     );
                 })()}
             </div>
         ) : (
             <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-gray-600 uppercase">Not in a room</span>
+                <span className="text-xs font-semibold text-gray-600 uppercase">{__('Not in a room')}</span>
                 <MoneyLine g={g} />
             </div>
         );
@@ -250,11 +251,11 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
 
     const removeParticipant = (p) =>
         setConfirm({
-            title: `Remove ${p.member.name}?`,
+            title: __('Remove :name?', { name: p.member.name }),
             message: p.payments.length > 0
-                ? 'This participant has payments, so they will be marked Cancelled and their payment history kept.'
-                : 'The participant will be removed from this competition.',
-            label: p.payments.length > 0 ? 'Mark Cancelled' : 'Remove',
+                ? __('This participant has payments, so they will be marked Cancelled and their payment history kept.')
+                : __('The participant will be removed from this competition.'),
+            label: p.payments.length > 0 ? __('Mark Cancelled') : __('Remove'),
             action: () => router.delete(`/payments/competition-fees/participants/${p.id}`, {
                 preserveScroll: true,
                 onSuccess: () => setDetailsId(null),
@@ -263,25 +264,25 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
 
     const deletePayment = (payment) =>
         setConfirm({
-            title: 'Delete payment?',
-            message: `${formatDate(payment.paid_at)} · ${formatMoney(payment.amount, cur)}. The matching Ledger entry is deleted too. This cannot be undone.`,
-            label: 'Delete',
+            title: __('Delete payment?'),
+            message: `${formatDate(payment.paid_at)} · ${formatMoney(payment.amount, cur)}. ${__('The matching Ledger entry is deleted too. This cannot be undone.')}`,
+            label: __('Delete'),
             action: () => router.delete(`/payments/competition-fees/payments/${payment.id}`, { preserveScroll: true }),
         });
 
     const deleteOrganizerPayment = (payment) =>
         setConfirm({
-            title: 'Delete payment to organizer?',
-            message: `${formatDate(payment.paid_at)} · ${formatMoney(payment.amount, cur)}. The matching Ledger entry is deleted too. This cannot be undone.`,
-            label: 'Delete',
+            title: __('Delete payment to organizer?'),
+            message: `${formatDate(payment.paid_at)} · ${formatMoney(payment.amount, cur)}. ${__('The matching Ledger entry is deleted too. This cannot be undone.')}`,
+            label: __('Delete'),
             action: () => router.delete(`/payments/competition-fees/organizer-payments/${payment.id}`, { preserveScroll: true }),
         });
 
     const deleteCompetition = () =>
         setConfirm({
-            title: `Delete ${competition.name}?`,
-            message: 'Only possible when no payments were recorded. Participants are removed as well.',
-            label: 'Delete',
+            title: __('Delete :name?', { name: competition.name }),
+            message: __('Only possible when no payments were recorded. Participants are removed as well.'),
+            label: __('Delete'),
             action: () => router.delete(`/payments/competition-fees/${competition.id}`),
         });
 
@@ -300,47 +301,47 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                             <CompetitionStatusBadge status={competition.status} />
                         </div>
                         <div className="text-gray-500">
-                            {[competition.date_range, competition.location].filter(Boolean).join(' · ') || 'No date set'}
+                            {[competition.date_range, competition.location].filter(Boolean).join(' · ') || __('No date set')}
                         </div>
                         <div className="text-sm text-gray-500">
-                            Default fee: {competition.default_fee !== null ? formatMoney(competition.default_fee, cur) : 'not set'}
+                            {__('Default fee:')} {competition.default_fee !== null ? formatMoney(competition.default_fee, cur) : __('not set')}
                         </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <button onClick={() => download('xlsx')} className="px-3 py-2 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700">📥 XLSX</button>
-                        <button onClick={() => download('csv')} className="px-3 py-2 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700">📥 CSV</button>
-                        <button onClick={() => setShowEdit(true)} className="px-3 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50">Edit</button>
+                        <button onClick={() => download('xlsx')} className="px-3 py-2 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700">{__('📥 XLSX')}</button>
+                        <button onClick={() => download('csv')} className="px-3 py-2 bg-gray-600 text-white text-sm rounded-md hover:bg-gray-700">{__('📥 CSV')}</button>
+                        <button onClick={() => setShowEdit(true)} className="px-3 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50">{__('Edit')}</button>
                         {competition.status !== 'closed' && (
                             <button
                                 onClick={() => router.put(`/payments/competition-fees/${competition.id}`, { ...competition, status: 'closed' }, { preserveScroll: true })}
                                 className="px-3 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-md hover:bg-gray-50"
                             >
-                                Close competition
+                                {__('Close competition')}
                             </button>
                         )}
-                        <button onClick={deleteCompetition} className="px-3 py-2 bg-white border border-red-300 text-red-600 text-sm rounded-md hover:bg-red-50">Delete</button>
+                        <button onClick={deleteCompetition} className="px-3 py-2 bg-white border border-red-300 text-red-600 text-sm rounded-md hover:bg-red-50">{__('Delete')}</button>
                     </div>
                 </div>
 
                 {competition.status === 'closed' && (
                     <div className="mb-4 rounded-md bg-gray-100 px-4 py-2 text-sm text-gray-700">
-                        This competition is closed. Late payments can still be recorded.
+                        {__('This competition is closed. Late payments can still be recorded.')}
                     </div>
                 )}
 
                 {/* Summary */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-6">
-                    <SummaryCard label="Expected" value={formatMoney(totals.expected, cur)} className="text-gray-900 text-base sm:text-lg" />
-                    <SummaryCard label="Collected" value={formatMoney(totals.collected, cur)} className="text-green-600 text-base sm:text-lg" />
-                    <SummaryCard label="Remaining" value={formatMoney(totals.remaining, cur)} className="text-red-600 text-base sm:text-lg" />
-                    <SummaryCard label="Paid" value={totals.paid} className="text-green-600" />
-                    <SummaryCard label="Partial" value={totals.partial} className="text-yellow-600" />
-                    <SummaryCard label="Unpaid" value={totals.unpaid} className="text-red-600" />
+                    <SummaryCard label={__('Expected')} value={formatMoney(totals.expected, cur)} className="text-gray-900 text-base sm:text-lg" />
+                    <SummaryCard label={__('Collected')} value={formatMoney(totals.collected, cur)} className="text-green-600 text-base sm:text-lg" />
+                    <SummaryCard label={__('Remaining')} value={formatMoney(totals.remaining, cur)} className="text-red-600 text-base sm:text-lg" />
+                    <SummaryCard label={__('Paid')} value={totals.paid} className="text-green-600" />
+                    <SummaryCard label={__('Partial')} value={totals.partial} className="text-yellow-600" />
+                    <SummaryCard label={__('Unpaid')} value={totals.unpaid} className="text-red-600" />
                 </div>
                 {totals.people && (
                     <div className="mb-4 text-sm text-gray-700">
-                        People going: <strong>{totals.people.athletes + totals.people.supporters + totals.people.children}</strong>
-                        {' '}({totals.people.athletes} athletes · {totals.people.supporters} supporters · {totals.people.children} children)
+                        {__('People going:')} <strong>{totals.people.athletes + totals.people.supporters + totals.people.children}</strong>
+                        {' '}({__n(':count athlete|:count athletes', totals.people.athletes)} · {__n(':count supporter|:count supporters', totals.people.supporters)} · {__n(':count child|:count children', totals.people.children)})
                     </div>
                 )}
                 {rooms.length > 0 ? (() => {
@@ -348,86 +349,88 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                     const rs = roomsSummary(rooms, participants);
                     return (
                         <div className="mb-4 text-sm text-gray-700 flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span>Rooms:</span>
+                            <span>{__('Rooms:')}</span>
                             {rs.bySize.map((s) => (
-                                <span key={s.beds}>{s.beds}-bed <strong>{s.count}</strong></span>
+                                <span key={s.beds}>{__(':beds-bed', { beds: s.beds })} <strong>{s.count}</strong></span>
                             ))}
-                            <span>· total <strong>{rs.total}</strong></span>
-                            <span className={rs.used > rs.beds ? 'text-red-600' : 'text-gray-500'}>({rs.used}/{rs.beds} beds used)</span>
-                            {rs.unassigned > 0 && <span className="text-red-600">· {rs.unassigned} not in a room</span>}
-                            {accommodation?.total > 0 && <span>· accommodation <strong>{formatMoney(accommodation.total, cur)}</strong></span>}
-                            <button type="button" onClick={() => setShowRooms(true)} className="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 whitespace-nowrap">Room planner</button>
+                            <span>· {__('total')} <strong>{rs.total}</strong></span>
+                            <span className={rs.used > rs.beds ? 'text-red-600' : 'text-gray-500'}>({__(':used/:beds beds used', { used: rs.used, beds: rs.beds })})</span>
+                            {rs.unassigned > 0 && <span className="text-red-600">· {__(':count not in a room', { count: rs.unassigned })}</span>}
+                            {accommodation?.total > 0 && <span>· {__('accommodation')} <strong>{formatMoney(accommodation.total, cur)}</strong></span>}
+                            <button type="button" onClick={() => setShowRooms(true)} className="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 whitespace-nowrap">{__('Room planner')}</button>
                             {accommodation?.total > 0 && (
                                 <button
                                     type="button"
                                     onClick={() => setShowApplyAcc(true)}
                                     className={`inline-flex items-center gap-2 px-4 py-2 text-white text-sm rounded-md whitespace-nowrap ${outdatedCount > 0 ? 'bg-amber-500 hover:bg-amber-600' : 'bg-blue-600 hover:bg-blue-700'}`}
                                 >
-                                    Update fees
-                                    {outdatedCount > 0 && <span className="px-1.5 rounded-full bg-white text-amber-700 text-xs font-semibold" title={`${outdatedCount} fee${outdatedCount === 1 ? '' : 's'} out of date`}>{outdatedCount} out of date</span>}
+                                    {__('Update fees')}
+                                    {outdatedCount > 0 && <span className="px-1.5 rounded-full bg-white text-amber-700 text-xs font-semibold" title={__n(':count fee out of date|:count fees out of date', outdatedCount)}>{__(':count out of date', { count: outdatedCount })}</span>}
                                 </button>
                             )}
                         </div>
                     );
                 })() : roomPlan && (
                     <div className="mb-4 text-sm text-gray-700 flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span>Rooms needed (estimate):</span>
+                        <span>{__('Rooms needed (estimate):')}</span>
                         {roomPlan.sizes.filter((r) => r.available || r.needed > 0).map((r) => (
                             <span
                                 key={r.beds}
                                 className={!r.available ? 'text-red-600 font-medium' : ''}
-                                title={!r.available ? 'This room type is not available' : ''}
+                                title={!r.available ? __('This room type is not available') : ''}
                             >
-                                {r.beds}-bed <strong>{r.needed}</strong>{!r.available && ' (not available)'}
+                                {__(':beds-bed', { beds: r.beds })} <strong>{r.needed}</strong>{!r.available && ` (${__('not available')})`}
                             </span>
                         ))}
-                        {roomPlan.sizes.every((r) => !r.available && r.needed === 0) && <span className="text-gray-400">no room types set</span>}
-                        {roomPlan.total_rooms > 0 && <span>· total <strong>{roomPlan.total_rooms}</strong></span>}
+                        {roomPlan.sizes.every((r) => !r.available && r.needed === 0) && <span className="text-gray-400">{__('no room types set')}</span>}
+                        {roomPlan.total_rooms > 0 && <span>· {__('total')} <strong>{roomPlan.total_rooms}</strong></span>}
                         {roomPlan.no_preference > 0 && (
                             <span className={roomPlan.unplaced > 0 ? 'text-red-600' : 'text-gray-500'}>
-                                ({roomPlan.no_preference} without preference{roomPlan.unplaced > 0 ? ' not placed: no room types set' : ' included'})
+                                ({roomPlan.unplaced > 0
+                                    ? __(':count without preference not placed: no room types set', { count: roomPlan.no_preference })
+                                    : __(':count without preference included', { count: roomPlan.no_preference })})
                             </span>
                         )}
-                        <button type="button" onClick={() => setShowRooms(true)} className="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 whitespace-nowrap">Room planner</button>
+                        <button type="button" onClick={() => setShowRooms(true)} className="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-700 whitespace-nowrap">{__('Room planner')}</button>
                     </div>
                 )}
                 {totals.overpaid > 0 && (
                     <div className="mb-4 text-sm text-blue-700">
-                        Overpaid in total: {formatMoney(totals.overpaid, cur)} ({totals.overpaid_count} participant{totals.overpaid_count === 1 ? '' : 's'})
+                        {__('Overpaid in total: :amount', { amount: formatMoney(totals.overpaid, cur) })} ({__n(':count participant|:count participants', totals.overpaid_count)})
                     </div>
                 )}
 
                 {/* Payments to the organizer */}
                 <details className="mb-4 bg-white rounded-lg shadow" open={organizerPayments.length > 0}>
                     <summary className="cursor-pointer px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                        <span className="font-semibold text-gray-800">Organizer</span>
-                        <span>Paid to organizer: <strong>{formatMoney(paidToOrganizer, cur)}</strong></span>
+                        <span className="font-semibold text-gray-800">{__('Organizer')}</span>
+                        <span>{__('Paid to organizer:')} <strong>{formatMoney(paidToOrganizer, cur)}</strong></span>
                         <button
                             type="button"
                             onClick={(e) => { e.preventDefault(); setOrganizerTarget(null); }}
                             className="ml-auto px-3 py-1.5 bg-orange-600 text-white text-sm rounded-md hover:bg-orange-700"
                         >
-                            + Payment to organizer
+                            {__('+ Payment to organizer')}
                         </button>
                     </summary>
                     {organizerPayments.length === 0 ? (
-                        <p className="px-4 pb-3 text-sm text-gray-500">No payments to the organizer yet.</p>
+                        <p className="px-4 pb-3 text-sm text-gray-500">{__('No payments to the organizer yet.')}</p>
                     ) : (
                         <ul className="divide-y divide-gray-100 border-t border-gray-100 text-sm">
                             {organizerPayments.map((pay) => (
                                 <li key={pay.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
                                     <span>
-                                        {formatDate(pay.paid_at)} · {{ cash: 'Cash', bank_transfer: 'Bank transfer', other: 'Other' }[pay.payment_method]}
+                                        {formatDate(pay.paid_at)} · {{ cash: __('Cash'), bank_transfer: __('Bank transfer'), other: __('Other [method]') }[pay.payment_method]}
                                         {pay.description && <span className="text-gray-700"> · {pay.description}</span>}
                                         {pay.ledger_category && <span className="text-xs text-gray-500"> · {pay.ledger_category}</span>}
-                                        {pay.in_ledger && <span className="ml-1 text-xs text-green-700">✓ Ledger</span>}
-                                        {!pay.post_to_ledger && <span className="ml-1 text-xs text-gray-500">not from club account</span>}
+                                        {pay.in_ledger && <span className="ml-1 text-xs text-green-700">{__('✓ Ledger')}</span>}
+                                        {!pay.post_to_ledger && <span className="ml-1 text-xs text-gray-500">{__('not from club account')}</span>}
                                         {pay.note && <span className="block text-xs text-gray-500">{pay.note}</span>}
                                     </span>
                                     <span className="flex items-center gap-3">
                                         <strong className="tabular-nums">{paidLabel(pay, cur)}</strong>
-                                        <button type="button" onClick={() => setOrganizerTarget(pay)} className="text-blue-600 hover:text-blue-800 text-xs">Edit</button>
-                                        <button type="button" onClick={() => deleteOrganizerPayment(pay)} className="text-gray-400 hover:text-red-600" aria-label="Delete">✕</button>
+                                        <button type="button" onClick={() => setOrganizerTarget(pay)} className="text-blue-600 hover:text-blue-800 text-xs">{__('Edit')}</button>
+                                        <button type="button" onClick={() => deleteOrganizerPayment(pay)} className="text-gray-400 hover:text-red-600" aria-label={__('Delete')}>✕</button>
                                     </span>
                                 </li>
                             ))}
@@ -453,7 +456,7 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                 onClick={() => setGroupByRoom(!groupByRoom)}
                                 className={`px-3 py-1.5 rounded-full text-sm ${groupByRoom ? 'bg-indigo-600 text-white' : 'bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50'}`}
                             >
-                                {groupByRoom ? '✓ ' : ''}Group by room
+                                {groupByRoom ? '✓ ' : ''}{__('Group by room')}
                             </button>
                         )}
                         {grouped && (
@@ -462,20 +465,20 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                 onClick={() => setCollapsed(allCollapsed ? [] : groups.map((g) => g.key))}
                                 className="px-3 py-1.5 rounded-full text-sm bg-white border border-indigo-300 text-indigo-700 hover:bg-indigo-50"
                             >
-                                {allCollapsed ? 'Expand all' : 'Collapse all'}
+                                {allCollapsed ? __('Expand all') : __('Collapse all')}
                             </button>
                         )}
                     </div>
                     <div className="flex gap-2 items-center">
                         <input
                             type="text"
-                            placeholder="Search member…"
+                            placeholder={__('Search member…')}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             className="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
                         />
                         <button onClick={() => setShowAdd(true)} className="px-4 py-2 bg-green-600 text-white text-sm rounded-md hover:bg-green-700 whitespace-nowrap">
-                            + Add Participants
+                            {__('+ Add Participants')}
                         </button>
                     </div>
                 </div>
@@ -483,7 +486,7 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                 {/* Participants */}
                 {visible.length === 0 ? (
                     <div className="bg-white rounded-lg shadow p-8 text-center text-gray-500">
-                        {participants.length === 0 ? 'No participants yet. Use "+ Add Participants".' : 'No participants match this filter.'}
+                        {participants.length === 0 ? __('No participants yet. Use "+ Add Participants".') : __('No participants match this filter.')}
                     </div>
                 ) : (
                     <>
@@ -491,7 +494,7 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                             <table className="min-w-full divide-y divide-gray-200">
                                 <thead className="bg-gray-50">
                                     <tr>
-                                        {['Member', 'Fee', 'Paid', 'Remaining', 'Status', 'Last Payment', ''].map((h, i) => (
+                                        {[__('Member'), __('Fee'), __('Paid'), __('Remaining'), __('Status'), __('Last Payment'), ''].map((h, i) => (
                                             <th key={i} className={`px-4 py-3 text-xs font-medium text-gray-500 uppercase ${i >= 1 && i <= 3 ? 'text-right' : 'text-left'}`}>{h}</th>
                                         ))}
                                     </tr>
@@ -511,7 +514,7 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                                 <td className="px-4 py-3 text-sm font-medium text-gray-900 cursor-pointer" onClick={() => setGuestKey(u.key)}>
                                                     {u.label}
                                                     <GuestBadge />
-                                                    <div className="text-xs text-gray-600 font-normal">{[gi.share > 0 && `accommodation ${formatMoney(gi.share, cur)}`, guestSub(u)].filter(Boolean).join(' · ')}</div>
+                                                    <div className="text-xs text-gray-600 font-normal">{[gi.share > 0 && __('accommodation :amount', { amount: formatMoney(gi.share, cur) }), guestSub(u)].filter(Boolean).join(' · ')}</div>
                                                 </td>
                                                 <td className="px-4 py-3 text-sm text-right whitespace-nowrap">{formatMoney(gi.share, cur)}</td>
                                                 <td className="px-4 py-3 text-sm text-right whitespace-nowrap text-green-700">{formatMoney(gi.paid, cur)}</td>
@@ -524,9 +527,9 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                                 <td className="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{formatDate(gi.last)}</td>
                                                 <td className="px-4 py-3 text-sm text-right whitespace-nowrap">
                                                     <button onClick={() => payForUnit(u)} className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 mr-2">
-                                                        + Payment
+                                                        {__('+ Payment')}
                                                     </button>
-                                                    <button onClick={() => setGuestKey(u.key)} className="text-blue-600 hover:text-blue-800 text-xs">View</button>
+                                                    <button onClick={() => setGuestKey(u.key)} className="text-blue-600 hover:text-blue-800 text-xs">{__('View')}</button>
                                                 </td>
                                             </tr>
                                             );
@@ -537,7 +540,7 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                                 {p.member.name}
                                                 <RoleBadge role={p.role} />
                                                 {!grouped && roomNumber(p) && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-600 text-white">{roomNumber(p)}</span>}
-{(extrasLabel(p) || roomLabel(p) || hasOwnStay(p) || accOf(p) != null) && <div className="text-xs text-gray-600 font-normal">{[extrasLabel(p), roomLabel(p), hasOwnStay(p) && stayLabel(effectiveStay(p, competition.room_dates)), accOf(p) != null && `accommodation ${formatMoney(accOf(p), cur)}`].filter(Boolean).join(' · ')}</div>}
+{(extrasLabel(p) || roomLabel(p) || hasOwnStay(p) || accOf(p) != null) && <div className="text-xs text-gray-600 font-normal">{[extrasLabel(p), roomLabel(p), hasOwnStay(p) && stayLabel(effectiveStay(p, competition.room_dates)), accOf(p) != null && __('accommodation :amount', { amount: formatMoney(accOf(p), cur) })].filter(Boolean).join(' · ')}</div>}
                                                 <GuestsLine p={p} />
                                                 {p.notes && <div className="text-xs text-gray-500 font-normal whitespace-pre-line">{p.notes}</div>}
                                             </td>
@@ -558,9 +561,9 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                                     onClick={() => setPaymentTarget({ participantId: p.id, payment: null })}
                                                     className="px-2 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 mr-2"
                                                 >
-                                                    + Payment
+                                                    {__('+ Payment')}
                                                 </button>
-                                                <button onClick={() => setDetailsId(p.id)} className="text-blue-600 hover:text-blue-800 text-xs">View</button>
+                                                <button onClick={() => setDetailsId(p.id)} className="text-blue-600 hover:text-blue-800 text-xs">{__('View')}</button>
                                             </td>
                                         </tr>
                                     ))}
@@ -581,19 +584,19 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                         <div className="flex items-start justify-between gap-2" onClick={() => setGuestKey(u.key)}>
                                             <div className="font-medium text-gray-900">
                                                 {u.label}<GuestBadge />
-                                                <div className="text-xs text-gray-600 font-normal">{[gi.share > 0 && `accommodation ${formatMoney(gi.share, cur)}`, guestSub(u)].filter(Boolean).join(' · ')}</div>
+                                                <div className="text-xs text-gray-600 font-normal">{[gi.share > 0 && __('accommodation :amount', { amount: formatMoney(gi.share, cur) }), guestSub(u)].filter(Boolean).join(' · ')}</div>
                                             </div>
                                             <StatusBadge status={gi.status} />
                                         </div>
                                         <div className="mt-1 text-sm text-gray-600" onClick={() => setGuestKey(u.key)}>
                                             {formatMoney(gi.paid, cur)} / {formatMoney(gi.share, cur)}
                                             {gi.overpaid > 0
-                                                ? <span className="text-blue-700"> · +{formatMoney(gi.overpaid, cur)} overpaid</span>
-                                                : gi.remaining > 0 && <span className="text-red-700"> · {formatMoney(gi.remaining, cur)} left</span>}
+                                                ? <span className="text-blue-700"> · {__('+:amount overpaid', { amount: formatMoney(gi.overpaid, cur) })}</span>
+                                                : gi.remaining > 0 && <span className="text-red-700"> · {__(':amount left', { amount: formatMoney(gi.remaining, cur) })}</span>}
                                         </div>
                                         <div className="mt-2 flex gap-2">
-                                            <button onClick={() => payForUnit(u)} className="px-3 py-1.5 bg-green-600 text-white text-sm rounded">+ Payment</button>
-                                            <button onClick={() => setGuestKey(u.key)} className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm rounded">View</button>
+                                            <button onClick={() => payForUnit(u)} className="px-3 py-1.5 bg-green-600 text-white text-sm rounded">{__('+ Payment')}</button>
+                                            <button onClick={() => setGuestKey(u.key)} className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm rounded">{__('View')}</button>
                                         </div>
                                     </div>
                                     );
@@ -604,7 +607,7 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                         <div className="font-medium text-gray-900">
                                             {p.member.name}<RoleBadge role={p.role} />
                                             {!grouped && roomNumber(p) && <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-600 text-white">{roomNumber(p)}</span>}
-{(extrasLabel(p) || roomLabel(p) || hasOwnStay(p) || accOf(p) != null) && <div className="text-xs text-gray-600 font-normal">{[extrasLabel(p), roomLabel(p), hasOwnStay(p) && stayLabel(effectiveStay(p, competition.room_dates)), accOf(p) != null && `accommodation ${formatMoney(accOf(p), cur)}`].filter(Boolean).join(' · ')}</div>}
+{(extrasLabel(p) || roomLabel(p) || hasOwnStay(p) || accOf(p) != null) && <div className="text-xs text-gray-600 font-normal">{[extrasLabel(p), roomLabel(p), hasOwnStay(p) && stayLabel(effectiveStay(p, competition.room_dates)), accOf(p) != null && __('accommodation :amount', { amount: formatMoney(accOf(p), cur) })].filter(Boolean).join(' · ')}</div>}
                                         </div>
                                         <StatusBadge status={ownOf(p).status} />
                                     </div>
@@ -612,8 +615,8 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                         {formatMoney(ownOf(p).paid, cur)} / {formatMoney(ownOf(p).fee, cur)}
                                         {feeOutdated(p) && <OutdatedMark p={p} acc={accOf(p) ?? 0} cur={cur} onClick={(e) => { e.stopPropagation(); setShowApplyAcc(true); }} inline />}
                                         {ownOf(p).overpaid > 0
-                                            ? <span className="text-blue-700"> · +{formatMoney(ownOf(p).overpaid, cur)} overpaid</span>
-                                            : ownOf(p).remaining > 0 && <span className="text-red-700"> · {formatMoney(ownOf(p).remaining, cur)} left</span>}
+                                            ? <span className="text-blue-700"> · {__('+:amount overpaid', { amount: formatMoney(ownOf(p).overpaid, cur) })}</span>
+                                            : ownOf(p).remaining > 0 && <span className="text-red-700"> · {__(':amount left', { amount: formatMoney(ownOf(p).remaining, cur) })}</span>}
                                         <GuestsLine p={p} />
                                     </div>
                                     <div className="mt-2 flex gap-2">
@@ -621,9 +624,9 @@ export default function CompetitionDetails({ competition, totals, roomPlan, room
                                             onClick={() => setPaymentTarget({ participantId: p.id, payment: null })}
                                             className="px-3 py-1.5 bg-green-600 text-white text-sm rounded"
                                         >
-                                            + Payment
+                                            {__('+ Payment')}
                                         </button>
-                                        <button onClick={() => setDetailsId(p.id)} className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm rounded">View</button>
+                                        <button onClick={() => setDetailsId(p.id)} className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm rounded">{__('View')}</button>
                                     </div>
                                 </div>
                             ))}

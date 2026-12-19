@@ -2,14 +2,15 @@ import { Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Layout from '../../Components/Layout';
 import ConfirmModal from '../../Components/ConfirmModal';
+import { __, __n, numberLocale } from '../../i18n';
 
 const MONTHS = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
+    __('January'), __('February'), __('March'), __('April'), __('May'), __('June'),
+    __('July'), __('August'), __('September'), __('October'), __('November'), __('December'),
 ];
 
 const BUCKETS = ['cash', 'bank', 'cash_eur', 'eur'];
-const BUCKET_LABELS = { cash: 'Cash RSD', bank: 'Bank RSD', cash_eur: 'Cash EUR', eur: 'Bank EUR' };
+const BUCKET_LABELS = { cash: __('Cash RSD'), bank: __('Bank RSD'), cash_eur: __('Cash EUR'), eur: __('Bank EUR') };
 
 function MultiSelectDropdown({ placeholder, options, selected, onChange }) {
     const [open, setOpen] = useState(false);
@@ -39,7 +40,7 @@ function MultiSelectDropdown({ placeholder, options, selected, onChange }) {
             const opt = options.find((o) => String(o.value) === [...selectedSet][0]);
             return opt?.label ?? placeholder;
         }
-        return `${selectedSet.size} selected`;
+        return __n(':count selected|:count selected', selectedSet.size);
     };
 
     return (
@@ -64,7 +65,7 @@ function MultiSelectDropdown({ placeholder, options, selected, onChange }) {
                             onClick={() => onChange([])}
                             className="w-full text-left px-3 py-1.5 text-xs text-blue-600 hover:bg-blue-50 border-b border-gray-100"
                         >
-                            Clear ({selectedSet.size})
+                            {__('Clear (:count)', { count: selectedSet.size })}
                         </button>
                     )}
                     {options.map((opt) => {
@@ -93,7 +94,7 @@ function formatAmount(value, bucket) {
     if (value === null || value === undefined) return '—';
     const n = Number(value);
     if (Number.isNaN(n)) return '—';
-    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return n.toLocaleString(numberLocale('en-US'), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function blankEntry(year, month) {
@@ -268,12 +269,12 @@ export default function LedgerIndex({
                 {/* Header */}
                 <div className="mb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                     <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-bold text-gray-800">Ledger</h1>
+                        <h1 className="text-2xl font-bold text-gray-800">{__('Ledger')}</h1>
                         <Link
                             href={`/ledger/reports/annual?year=${year}`}
                             className="px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
                         >
-                            Reports
+                            {__('Reports')}
                         </Link>
                     </div>
                     <div className="flex flex-wrap gap-2 items-center">
@@ -296,7 +297,7 @@ export default function LedgerIndex({
                             href="/ledger/categories"
                             className="px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
                         >
-                            Categories
+                            {__('Categories')}
                         </Link>
                         {/* Import link hidden — keep routes/controller around so we can
                             re-enable later if we want to import past years' XLSX again. */}
@@ -304,7 +305,7 @@ export default function LedgerIndex({
                             href={`/ledger/export/${year}/${month}`}
                             className="px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
                         >
-                            Export
+                            {__('Export')}
                         </a>
                     </div>
                 </div>
@@ -315,13 +316,13 @@ export default function LedgerIndex({
                         <div key={b} className="bg-white rounded-lg shadow p-4">
                             <div className="text-xs uppercase text-gray-500 font-semibold">{BUCKET_LABELS[b]}</div>
                             <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                                <div className="text-gray-600">Opening</div>
+                                <div className="text-gray-600">{__('Opening')}</div>
                                 <div className="text-right tabular-nums">{formatAmount(opening[b])}</div>
-                                <div className="text-green-700">Income</div>
+                                <div className="text-green-700">{__('Income')}</div>
                                 <div className="text-right tabular-nums text-green-700">+{formatAmount(monthlyTotals.income[b])}</div>
-                                <div className="text-red-700">Expenses</div>
+                                <div className="text-red-700">{__('Expenses')}</div>
                                 <div className="text-right tabular-nums text-red-700">-{formatAmount(monthlyTotals.expense[b])}</div>
-                                <div className="font-semibold border-t border-gray-100 pt-1">Closing</div>
+                                <div className="font-semibold border-t border-gray-100 pt-1">{__('Closing')}</div>
                                 <div className="text-right font-semibold tabular-nums border-t border-gray-100 pt-1">{formatAmount(closing[b])}</div>
                             </div>
                         </div>
@@ -332,7 +333,7 @@ export default function LedgerIndex({
                 <div className="mb-4 bg-white rounded-lg shadow p-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                            <div className="text-xs uppercase text-gray-500 font-semibold">Petty cash float (kusur)</div>
+                            <div className="text-xs uppercase text-gray-500 font-semibold">{__('Petty cash float (kusur)')}</div>
                             <div className="text-lg font-semibold tabular-nums">{formatAmount(pettyCashFloat)} RSD</div>
                         </div>
                         {pettyCashMode === null && (
@@ -341,19 +342,19 @@ export default function LedgerIndex({
                                     onClick={() => openPettyMode('edit')}
                                     className="px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
                                 >
-                                    Edit
+                                    {__('Edit')}
                                 </button>
                                 <button
                                     onClick={() => openPettyMode('add')}
                                     className="px-3 py-2 text-sm bg-green-50 text-green-700 rounded-lg hover:bg-green-100"
                                 >
-                                    + Add
+                                    {__('+ Add')}
                                 </button>
                                 <button
                                     onClick={() => openPettyMode('sub')}
                                     className="px-3 py-2 text-sm bg-red-50 text-red-700 rounded-lg hover:bg-red-100"
                                 >
-                                    − Sub
+                                    {__('− Sub')}
                                 </button>
                                 {pettyCashAudits && pettyCashAudits.length > 0 && (
                                     <button
@@ -361,7 +362,7 @@ export default function LedgerIndex({
                                         onClick={() => setShowPettyAudits((v) => !v)}
                                         className="text-xs text-blue-600 hover:underline"
                                     >
-                                        {showPettyAudits ? 'Hide history' : `History (${pettyCashAudits.length})`}
+                                        {showPettyAudits ? __('Hide history') : __('History (:count)', { count: pettyCashAudits.length })}
                                     </button>
                                 )}
                             </div>
@@ -375,7 +376,7 @@ export default function LedgerIndex({
                                     value={pettyForm.data.amount}
                                     onChange={(e) => pettyForm.setData('amount', e.target.value)}
                                     className="px-3 py-2 border border-gray-300 rounded-lg w-32"
-                                    placeholder="New total"
+                                    placeholder={__('New total')}
                                 />
                                 <input
                                     type="text"
@@ -383,13 +384,13 @@ export default function LedgerIndex({
                                     value={pettyForm.data.note}
                                     onChange={(e) => pettyForm.setData('note', e.target.value)}
                                     className="px-3 py-2 border border-gray-300 rounded-lg w-48"
-                                    placeholder="Note (optional)"
+                                    placeholder={__('Note (optional)')}
                                 />
                                 <button type="submit" disabled={pettyForm.processing} className="px-3 py-2 text-sm bg-blue-600 text-white rounded-lg">
-                                    Save
+                                    {__('Save')}
                                 </button>
                                 <button type="button" onClick={closePettyMode} className="px-3 py-2 text-sm bg-gray-100 rounded-lg">
-                                    Cancel
+                                    {__('Cancel')}
                                 </button>
                             </form>
                         )}
@@ -404,7 +405,7 @@ export default function LedgerIndex({
                                     value={pettyAdjustForm.data.amount}
                                     onChange={(e) => pettyAdjustForm.setData('amount', e.target.value)}
                                     className="px-3 py-2 border border-gray-300 rounded-lg w-32"
-                                    placeholder={pettyCashMode === 'add' ? 'Amount to add' : 'Amount to subtract'}
+                                    placeholder={pettyCashMode === 'add' ? __('Amount to add') : __('Amount to subtract')}
                                 />
                                 <input
                                     type="text"
@@ -412,17 +413,17 @@ export default function LedgerIndex({
                                     value={pettyAdjustForm.data.note}
                                     onChange={(e) => pettyAdjustForm.setData('note', e.target.value)}
                                     className="px-3 py-2 border border-gray-300 rounded-lg w-48"
-                                    placeholder="Note (optional)"
+                                    placeholder={__('Note (optional)')}
                                 />
                                 <button
                                     type="submit"
                                     disabled={pettyAdjustForm.processing}
                                     className={`px-3 py-2 text-sm text-white rounded-lg ${pettyCashMode === 'add' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'}`}
                                 >
-                                    {pettyCashMode === 'add' ? 'Add' : 'Subtract'}
+                                    {pettyCashMode === 'add' ? __('Add') : __('Subtract')}
                                 </button>
                                 <button type="button" onClick={closePettyMode} className="px-3 py-2 text-sm bg-gray-100 rounded-lg">
-                                    Cancel
+                                    {__('Cancel')}
                                 </button>
                             </form>
                         )}
@@ -434,18 +435,18 @@ export default function LedgerIndex({
                     )}
                     {showPettyAudits && pettyCashAudits && pettyCashAudits.length > 0 && (
                         <div className="mt-3 border-t border-gray-100 pt-3">
-                            <div className="text-xs uppercase text-gray-500 font-semibold mb-2">Recent changes</div>
+                            <div className="text-xs uppercase text-gray-500 font-semibold mb-2">{__('Recent changes')}</div>
                             <div className="overflow-x-auto">
                                 <table className="min-w-full text-xs">
                                     <thead>
                                         <tr className="text-gray-500 uppercase">
-                                            <th className="px-2 py-1 text-left">When</th>
-                                            <th className="px-2 py-1 text-left">Who</th>
-                                            <th className="px-2 py-1 text-left">Op</th>
-                                            <th className="px-2 py-1 text-right">Change</th>
-                                            <th className="px-2 py-1 text-right">Before</th>
-                                            <th className="px-2 py-1 text-right">After</th>
-                                            <th className="px-2 py-1 text-left">Note</th>
+                                            <th className="px-2 py-1 text-left">{__('When')}</th>
+                                            <th className="px-2 py-1 text-left">{__('Who')}</th>
+                                            <th className="px-2 py-1 text-left">{__('Op')}</th>
+                                            <th className="px-2 py-1 text-right">{__('Change')}</th>
+                                            <th className="px-2 py-1 text-right">{__('Before')}</th>
+                                            <th className="px-2 py-1 text-right">{__('After')}</th>
+                                            <th className="px-2 py-1 text-left">{__('Note')}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -481,31 +482,31 @@ export default function LedgerIndex({
 
                 {/* Filters */}
                 <div className="mb-3 bg-white rounded-lg shadow p-3 flex flex-wrap items-center gap-2">
-                    <span className="text-xs uppercase text-gray-500 font-semibold mr-1">Filter</span>
+                    <span className="text-xs uppercase text-gray-500 font-semibold mr-1">{__('Filter')}</span>
                     <MultiSelectDropdown
-                        placeholder="All types"
+                        placeholder={__('All types')}
                         options={[
-                            { value: 'income', label: 'Income' },
-                            { value: 'expense', label: 'Expenses' },
+                            { value: 'income', label: __('Income') },
+                            { value: 'expense', label: __('Expenses') },
                         ]}
                         selected={typeFilter}
                         onChange={(vals) => setFilterArray('type', vals)}
                     />
                     <MultiSelectDropdown
-                        placeholder="All buckets"
+                        placeholder={__('All buckets')}
                         options={[
-                            { value: 'cash', label: 'Cash RSD' },
-                            { value: 'bank', label: 'Bank RSD' },
-                            { value: 'cash_eur', label: 'Cash EUR' },
-                            { value: 'eur', label: 'Bank EUR' },
+                            { value: 'cash', label: __('Cash RSD') },
+                            { value: 'bank', label: __('Bank RSD') },
+                            { value: 'cash_eur', label: __('Cash EUR') },
+                            { value: 'eur', label: __('Bank EUR') },
                         ]}
                         selected={bucketFilter}
                         onChange={(vals) => setFilterArray('bucket', vals)}
                     />
                     <MultiSelectDropdown
-                        placeholder="All categories"
+                        placeholder={__('All categories')}
                         options={[
-                            { value: 'none', label: '— Uncategorized —' },
+                            { value: 'none', label: __('— Uncategorized —') },
                             ...categories.map((c) => ({ value: c.id, label: c.name })),
                         ]}
                         selected={categoryFilter}
@@ -517,7 +518,7 @@ export default function LedgerIndex({
                             onClick={clearFilters}
                             className="text-xs text-blue-600 hover:underline ml-2"
                         >
-                            Clear filters
+                            {__('Clear filters')}
                         </button>
                     )}
                 </div>
@@ -525,13 +526,13 @@ export default function LedgerIndex({
                 {/* Action bar */}
                 <div className="mb-3 flex justify-between items-center">
                     <div className="text-sm text-gray-600 flex items-center gap-3">
-                        <span>{entries.length} {entries.length === 1 ? 'entry' : 'entries'}{filtersActive ? ' (filtered)' : ''}</span>
+                        <span>{__n(':count entry|:count entries', entries.length)}{filtersActive ? ` ${__('(filtered)')}` : ''}</span>
                         {deletedCount > 0 && (
                             <Link
                                 href={`/ledger/deleted/${year}/${month}`}
                                 className="text-xs text-blue-600 hover:underline"
                             >
-                                {deletedCount} deleted →
+                                {__('Deleted (:count) →', { count: deletedCount })}
                             </Link>
                         )}
                     </div>
@@ -539,7 +540,7 @@ export default function LedgerIndex({
                         onClick={openCreate}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                     >
-                        + Add entry
+                        {__('+ Add entry')}
                     </button>
                 </div>
 
@@ -548,19 +549,19 @@ export default function LedgerIndex({
                     <table className="min-w-full text-sm">
                         <thead>
                             <tr className="bg-gray-50 text-gray-600 uppercase text-xs">
-                                <th className="px-3 py-2 text-left">Date</th>
-                                <th className="px-3 py-2 text-left">Member</th>
-                                <th className="px-3 py-2 text-left">Category</th>
-                                <th className="px-3 py-2 text-right">Income</th>
-                                <th className="px-3 py-2 text-right">Expense</th>
-                                <th className="px-3 py-2 text-left">Bucket</th>
-                                <th className="px-3 py-2 text-right">Balance ({BUCKETS.map((b) => BUCKET_LABELS[b]).join(' / ')})</th>
-                                <th className="px-3 py-2 text-right">Actions</th>
+                                <th className="px-3 py-2 text-left">{__('Date')}</th>
+                                <th className="px-3 py-2 text-left">{__('Member')}</th>
+                                <th className="px-3 py-2 text-left">{__('Category')}</th>
+                                <th className="px-3 py-2 text-right">{__('Income')}</th>
+                                <th className="px-3 py-2 text-right">{__('Expense')}</th>
+                                <th className="px-3 py-2 text-left">{__('Bucket')}</th>
+                                <th className="px-3 py-2 text-right">{__('Balance')} ({BUCKETS.map((b) => BUCKET_LABELS[b]).join(' / ')})</th>
+                                <th className="px-3 py-2 text-right">{__('Actions')}</th>
                             </tr>
                         </thead>
                         <tbody>
                             {runningBalances.length === 0 && (
-                                <tr><td colSpan="8" className="px-3 py-6 text-center text-gray-400">No entries yet for {MONTHS[month - 1]} {year}.</td></tr>
+                                <tr><td colSpan="8" className="px-3 py-6 text-center text-gray-400">{__('No entries yet for :month :year.', { month: MONTHS[month - 1], year })}</td></tr>
                             )}
                             {runningBalances.map((e) => (
                                 <tr key={e.id} className="border-t border-gray-100 hover:bg-gray-50">
@@ -578,8 +579,8 @@ export default function LedgerIndex({
                                         {BUCKETS.map((b) => formatAmount(e.balance[b])).join(' / ')}
                                     </td>
                                     <td className="px-3 py-2 text-right whitespace-nowrap">
-                                        <button onClick={() => openEdit(e)} className="px-2 py-1 text-xs bg-gray-100 rounded hover:bg-gray-200 mr-1">Edit</button>
-                                        <button onClick={() => deleteEntry(e)} className="px-2 py-1 text-xs bg-red-50 text-red-700 rounded hover:bg-red-100">Delete</button>
+                                        <button onClick={() => openEdit(e)} className="px-2 py-1 text-xs bg-gray-100 rounded hover:bg-gray-200 mr-1">{__('Edit')}</button>
+                                        <button onClick={() => deleteEntry(e)} className="px-2 py-1 text-xs bg-red-50 text-red-700 rounded hover:bg-red-100">{__('Delete')}</button>
                                     </td>
                                 </tr>
                             ))}
@@ -587,7 +588,7 @@ export default function LedgerIndex({
                         {entries.length > 0 && (
                             <tfoot>
                                 <tr className="bg-gray-50 border-t-2 border-gray-200 font-semibold">
-                                    <td colSpan="3" className="px-3 py-2 text-right uppercase text-xs text-gray-600">Total</td>
+                                    <td colSpan="3" className="px-3 py-2 text-right uppercase text-xs text-gray-600">{__('Total')}</td>
                                     <td className="px-3 py-2 text-right tabular-nums text-green-700">{formatAmount(filteredTotals.income)}</td>
                                     <td className="px-3 py-2 text-right tabular-nums text-red-700">{formatAmount(filteredTotals.expense)}</td>
                                     <td colSpan="3"></td>
@@ -603,15 +604,15 @@ export default function LedgerIndex({
                         onClick={openCreate}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                     >
-                        + Add entry
+                        {__('+ Add entry')}
                     </button>
                 </div>
 
                 <ConfirmModal
                     open={!!confirmDelete}
-                    title="Delete entry?"
+                    title={__('Delete entry?')}
                     danger
-                    confirmLabel="Delete"
+                    confirmLabel={__('Delete')}
                     message={confirmDelete && (
                         <>
                             <p className="mb-1">
@@ -624,7 +625,7 @@ export default function LedgerIndex({
                                 )}
                             </p>
                             <p className="mb-2">
-                                <span className="capitalize">{confirmDelete.type}</span>
+                                <span>{confirmDelete.type === 'income' ? __('Income') : __('Expense')}</span>
                                 {' · '}
                                 <span>{BUCKET_LABELS[confirmDelete.bucket]}</span>
                                 {' · '}
@@ -642,7 +643,7 @@ export default function LedgerIndex({
                                     </>
                                 )}
                             </p>
-                            <p className="text-xs text-gray-500">You can restore it from the deleted-entries page.</p>
+                            <p className="text-xs text-gray-500">{__('You can restore it from the deleted-entries page.')}</p>
                         </>
                     )}
                     onConfirm={confirmDeleteSubmit}
@@ -653,11 +654,11 @@ export default function LedgerIndex({
                 {showForm && (
                     <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
                         <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6">
-                            <h2 className="text-xl font-bold mb-4">{editing ? 'Edit entry' : 'Add entry'}</h2>
+                            <h2 className="text-xl font-bold mb-4">{editing ? __('Edit entry') : __('Add entry')}</h2>
                             <form onSubmit={submitEntry} className="space-y-3">
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-xs text-gray-600 mb-1">Date</label>
+                                        <label className="block text-xs text-gray-600 mb-1">{__('Date')}</label>
                                         <input
                                             type="date"
                                             required
@@ -667,33 +668,33 @@ export default function LedgerIndex({
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-xs text-gray-600 mb-1">Type</label>
+                                        <label className="block text-xs text-gray-600 mb-1">{__('Type')}</label>
                                         <select
                                             value={entryForm.data.type}
                                             onChange={(e) => entryForm.setData('type', e.target.value)}
                                             className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                                         >
-                                            <option value="income">Income</option>
-                                            <option value="expense">Expense</option>
+                                            <option value="income">{__('Income')}</option>
+                                            <option value="expense">{__('Expense')}</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-xs text-gray-600 mb-1">Bucket</label>
+                                        <label className="block text-xs text-gray-600 mb-1">{__('Bucket')}</label>
                                         <select
                                             value={entryForm.data.bucket}
                                             onChange={(e) => entryForm.setData('bucket', e.target.value)}
                                             className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                                         >
-                                            <option value="cash">Cash RSD (keš)</option>
-                                            <option value="bank">Bank RSD (račun)</option>
-                                            <option value="cash_eur">Cash EUR</option>
-                                            <option value="eur">Bank EUR (evri)</option>
+                                            <option value="cash">{__('Cash RSD (keš)')}</option>
+                                            <option value="bank">{__('Bank RSD (račun)')}</option>
+                                            <option value="cash_eur">{__('Cash EUR')}</option>
+                                            <option value="eur">{__('Bank EUR (evri)')}</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-xs text-gray-600 mb-1">Amount</label>
+                                        <label className="block text-xs text-gray-600 mb-1">{__('Amount')}</label>
                                         <input
                                             type="number"
                                             step="0.01"
@@ -706,7 +707,7 @@ export default function LedgerIndex({
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-xs text-gray-600 mb-1">Description (optional)</label>
+                                    <label className="block text-xs text-gray-600 mb-1">{__('Description (optional)')}</label>
                                     <input
                                         type="text"
                                         maxLength={255}
@@ -716,33 +717,33 @@ export default function LedgerIndex({
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs text-gray-600 mb-1">Category (optional)</label>
+                                    <label className="block text-xs text-gray-600 mb-1">{__('Category (optional)')}</label>
                                     <select
                                         value={entryForm.data.ledger_category_id ?? ''}
                                         onChange={(e) => entryForm.setData('ledger_category_id', e.target.value)}
                                         className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                                     >
-                                        <option value="">— Uncategorized —</option>
+                                        <option value="">{__('— Uncategorized —')}</option>
                                         {categories.map((c) => (
                                             <option key={c.id} value={c.id}>{c.name}</option>
                                         ))}
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs text-gray-600 mb-1">Member (optional, e.g. monthly membership)</label>
+                                    <label className="block text-xs text-gray-600 mb-1">{__('Member (optional, e.g. monthly membership)')}</label>
                                     <select
                                         value={entryForm.data.member_id ?? ''}
                                         onChange={(e) => entryForm.setData('member_id', e.target.value)}
                                         className="w-full px-3 py-2 border border-gray-300 rounded-lg"
                                     >
-                                        <option value="">— None —</option>
+                                        <option value="">{__('— None —')}</option>
                                         {members.map((m) => (
                                             <option key={m.id} value={m.id}>{m.name}{m.membership_number ? ` (#${m.membership_number})` : ''}</option>
                                         ))}
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs text-gray-600 mb-1">Notes</label>
+                                    <label className="block text-xs text-gray-600 mb-1">{__('Notes')}</label>
                                     <textarea
                                         rows="2"
                                         value={entryForm.data.notes ?? ''}
@@ -756,9 +757,9 @@ export default function LedgerIndex({
                                     </div>
                                 )}
                                 <div className="flex justify-end gap-2 pt-2">
-                                    <button type="button" onClick={() => { setShowForm(false); setEditing(null); }} className="px-4 py-2 bg-gray-100 rounded-lg">Cancel</button>
+                                    <button type="button" onClick={() => { setShowForm(false); setEditing(null); }} className="px-4 py-2 bg-gray-100 rounded-lg">{__('Cancel')}</button>
                                     <button type="submit" disabled={entryForm.processing} className="px-4 py-2 bg-blue-600 text-white rounded-lg">
-                                        {editing ? 'Save changes' : 'Add entry'}
+                                        {editing ? __('Save changes') : __('Add entry')}
                                     </button>
                                 </div>
                             </form>

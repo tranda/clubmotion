@@ -110,15 +110,21 @@ class AchievementsController extends Controller
         ];
     }
 
+    // Known medals are translated; anything else stays as entered.
+    private function medalLabel($medal)
+    {
+        return in_array($medal, ['GOLD', 'SILVER', 'BRONZE'], true) ? __($medal) : $medal;
+    }
+
     private function exportCsv(array $data, $filename)
     {
         return response()->streamDownload(function () use ($data) {
             $out = fopen('php://output', 'w');
             // UTF-8 BOM + ';' separator so Excel (Serbian locale) opens it cleanly.
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Year', 'Event', 'Class', 'Medal', 'Members'], ';');
+            fputcsv($out, [__('Year'), __('Event'), __('Class'), __('Medal'), __('Members')], ';');
             foreach ($data['results'] as $r) {
-                fputcsv($out, [$r['year'], $r['event'], $r['class'], $r['medal'], $r['members']], ';');
+                fputcsv($out, [$r['year'], $r['event'], $r['class'], $this->medalLabel($r['medal']), $r['members']], ';');
             }
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
@@ -128,15 +134,15 @@ class AchievementsController extends Controller
     {
         $spreadsheet = new Spreadsheet();
         $medalCols = $data['hasOther'] ? ['GOLD', 'SILVER', 'BRONZE', 'OTHER', 'TOTAL'] : ['GOLD', 'SILVER', 'BRONZE', 'TOTAL'];
-        $medalHeaders = array_map(fn ($m) => ucfirst(strtolower($m)), $medalCols);
+        $medalHeaders = array_map(fn ($m) => __(ucfirst(strtolower($m))), $medalCols);
 
         // Sheet 1: results
         $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('Achievements');
-        $sheet->fromArray(['Year', 'Event', 'Class', 'Medal', 'Members'], null, 'A1');
+        $sheet->setTitle(__('Achievements'));
+        $sheet->fromArray([__('Year'), __('Event'), __('Class'), __('Medal'), __('Members')], null, 'A1');
         $r = 2;
         foreach ($data['results'] as $row) {
-            $sheet->fromArray([$row['year'], $row['event'], $row['class'], $row['medal'], $row['members']], null, "A{$r}", true);
+            $sheet->fromArray([$row['year'], $row['event'], $row['class'], $this->medalLabel($row['medal']), $row['members']], null, "A{$r}", true);
             $fill = ['GOLD' => 'FEF3C7', 'SILVER' => 'F3F4F6', 'BRONZE' => 'FFEDD5'][$row['medal']] ?? null;
             if ($fill) {
                 $sheet->getStyle("D{$r}")->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB($fill);
@@ -153,8 +159,8 @@ class AchievementsController extends Controller
 
         // Sheet 2: medals by year
         $sheet = $spreadsheet->createSheet();
-        $sheet->setTitle('By year');
-        $sheet->fromArray(array_merge(['Year'], $medalHeaders), null, 'A1');
+        $sheet->setTitle(__('By year'));
+        $sheet->fromArray(array_merge([__('Year')], $medalHeaders), null, 'A1');
         $r = 2;
         foreach ($data['byYear'] as $year => $counts) {
             $sheet->fromArray(array_merge([$year], array_map(fn ($m) => $counts[$m], $medalCols)), null, "A{$r}", true);
@@ -164,8 +170,8 @@ class AchievementsController extends Controller
 
         // Sheet 3: medals by member
         $sheet = $spreadsheet->createSheet();
-        $sheet->setTitle('By member');
-        $sheet->fromArray(array_merge(['Member'], $medalHeaders), null, 'A1');
+        $sheet->setTitle(__('By member'));
+        $sheet->fromArray(array_merge([__('Member')], $medalHeaders), null, 'A1');
         $r = 2;
         foreach ($data['byMember'] as $counts) {
             $sheet->fromArray(array_merge([$counts['name']], array_map(fn ($m) => $counts[$m], $medalCols)), null, "A{$r}", true);

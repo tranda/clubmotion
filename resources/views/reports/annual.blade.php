@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
-    <title>Annual Ledger Report — {{ $year }}</title>
+    <title>{{ __('Annual Ledger Report — :year', ['year' => $year]) }}</title>
     <style>
         @page { margin: 16mm 14mm; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #111; }
@@ -29,44 +29,44 @@
 <body>
 
 @php
-    $fmt = fn ($n) => number_format((float) $n, 2, '.', ',');
+    $fmt = fn ($n) => \App\Support\LocaleFormat::amount($n);
 @endphp
 
-<h1>Annual Ledger Report — {{ $year }}</h1>
-<div class="meta">Generated {{ now()->format('Y-m-d H:i') }}</div>
+<h1>{{ __('Annual Ledger Report — :year', ['year' => $year]) }}</h1>
+<div class="meta">{{ __('Generated :time', ['time' => now()->format(app()->getLocale() === 'sr' ? 'd.m.Y H:i' : 'Y-m-d H:i')]) }}</div>
 
-<h2>Year totals</h2>
+<h2>{{ __('Year totals') }}</h2>
 <div>
     @foreach (['cash' => 'Cash RSD', 'bank' => 'Bank RSD', 'cash_eur' => 'Cash EUR', 'eur' => 'Bank EUR'] as $b => $label)
     <div class="totals-card">
         <div class="inner">
-            <div class="label">{{ $label }}</div>
-            <div class="row"><span class="k">Opening</span><span class="v num">{{ $fmt($totals['opening'][$b]) }}</span></div>
-            <div class="row"><span class="k pos">Income</span><span class="v num pos">+{{ $fmt($totals['income'][$b]) }}</span></div>
-            <div class="row"><span class="k neg">Expense</span><span class="v num neg">-{{ $fmt($totals['expense'][$b]) }}</span></div>
-            <div class="row net-row"><span class="k">Closing</span><span class="v num">{{ $fmt($totals['closing'][$b]) }}</span></div>
+            <div class="label">{{ __($label) }}</div>
+            <div class="row"><span class="k">{{ __('Opening') }}</span><span class="v num">{{ $fmt($totals['opening'][$b]) }}</span></div>
+            <div class="row"><span class="k pos">{{ __('Income') }}</span><span class="v num pos">+{{ $fmt($totals['income'][$b]) }}</span></div>
+            <div class="row"><span class="k neg">{{ __('Expense') }}</span><span class="v num neg">-{{ $fmt($totals['expense'][$b]) }}</span></div>
+            <div class="row net-row"><span class="k">{{ __('Closing') }}</span><span class="v num">{{ $fmt($totals['closing'][$b]) }}</span></div>
         </div>
     </div>
     @endforeach
 </div>
 
-<h2>Monthly breakdown</h2>
+<h2>{{ __('Monthly breakdown') }}</h2>
 <table>
     <thead>
         <tr>
-            <th>Month</th>
-            <th class="r">Inc Cash RSD</th>
-            <th class="r">Inc Bank RSD</th>
-            <th class="r">Inc Cash EUR</th>
-            <th class="r">Inc Bank EUR</th>
-            <th class="r">Exp Cash RSD</th>
-            <th class="r">Exp Bank RSD</th>
-            <th class="r">Exp Cash EUR</th>
-            <th class="r">Exp Bank EUR</th>
-            <th class="r">End Cash RSD</th>
-            <th class="r">End Bank RSD</th>
-            <th class="r">End Cash EUR</th>
-            <th class="r">End Bank EUR</th>
+            <th>{{ __('Month') }}</th>
+            <th class="r">{{ __('Inc Cash RSD') }}</th>
+            <th class="r">{{ __('Inc Bank RSD') }}</th>
+            <th class="r">{{ __('Inc Cash EUR') }}</th>
+            <th class="r">{{ __('Inc Bank EUR') }}</th>
+            <th class="r">{{ __('Exp Cash RSD') }}</th>
+            <th class="r">{{ __('Exp Bank RSD') }}</th>
+            <th class="r">{{ __('Exp Cash EUR') }}</th>
+            <th class="r">{{ __('Exp Bank EUR') }}</th>
+            <th class="r">{{ __('End Cash RSD') }}</th>
+            <th class="r">{{ __('End Bank RSD') }}</th>
+            <th class="r">{{ __('End Cash EUR') }}</th>
+            <th class="r">{{ __('End Bank EUR') }}</th>
         </tr>
     </thead>
     <tbody>
@@ -90,14 +90,14 @@
     </tbody>
 </table>
 
-<h2>Per category</h2>
+<h2>{{ __('Per category') }}</h2>
 <table>
     <thead>
         <tr>
-            <th>Category</th>
-            <th class="r">Income</th>
-            <th class="r">Expense</th>
-            <th class="r">Net</th>
+            <th>{{ __('Category') }}</th>
+            <th class="r">{{ __('Income') }}</th>
+            <th class="r">{{ __('Expense') }}</th>
+            <th class="r">{{ __('Net') }}</th>
         </tr>
     </thead>
     <tbody>
@@ -109,20 +109,20 @@
             <td class="r num">{{ $fmt($c['net']) }}</td>
         </tr>
         @empty
-        <tr><td colspan="4" style="text-align: center; color: #999; padding: 12px;">No data.</td></tr>
+        <tr><td colspan="4" style="text-align: center; color: #999; padding: 12px;">{{ __('No data.') }}</td></tr>
         @endforelse
     </tbody>
 </table>
 
-<h2>Member contributions (income)</h2>
+<h2>{{ __('Member contributions (income)') }}</h2>
 <table>
     <thead>
         <tr>
-            <th>Member</th>
-            <th class="r">Membership</th>
-            <th class="r">Registration</th>
-            <th class="r">Other</th>
-            <th class="r">Total</th>
+            <th>{{ __('Member') }}</th>
+            <th class="r">{{ __('Membership') }}</th>
+            <th class="r">{{ __('Registration') }}</th>
+            <th class="r">{{ __('Other') }}</th>
+            <th class="r">{{ __('Total') }}</th>
         </tr>
     </thead>
     <tbody>
@@ -135,12 +135,12 @@
             <td class="r num"><strong>{{ $fmt($m['total']) }}</strong></td>
         </tr>
         @empty
-        <tr><td colspan="5" style="text-align: center; color: #999; padding: 12px;">No member-linked income.</td></tr>
+        <tr><td colspan="5" style="text-align: center; color: #999; padding: 12px;">{{ __('No member-linked income.') }}</td></tr>
         @endforelse
     </tbody>
 </table>
 
-<div class="footer">ClubMotion — Ledger Annual Report {{ $year }}</div>
+<div class="footer">ClubMotion — {{ __('Annual Ledger Report — :year', ['year' => $year]) }}</div>
 
 </body>
 </html>

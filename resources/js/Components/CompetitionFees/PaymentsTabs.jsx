@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { __ } from '../../i18n';
 
 // Tabs under the Payments title: Membership Fees | Competition Fees
 export default function PaymentsTabs({ active }) {
@@ -17,8 +18,8 @@ export default function PaymentsTabs({ active }) {
 
     return (
         <div className="flex gap-2 border-b border-gray-200 mb-6">
-            {tab('membership', '/payments', 'Membership Fees')}
-            {tab('competition', '/payments/competition-fees', 'Competition Fees')}
+            {tab('membership', '/payments', __('Membership Fees'))}
+            {tab('competition', '/payments/competition-fees', __('Competition Fees'))}
         </div>
     );
 }

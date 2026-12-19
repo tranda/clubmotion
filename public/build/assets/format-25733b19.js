@@ -1,0 +1,1 @@
+import{d as n,_ as t}from"./app-7e2cfd86.js";function o(e){return e?new Date(e).toLocaleString(n,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}function l(e){return e.open?e.closes_at?t("Open until :time",{time:o(e.closes_at)}):t("Open [poll]"):e.closed_on?t("Closed :time",{time:o(e.closed_on)}):t("Closed [poll]")}export{l as a,o as p};

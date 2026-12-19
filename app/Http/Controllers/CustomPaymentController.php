@@ -78,7 +78,7 @@ class CustomPaymentController extends Controller
             'updated_by' => auth()->id(),
         ]));
 
-        return redirect()->back()->with('success', 'Payment added.');
+        return redirect()->back()->with('success', __('Payment added.'));
     }
 
     public function updateEntry(Request $request, CustomPayment $payment)
@@ -89,7 +89,7 @@ class CustomPaymentController extends Controller
         $payment->updated_by = auth()->id();
         $payment->save();
 
-        return redirect()->back()->with('success', 'Payment updated.');
+        return redirect()->back()->with('success', __('Payment updated.'));
     }
 
     public function destroyEntry(CustomPayment $payment)
@@ -98,7 +98,7 @@ class CustomPaymentController extends Controller
         $payment->save();
         $payment->delete();
 
-        return redirect()->back()->with('success', 'Payment deleted.');
+        return redirect()->back()->with('success', __('Payment deleted.'));
     }
 
     public function restoreEntry(int $id)
@@ -108,7 +108,7 @@ class CustomPaymentController extends Controller
         $payment->deleted_by = null;
         $payment->save();
 
-        return redirect()->back()->with('success', 'Payment restored.');
+        return redirect()->back()->with('success', __('Payment restored.'));
     }
 
     private function validateEntry(Request $request): array
@@ -144,7 +144,7 @@ class CustomPaymentController extends Controller
 
         $normalized = CustomPaymentCategory::normalize($data['name']);
         if (CustomPaymentCategory::where('normalized_name', $normalized)->exists()) {
-            return redirect()->back()->with('error', 'A category with this name already exists.');
+            return redirect()->back()->with('error', __('A category with this name already exists.'));
         }
 
         CustomPaymentCategory::create([
@@ -154,7 +154,7 @@ class CustomPaymentController extends Controller
             'sort_order' => $data['sort_order'] ?? 0,
         ]);
 
-        return redirect()->route('custom-payments.categories.index')->with('success', 'Category created.');
+        return redirect()->route('custom-payments.categories.index')->with('success', __('Category created.'));
     }
 
     public function categoriesUpdate(Request $request, CustomPaymentCategory $category)
@@ -170,7 +170,7 @@ class CustomPaymentController extends Controller
             ->where('id', '!=', $category->id)
             ->exists();
         if ($exists) {
-            return redirect()->back()->with('error', 'Another category already uses this name.');
+            return redirect()->back()->with('error', __('Another category already uses this name.'));
         }
 
         $category->update([
@@ -180,13 +180,13 @@ class CustomPaymentController extends Controller
             'sort_order' => $data['sort_order'] ?? $category->sort_order,
         ]);
 
-        return redirect()->route('custom-payments.categories.index')->with('success', 'Category updated.');
+        return redirect()->route('custom-payments.categories.index')->with('success', __('Category updated.'));
     }
 
     public function categoriesDestroy(CustomPaymentCategory $category)
     {
         $category->delete();
-        return redirect()->route('custom-payments.categories.index')->with('success', 'Category deleted.');
+        return redirect()->route('custom-payments.categories.index')->with('success', __('Category deleted.'));
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { __ } from '../../i18n';
 
 // Lowercase without diacritics, so "zivko" finds "Živko" and "dorde" finds "Đorđe".
 const fold = (s) => (s || '')
@@ -9,7 +10,7 @@ const fold = (s) => (s || '')
 
 // Single member picker with a search field. value = member id or null.
 // With onText, a typed name that isn't a member can be used instead (text).
-export default function MemberSelect({ members, value, onChange, text = '', onText = null, placeholder = 'Select member' }) {
+export default function MemberSelect({ members, value, onChange, text = '', onText = null, placeholder = __('Select member') }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState('');
     const [active, setActive] = useState(0);
@@ -55,7 +56,7 @@ export default function MemberSelect({ members, value, onChange, text = '', onTe
                 className="w-full flex items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm text-left focus:border-blue-500 focus:ring-blue-500"
             >
                 <span className={selected || text ? 'text-gray-900' : 'text-gray-500'}>
-                    {selected ? selected.name : text ? <>{text} <span className="text-xs text-gray-400">(not a member)</span></> : placeholder}
+                    {selected ? selected.name : text ? <>{text} <span className="text-xs text-gray-400">{__('(not a member)')}</span></> : placeholder}
                 </span>
                 <svg className="w-4 h-4 text-gray-500" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 9l-7 7-7-7" /></svg>
             </button>
@@ -68,7 +69,7 @@ export default function MemberSelect({ members, value, onChange, text = '', onTe
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             onKeyDown={onKeyDown}
-                            placeholder={onText ? 'Search member or type a name…' : 'Search member…'}
+                            placeholder={onText ? __('Search member or type a name…') : __('Search member…')}
                             className="w-full px-2 py-1 text-sm border border-gray-300 rounded"
                         />
                     </div>
@@ -81,11 +82,11 @@ export default function MemberSelect({ members, value, onChange, text = '', onTe
                         {canUseText && (
                             <li>
                                 <button type="button" onClick={useText} className="w-full text-left px-3 py-1.5 text-sm text-blue-700 hover:bg-blue-50">
-                                    Use “{typed}” <span className="text-xs text-gray-500">(not a member)</span>
+                                    {__('Use “:text”', { text: typed })} <span className="text-xs text-gray-500">{__('(not a member)')}</span>
                                 </button>
                             </li>
                         )}
-                        {results.length === 0 && !canUseText && <li className="px-3 py-2 text-xs text-gray-400">No matches</li>}
+                        {results.length === 0 && !canUseText && <li className="px-3 py-2 text-xs text-gray-400">{__('No matches')}</li>}
                         {results.map((m, i) => (
                             <li key={m.id}>
                                 <button
