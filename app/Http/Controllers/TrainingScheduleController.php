@@ -292,10 +292,15 @@ class TrainingScheduleController extends Controller
         $occurrence = $this->findOccurrence($data);
         $reason = Utf8Text::plain($data['reason'] ?? null) ?: null;
 
-        TrainingCancellation::updateOrCreate(
-            ['date' => $data['date'], 'session_type_id' => (int) $data['session_type_id'], 'start_time' => self::dbTime($data['start'])],
-            ['reason' => $reason, 'cancelled_by' => $request->user()->id]
-        );
+        // The table allows one cancellation per training, so when two trainers cancel it at the same
+        // time (or one has an old page open), only the first is saved and only that one notifies.
+        $added = TrainingCancellation::insertOrIgnore([
+            'date' => $data['date'], 'session_type_id' => (int) $data['session_type_id'], 'start_time' => self::dbTime($data['start']),
+            'reason' => $reason, 'cancelled_by' => $request->user()->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        if (!$added) {
+            return back()->with('error', 'This training was already cancelled, so no new notification was sent.');
+        }
 
         $message = self::pushWhen($occurrence) . ($reason ? ' – ' . $reason : '');
         $this->notifyMembers($occurrence, 'Training cancelled', $message, (bool) ($data['notify_all'] ?? false));

@@ -21,8 +21,7 @@ class NewsController extends Controller
 
     public static function ready(): bool
     {
-        static $ready = null;
-        return $ready ??= Schema::hasTable('news_posts') && Schema::hasTable('news_files');
+        return Schema::hasTable('news_posts') && Schema::hasTable('news_files');
     }
 
     private static function isAdmin(): bool
@@ -101,6 +100,7 @@ class NewsController extends Controller
                 'body' => $post->body,
                 'published' => $post->published_at !== null,
                 'published_at' => $post->published_at?->toIso8601String(),
+                'notified' => $post->notified_at !== null,
             ],
             'pushAvailable' => OneSignalPush::isConfigured(),
             'maxImageBytes' => $this->maxImageBytes(),
@@ -246,8 +246,13 @@ class NewsController extends Controller
     }
 
     // Push notification to everyone who allowed notifications in the app. Best effort.
+    // Sent once per post: unpublishing and publishing again doesn't repeat it.
     private function notify(NewsPost $post): void
     {
+        if (!OneSignalPush::isConfigured()) return;
+        $tracked = Schema::hasColumn('news_posts', 'notified_at');
+        if ($tracked && !NewsPost::whereKey($post->id)->whereNull('notified_at')->toBase()->update(['notified_at' => now()])) return;
+
         try {
             (new OneSignalPush)->toEveryone($post->title, $post->excerpt(120) ?: 'New club news', url('/news/' . $post->id));
         } catch (\Throwable $e) {

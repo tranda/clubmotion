@@ -2,6 +2,15 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.20] - 2026-12-19
+
+### Fixed
+- Members no longer get the same notification twice when:
+  - two trainers cancel the same training (only the first cancellation counts; the second trainer sees that it was already cancelled). Putting a training back on and cancelling it again still notifies.
+  - a news post is unpublished and published again. The edit page says that the notification was already sent.
+
+**Needs a database update** (for the news part): Settings → App settings → Database updates.
+
 ## [1.2.19] - 2026-12-19
 
 ### Fixed

@@ -135,7 +135,9 @@ export default function NewsEdit({ post, pushAvailable = false, maxImageBytes })
                     {errors.body && <p className="text-xs text-red-600">{errors.body}</p>}
 
                     {!wasPublished && (
-                        pushAvailable ? (
+                        post?.notified ? (
+                            <p className="text-xs text-gray-500">Members already got a notification about this news. Publishing it again doesn't send another one.</p>
+                        ) : pushAvailable ? (
                             <label className="flex items-center gap-2 text-sm text-gray-700">
                                 <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="rounded border-gray-300" />
                                 When published, send a notification to members who allowed notifications
