@@ -2,6 +2,14 @@
 
 All notable changes to ClubMotion will be documented in this file.
 
+## [1.2.24] - 2026-12-19
+
+### Changed
+- The Serbian version no longer uses formal address: "Izaberi", "možeš", "tvoj" instead of "Izaberite", "možete", "vaš". This includes form errors, the new password email and the suggested emails for join requests.
+
+### Fixed
+- After signing up for a training, the Serbian button says "✓ Dolazim" (before: "✓ Dolazite").
+
 ## [1.2.23] - 2026-12-19
 
 ### Added
